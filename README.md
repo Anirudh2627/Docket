@@ -1,0 +1,359 @@
+# Docket
+
+Docket converts invoices and receipts into **validated structured JSON** and
+estimates which extracted fields are reliable enough to accept automatically.
+OCR and language models can produce syntactically valid but factually wrong
+values; Docket estimates field-level correctness, then decides per
+field/document whether to **auto-approve**, **retry with a stronger model**,
+or **route to human review**.
+
+Research question: *at a specified minimum precision, how much document
+extraction can be automated, and what are the resulting quality, latency, and
+cost trade-offs?* The system is built to answer this experimentally — no
+accuracy target is assumed, and negative results are reported honestly.
+
+> **Honesty policy.** No benchmark number, confidence score, or dataset claim
+> appears anywhere in this repo unless it was produced by running the code
+> here on real data (or is explicitly labeled as a synthetic fixture/example).
+
+## Project status
+
+| Milestone | Scope | Status |
+|---|---|---|
+| 0 | Repository reconnaissance | ✅ done (see `experiments/NOTES.md`) |
+| 1 | Data contracts, dataset adapters (SROIE, CORD), normalization, reproducible splits | ✅ done |
+| 2 | Baseline extraction pipeline: ingest → OCR → rule-based fields → business validation → batch CLI | ✅ done — real end-to-end example in `examples/sample_run/` |
+| 3 | Evaluation harness (metrics, experiment format, CLI) + **first real benchmark on SROIE** | ✅ done — honest numbers in `docs/evaluation.md` |
+| 4 | VLM extraction backend (`vlm_json`): schema prompts, defensive JSON parsing, deterministic decoding, lazy/gated weight loading | 🔶 code + 31 mocked tests done; HF API path smoke-verified (`--tiny-random`); **pretrained comparative run pending** — sandbox has 1.06 GB RAM (measured), Colab/16 GB commands ready in `docs/models.md` |
+| 5 | Field-level reliability estimation | ✅ done — real trained estimator on SROIE runs; beats OCR-confidence baseline ~2× (Brier 0.170 vs 0.348); honestly labeled a **risk score** (ECE10 0.068); `docs/reliability.md` + `reports/reliability_v1/` |
+
+| 6 | Routing engine: 4 outcomes, auditable reasons, calibration-selected thresholds, baseline comparison | ✅ done — real validation-split results in `docs/routing.md`: at a 95% precision bar the baseline automates only the date field (accepted-field precision 0.823 vs 0.48/0.47 baselines); the extractor is the bottleneck |
+| 7 | Optional LoRA fine-tuning | ⏸ deferred — no GPU/1 GB RAM here (measured); plan of record in `docs/colab.md`; non-blocking by design |
+| 8 | FastAPI service + SQLite jobs + Streamlit review UI with audit trail | ✅ done — live demo transcript in `reports/api_demo_v1/`; `docs/service.md` |
+| 9 | Final benchmark on the **sealed test split** + release docs | ✅ done — `reports/benchmark_v1/REPORT.md` (test split opened once, recorded in run configs) |
+
+**Final benchmark (sealed test split, 93 docs)** —
+[`reports/benchmark_v1/REPORT.md`](reports/benchmark_v1/REPORT.md): baseline
+doc exact match **3/93**; field accuracy 0.18–0.75; confidence routing lifts
+accepted-field precision **0.49 → 0.925** at the frozen 95%-target policy,
+while document-level auto-approval stays ~0 — routing recovers precision but
+cannot create it; the extractor is the bottleneck (VLM comparison pending GPU,
+commands ready, nothing fabricated). Architecture:
+[`docs/architecture.svg`](docs/architecture.svg).
+
+> **Readiness statement.** Docket is a research-grade, locally-run system
+> demonstrated on ONE dataset (SROIE receipts) with ONE executed backend.
+> It is **not production-ready** and does not claim to be: no auth, no
+> invoices, no CORD/invoice evaluation, no VLM numbers yet, exact-match
+> metrics on a noisy-GT dataset. What it *is*: an honest, reproducible
+> answer to "how much can be automated at a given precision bar" for this
+> baseline — with every number traceable to a committed artifact.
+
+## Implemented vs optional/experimental
+
+**Implemented and executed with real results:** data contracts + status
+lifecycle; normalization (exact Decimal, ambiguity-flagged dates/amounts/
+currency); SROIE + CORD adapters; deterministic leakage-free splits;
+ingestion (magic-byte validation, PDF render); tesseract OCR layer;
+rule_based extraction; business validation (arithmetic identity incl.
+fees/discounts); evaluation harness (denominators everywhere, failure
+taxonomy); reliability estimator (trained, frozen, cross-split stable);
+threshold selection + routing engine (4 outcomes, auditable); FastAPI +
+SQLite service; review flow with immutable audit trail; Streamlit UI;
+benchmark report on the sealed test split.
+
+**Implemented, verified by mocks/mechanics only (execution pending
+hardware):** `vlm_json` backend (31 unit tests + tiny-random live-API check;
+pretrained comparison needs Colab/16 GB — `docs/colab.md`).
+
+**Optional / experimental / deferred:** LoRA fine-tuning (M7 — plan of
+record in `docs/colab.md`, blocked on GPU, non-blocking by design);
+line-item extraction; CORD end-to-end run (adapter ready, data not
+downloaded here); retry outcomes (no stronger backend runnable in-sandbox);
+invoice document type.
+
+## Repository layout (current)
+
+```
+docket/
+  app/
+    common/
+      contracts.py        # Pydantic data contracts (ExtractedDocument, FieldValue, ...)
+      normalization.py    # dates / money / currency / text — exact Decimal, no guessing
+      hashing.py          # streaming sha256
+    ingestion/
+      documents.py        # input validation (magic bytes, size, pages) + PDF rendering
+      ocr/                # OCR result models, engine ABC + registry, tesseract engine
+      datasets/           # SROIE & CORD ground-truth adapters, adapter registry
+      splits.py           # deterministic, dedup-aware, leakage-free split generator
+    extraction/
+      base.py             # ExtractionBackend interface + registry
+      rule_based.py       # deterministic keyword/regex baseline extractor
+      vlm/                # VLM JSON backend: prompts, defensive parser, HF runtime (lazy)
+    validation/
+      rules.py            # arithmetic consistency, warnings, status promotion
+    evaluation/
+      normalizers.py      # documented per-field comparison normalization
+      metrics.py          # outcome taxonomy, P/R/EM with explicit denominators
+      runner.py           # (GT, prediction) pairs -> JSONL + summary
+    calibration/
+      features.py         # prediction records -> reliability training rows
+      estimator.py        # logistic model: sklearn to train, JSON+dot-product to run
+      metrics.py          # Brier / ECE / reliability bins / coverage-risk
+    routing/
+      policy.py           # the 4 decisions, gates, per-field thresholds, reasons
+      scoring.py          # serving + offline views (skew-proof by construction)
+      thresholds.py       # calibration-split threshold selection
+      evaluate.py         # coverage / field precision / doc error rate
+    review/core.py        # accept/correct semantics + append-only audit entries
+    api/                  # FastAPI routes, service layer, SQLite store
+    pipeline.py           # ingest -> ocr -> extract -> validate orchestration
+  scripts/
+    make_splits.py        # dataset root -> split manifest JSON
+    process_batch.py      # batch extraction CLI
+    run_evaluation.py     # split-aware evaluation CLI (test split sealed)
+    train_estimator.py    # fit/evaluate reliability model (leakage-guarded)
+    select_thresholds.py  # routing thresholds from calibration split only
+    evaluate_routing.py   # routing vs baselines on a held-out split
+    make_sample_receipt.py# synthetic example receipt generator (reportlab)
+    smoke_vlm.py          # VLM mechanics check (--tiny-random needs no weights)
+  configs/splits/         # example split configs (seed, proportions)
+  examples/sample_run/    # SYNTHETIC receipt + REAL pipeline output (documented)
+  tests/                  # unit + integration; fixtures are SYNTHETIC
+  docs/datasets.md        # field mappings, conventions, dataset limitations
+  docs/evaluation.md      # metric definitions, experiment format, first real results
+  docs/models.md          # verified model licenses/revisions, setup, memory constraints
+  docs/reliability.md     # M5 estimand, features, real results, honest verdict
+  docs/routing.md         # M6 policy semantics + real routing results
+  docs/service.md         # API/UI setup, endpoints, security & retention policy
+  docs/colab.md           # GPU runs: M4 VLM comparison + M7 LoRA plan
+  docs/architecture.svg   # system diagram (as built)
+  ui/review_app.py        # Streamlit review UI (thin shell over ui_helpers)
+  reports/                # REAL artifacts: benchmark_v1/ (final report), reliability_v1/,
+                          # routing_v1{,_p85}/, api_demo_v1/
+  configs/routing/        # threshold-selected routing policies (from calibration)
+  experiments/NOTES.md    # verified facts, decisions, test log
+  experiments/runs/       # real evaluation artifacts (gitignored; reproducible)
+```
+
+## Installation
+
+Requires **Python 3.11+**. Python deps are CPU-only; no model weights are
+downloaded by anything in Milestones 1–2. The OCR engine is a *system*
+binary, installed separately and only needed when you actually run OCR.
+
+### Windows 11 (PowerShell)
+
+```powershell
+cd docket
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+
+# Tesseract OCR binary (needed for pipeline runs, NOT for the test suite):
+winget install UB-Mannheim.TesseractOCR   # or download from
+                                          # https://github.com/UB-Mannheim/tesseract/wiki
+# ensure `tesseract --version` works (installer offers PATH option)
+
+python -m pytest -q     # full suite, no network, runs without tesseract
+ruff check .
+```
+
+### Linux / macOS
+
+```bash
+cd docket
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+sudo apt install tesseract-ocr    # Debian/Ubuntu; brew install tesseract on macOS
+python -m pytest -q
+```
+
+### Google Colab (free tier)
+
+```python
+!apt-get -qq install tesseract-ocr
+# Get the repo onto the notebook (pick one):
+#   from google.colab import drive; drive.mount('/content/drive')   # repo in Drive, or
+!git clone <your-fork-url> docket                                  # your fork
+%cd docket
+!pip install -e ".[dev]"
+!python -m pytest -q
+# Milestones 1-2 need no GPU. Colab GPUs become relevant at Milestone 4+ (VLM
+# backends) and Milestone 7 (LoRA); model downloads there are explicit.
+```
+
+### Dependency rationale (each added for a concrete reason)
+
+| Package | Why | Notes |
+|---|---|---|
+| `pydantic>=2.7,<3` | data contracts with enforced invariants | core |
+| `pillow` | image validation/handling in ingestion | core |
+| `pypdfium2` | PDF → page images | Apache/BSD licensed (PyMuPDF is AGPL); no system binaries (unlike pdf2image/poppler) |
+| `pytesseract` | thin wrapper for the tesseract binary | pure python; binary is a documented system install; lazy-imported |
+| `pytest`, `ruff` | tests + lint | dev extra |
+| `reportlab` | synthetic fixture/example receipt generation | dev extra only |
+
+Nothing pulls in torch/transformers/paddle yet — deliberately (constrained
+hardware: no large downloads until Milestone 4 justifies them, and every
+download will be explicit).
+
+## Usage
+
+### Batch extraction CLI (Milestone 2)
+
+```bash
+# single file or a directory of receipts
+python scripts/process_batch.py --input path/to/receipts/ --out-dir artifacts/run1 --dpi 300
+
+# outputs:
+#   artifacts/run1/results.jsonl                  per-file status/fields/timings (no doc text)
+#   artifacts/run1/summary.json                   counts, engine info, config echo
+#   artifacts/run1/documents/<id>.extraction.json validated ExtractedDocument + evidence
+#   artifacts/run1/documents/<id>.ocr.json        normalized OCR (words, boxes, confidences)
+#   artifacts/run1/documents/<id>.diagnostics.json candidates, per-stage timings
+# exit codes: 0 all completed | 1 some failed (recorded) | 2 usage/environment error
+```
+
+Privacy: extraction outputs contain extracted values and field-level text
+evidence — `artifacts/` is gitignored; never commit outputs derived from
+private documents. Rendered PDF pages are temporary and deleted after
+processing unless `--keep-work` (documented temp-file policy).
+
+A complete real run on a synthetic receipt, with all outputs committed and
+explained, lives in [`examples/sample_run/`](examples/sample_run/README.md).
+
+### Evaluation (Milestone 3)
+
+```bash
+# 1) download SROIE mirror into gitignored data/raw (see docs/datasets.md), then:
+python scripts/make_splits.py --config configs/splits/sroie_default.json \
+    --root data/raw/sroie-mirror/data \
+    --out experiments/splits/sroie_v1.manifest.json
+
+# 2) evaluate on the VALIDATION split (the 'test' split requires
+#    --allow-test-split and records that you used it):
+python scripts/run_evaluation.py --dataset sroie \
+    --root data/raw/sroie-mirror/data \
+    --split-manifest experiments/splits/sroie_v1.manifest.json \
+    --split validation --out-dir experiments/runs/my_run
+# writes run_config.json + predictions.jsonl + summary.json (format and
+# metric definitions: docs/evaluation.md)
+```
+
+### Python API
+
+```python
+from app.pipeline import PipelineConfig, process_document
+from app.ingestion.ocr import get_ocr_engine
+
+config = PipelineConfig(ocr_engine=get_ocr_engine("tesseract"))
+result = process_document("receipt.pdf", "work/", config=config)
+if result.status.value == "completed":
+    doc = result.document
+    print(doc.total.status, doc.total.value, doc.total.evidence.source_text)
+else:
+    print(result.failure_stage, result.failure_reason)  # failures stay failures
+```
+
+### Data contracts, adapters, splits (Milestone 1)
+
+See the sections below and [`docs/datasets.md`](docs/datasets.md).
+
+<details>
+<summary>Milestone 1 usage examples</summary>
+
+```python
+from app.ingestion.datasets import get_adapter
+
+adapter = get_adapter("sroie")            # or "cord"
+records = adapter.load_all("data/raw/sroie-mirror/data")   # raw data stays OUTSIDE git
+```
+
+```bash
+python scripts/make_splits.py \
+  --config configs/splits/sroie_default.json \
+  --root data/raw/sroie-mirror/data \
+  --out experiments/splits/sroie_v1.manifest.json
+```
+
+Every field carries a lifecycle status — `MISSING`, `UNREADABLE`, `EXTRACTED`,
+`EXTRACTED_INVALID`, `VALIDATED`, `NEEDS_REVIEW` — enforced by the schema
+(e.g. an invalid field must keep its rejected raw text and cannot carry a
+typed value). Unknown values are never replaced with plausible guesses.
+Splits are deterministic for fixed (data, seed, proportions), deduplicate
+byte-identical documents with an audit trail, and never leak documents across
+splits. **The test split is final** — no estimator training, threshold tuning,
+or model selection may touch it.
+
+</details>
+
+## Testing
+
+```bash
+python -m pytest -q        # 441 tests, no network, no model weights, ~30s
+python -m pytest tests/unit -q
+ruff check .               # lint (line-length 100)
+```
+
+- All fixtures are **synthetic** (see `tests/fixtures/datasets/README.md`).
+- OCR-binary-dependent tests self-skip when tesseract is unavailable; the
+  logic is covered deterministically with a stub engine and mocked
+  pytesseract calls (they live in `tests/`, never in `app/`).
+- Real-engine tests assert *structure* only — OCR output varies across
+  engine versions/platforms, so exact-value assertions belong to the
+  deterministic stub tests. This keeps the suite honest and non-flaky.
+
+## Data & privacy rules
+
+- Raw datasets, uploads, run artifacts, weights and caches are gitignored.
+  Dataset download pointers and licenses: `docs/datasets.md` (SROIE research
+  use; CORD v2 CC BY 4.0; FUNSD non-commercial).
+- Documents are untrusted input: magic-byte type checks, size/page limits, no
+  execution of document content, OCR text treated as data (prompt-injection
+  hardening becomes critical again at Milestone 4).
+- `results.jsonl`/`summary.json` never contain document text; full text lives
+  only in per-document artifacts under your (gitignored) out-dir.
+
+### VLM backend (Milestone 4)
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU-only torch
+pip install -e ".[vlm]"                                              # explicit optional extra
+python scripts/smoke_vlm.py --tiny-random --allow-download           # mechanics check, no weights
+# Real model (weights download is explicit; HF_HOME should be disk-backed):
+export HF_HOME=$PWD/models/hf
+huggingface-cli download HuggingFaceTB/SmolVLM-500M-Instruct --revision a7da5b986cb59b408707209984f360a5f4ad7e47
+python scripts/run_evaluation.py ... --extractor vlm_json --vlm-capture-logprobs   # full commands: docs/models.md
+```
+
+Model licenses were verified from primary sources: SmolVLM-500M is
+Apache-2.0; **Qwen2.5-VL-3B-Instruct is under the non-commercial Qwen
+RESEARCH license** (fine for this project's research/evaluation scope; never
+bundle it commercially). Details, revisions, memory numbers and same-split
+comparison commands: [`docs/models.md`](docs/models.md).
+
+### API + review UI (Milestone 8)
+
+```bash
+pip install -e ".[api,ui]"
+export DOCKET_DATA=artifacts/api \
+       DOCKET_ROUTING_POLICY=configs/routing/sroie_rulebased_p95.json \
+       DOCKET_RELIABILITY_MODEL=reports/reliability_v1/model.json \
+       DOCKET_KEEP_WORK=1
+uvicorn app.api.app:app --port 8000     # API (docs at /docs)
+streamlit run ui/review_app.py          # review UI on the same SQLite
+```
+
+Full lifecycle demo transcript (upload → job → extraction → routing with
+real risk scores → review queue → correction with audit trail → rejections):
+`reports/api_demo_v1/`. Security/retention policy: `docs/service.md`.
+
+## Roadmap (next)
+
+Milestone 9: final benchmark report on the sealed test split — rule_based
+(+ VLM comparison if GPU runs happened), baseline+validation vs
+confidence-routing, coverage/error/calibration/latency tables, failure
+cases, limitations. The test split has never been touched by tuning and
+stays sealed until that report.

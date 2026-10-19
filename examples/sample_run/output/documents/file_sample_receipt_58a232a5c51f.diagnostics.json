@@ -1,0 +1,78 @@
+{
+  "status": "completed",
+  "failure_stage": null,
+  "failure_reason": null,
+  "timings_ms": {
+    "ingest": 153.88126400284818,
+    "ocr": 2589.6138650023204,
+    "extract": 7.630604999576462,
+    "validate": 0.12370199692668393
+  },
+  "ingested": {
+    "kind": "pdf",
+    "page_count": 1,
+    "file_size_bytes": 1883,
+    "source_sha256": "58a232a5c51f585ab45903e913a8b20f4e1b35272a5dc513260b799f19c34b33"
+  },
+  "extraction_diagnostics": {
+    "candidates": {
+      "total": [
+        {
+          "locator": "p0:l12",
+          "raw": "39.96",
+          "ok": true,
+          "ambiguous": false
+        }
+      ],
+      "subtotal": [
+        {
+          "locator": "p0:l10",
+          "raw": "37.70",
+          "ok": true,
+          "ambiguous": false
+        }
+      ],
+      "tax": [
+        {
+          "locator": "p0:l11",
+          "raw": "2.26",
+          "ok": true,
+          "ambiguous": false
+        }
+      ],
+      "service_charge": [],
+      "discount_total": [],
+      "invoice_or_receipt_number": [
+        {
+          "locator": "p0:l4",
+          "raw": "ST-2026-000123",
+          "ok": true
+        }
+      ],
+      "document_date": [
+        {
+          "locator": "p0:l5",
+          "raw": "15/03/2026",
+          "ok": true,
+          "value": "2026-03-15"
+        }
+      ],
+      "text_fields": {
+        "supplier_candidates": [
+          {
+            "locator": "p0:l0",
+            "text": "SYNTHETIC TEST MART SDN BHD"
+          }
+        ],
+        "address_lines": [
+          "p0:l1",
+          "p0:l2"
+        ]
+      }
+    },
+    "line_count": 16,
+    "receipt_number_lines": [
+      "p0:l4"
+    ]
+  }
+}

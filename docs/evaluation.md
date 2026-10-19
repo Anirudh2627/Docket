@@ -1,0 +1,155 @@
+# Evaluation harness (Milestone 3)
+
+How Docket scores extraction results, the exact metric definitions with their
+denominators, the experiment record format, and the first real benchmark of
+the Milestone-2 baseline on SROIE.
+
+Golden rules:
+
+- **Valid JSON is not evidence of correctness.** Only comparison against
+  dataset ground truth produces metrics.
+- **A field absent from ground truth is not an error.** Fields outside
+  `metadata.annotated_fields` are SKIPPED and appear in no denominator.
+- **Dataset quality problems are reported, never absorbed.** Unparseable GT
+  values are counted as `gt_unparseable` and excluded from correctness rates.
+- **Failures stay visible.** Pipeline failures score every GT-present field
+  as MISSED (reason `pipeline_failure`) and are counted separately.
+- **The `test` split is sealed.** `scripts/run_evaluation.py` refuses to run
+  on it without `--allow-test-split`, and using the flag is recorded in the
+  run config. Thresholds and model selection use `calibration`/`validation`.
+
+## Outcome taxonomy (per field, per document)
+
+| Outcome | Condition |
+|---|---|
+| `correct` | pred has a value and matches GT after documented normalization |
+| `incorrect` | pred has a value, GT has a value, they differ |
+| `missed` | GT has a value, pred produced none. Reason: `not_extracted`, `unreadable`, `invalid`, `needs_review_no_value`, `pipeline_failure` |
+| `false_positive` | GT annotated **absent**, pred produced a value |
+| `correct_absent` | GT annotated absent, pred produced none |
+| `gt_unparseable` | GT annotation itself failed to parse (dataset quality); excluded from rates, counted |
+| `skipped` | field not annotated by the dataset, or line items in M3 (fair matcher not implemented yet — we do not measure what we cannot compare fairly) |
+
+## Comparison normalization (documented policy)
+
+Configured per run (`--normalization`, `--amount-tolerance`) and echoed in
+`summary.json`:
+
+- Text fields (supplier name/address, receipt number): Unicode NFKC +
+  whitespace collapse + casefold (`casefold_whitespace`, default);
+  alternatives: `exact`, `casefold_nopunct`.
+- Dates: exact ISO calendar-date equality (parsing happened at extraction).
+- Money: exact `Decimal` equality by default; optional absolute epsilon.
+- Currency: case-insensitive ISO code equality.
+
+## Metrics and denominators
+
+Per field, with TP=`correct`, TN=`correct_absent`, FP=`false_positive`,
+INC=`incorrect`, MISS=`missed`:
+
+- `n_scored = TP+TN+FP+INC+MISS`
+- `accuracy = (TP+TN)/n_scored`
+- `precision = TP/(TP+INC+FP)` — denominator reported alongside
+- `recall = TP/(TP+INC+MISS)` — denominator reported alongside
+- `f1 = 2PR/(P+R)` (null when P+R=0; rates are `null`, never 0/0)
+- `coverage = (TP+INC)/(TP+INC+MISS)` — share of GT-present fields where a
+  value was produced
+- `missed_by_reason` — failure categorization
+- Field precision and document-level error rates are **not** interchangeable;
+  both are always reported.
+
+Document level:
+
+- `exact_match`: no `incorrect`/`missed`/`false_positive` among scoreable
+  fields; documents whose only blemish is `gt_unparseable` are not penalized
+  for dataset quality (flagged via `has_gt_unparseable`).
+- `em_rate = n_exact_match / n_em_scoreable` (denominator reported).
+- `n_pipeline_failures` counted separately.
+
+Latency: measured per-stage pipeline timings → mean/p50/p95 per stage.
+Cost: `cost_per_document.usd` is `null` for local CPU inference with an
+explicit note — populated only when actual pricing exists. No fabricated
+cost numbers, ever.
+
+## Experiment record format
+
+One directory per run (under gitignored `experiments/runs/`):
+
+```
+run_config.json     dataset/version/root, split + manifest hashes (seed,
+                    assignment_hash, candidate_ids_hash), backend identity
+                    (extractor, OCR engine + version + config), package
+                    versions, python version, evaluation policy, timestamp,
+                    wall time, allow_test_split_used
+predictions.jsonl   one line per document:
+                    { document_id,
+                      pipeline: {status, failure_stage, failure_reason,
+                                 pipeline_document_id, timings_ms},
+                      exact_match, has_gt_unparseable,
+                      fields: { name: {outcome, miss_reason, skip_reason,
+                                       pred_status, gt_status,
+                                       pred_raw, pred_normalized,
+                                       gt_raw, gt_normalized} } }
+summary.json        aggregate metrics (definitions above) + latency + cost
+```
+
+Raw predictions (`*_raw`), normalized predictions (`*_normalized`), ground
+truth (`gt_*`), and aggregates (`summary.json`) are kept in distinct
+sections/records.
+
+## Running an evaluation
+
+```bash
+# 1. prepare data (outside git) and generate the split manifest
+python scripts/make_splits.py --config configs/splits/sroie_default.json \
+    --root data/raw/sroie-mirror/data \
+    --out experiments/splits/sroie_v1.manifest.json
+
+# 2. evaluate a backend on the VALIDATION split (test stays sealed)
+python scripts/run_evaluation.py --dataset sroie \
+    --root data/raw/sroie-mirror/data \
+    --split-manifest experiments/splits/sroie_v1.manifest.json \
+    --split validation --out-dir experiments/runs/<run_id>
+```
+
+## First real benchmark: rule_based + tesseract on SROIE validation split
+
+Run `sroie_val_rulebased_v1`, 2026-10-16, this repository's code, real data.
+Environment: Linux sandbox, CPU, tesseract 5.3.0 (psm 3, eng), 200 dpi
+config (images pass through at native resolution), validation split = 62
+documents (manifest `sroie_v1`, seed 42, assignment_hash `613599c1…adc2`).
+Reproduce with the commands above (`--out-dir` of your choice).
+
+| Field | n | accuracy | precision | recall | coverage |
+|---|---|---|---|---|---|
+| supplier_name | 62 | 0.290 | 0.300 | 0.290 | 0.968 |
+| supplier_address | 62 | 0.194 | 0.235 | 0.194 | 0.823 |
+| document_date | 62 | 0.677 | 0.857 | 0.677 | 0.790 |
+| total | 62 | 0.452 | 0.519 | 0.452 | 0.871 |
+
+Document-level exact match: **4/62 (0.065)**. Pipeline failures: 0.
+`gt_unparseable`: 0 on this split. Latency (measured): OCR mean 3768 ms
+(p95 7958), extraction 2.2 ms, ingest 3.1 ms, validation 0.1 ms. Cost: local
+CPU, no API pricing.
+
+### Failure analysis (62 documents)
+
+- **total** (34 not correct): 17 wrong value/line (heuristic picked an
+  interim total, an item price, or a line whose keyword OCR corrupted;
+  e.g. pred 3.12 vs GT 55.10), 9 near-miss digit errors (OCR misreads),
+  8 not extracted (keyword line lost to OCR noise).
+- **document_date**: 13 not extracted, 7 incorrect; precision (0.857) far
+  above recall — when a date is found it is usually right.
+- **supplier_name**: dominated by OCR character noise ("tkano"↔"ikano",
+  dropped first characters) and occasional wrong-line picks; at least one
+  "incorrect" case is a **GT quality artifact** (GT "ted heng" vs OCR "teo
+  heng" on a clean scan) — SROIE GT contains transcription quirks, so
+  measured text-field accuracy is a *lower bound* w.r.t. a perfect human
+  transcription.
+- **supplier_address**: hardest field — multi-line GT strings vs OCR line
+  fragmentation; joining heuristics rarely reproduce GT exactly.
+
+Interpretation: an untuned OCR+rules baseline automates very little at exact
+match on real scans. This is the honest starting point that Milestones 4–6
+must beat — and it already shows where reliability estimation has signal to
+work with (OCR confidence, ambiguity flags, arithmetic checks).

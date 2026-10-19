@@ -1,0 +1,964 @@
+{
+  "document_id": "file:sample_receipt:58a232a5c51f",
+  "source_uri": "examples/sample_run/sample_receipt.pdf",
+  "engine": "tesseract",
+  "engine_version": "5.3.0",
+  "pages": [
+    {
+      "page_number": 0,
+      "width": 1417.0,
+      "height": 2667.0,
+      "lines": [
+        {
+          "text": "SYNTHETIC TEST MART SDN BHD",
+          "confidence": 0.9560000000000001,
+          "box": {
+            "left": 103.0,
+            "top": 123.0,
+            "right": 842.0,
+            "bottom": 151.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "SYNTHETIC",
+              "confidence": 0.95,
+              "box": {
+                "left": 103.0,
+                "top": 123.0,
+                "right": 346.0,
+                "bottom": 151.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "TEST",
+              "confidence": 0.96,
+              "box": {
+                "left": 377.0,
+                "top": 124.0,
+                "right": 483.0,
+                "bottom": 150.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "MART",
+              "confidence": 0.96,
+              "box": {
+                "left": 512.0,
+                "top": 124.0,
+                "right": 621.0,
+                "bottom": 150.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "SDN",
+              "confidence": 0.95,
+              "box": {
+                "left": 653.0,
+                "top": 124.0,
+                "right": 733.0,
+                "bottom": 151.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "BHD",
+              "confidence": 0.96,
+              "box": {
+                "left": 761.0,
+                "top": 124.0,
+                "right": 842.0,
+                "bottom": 150.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "NO.1, JALAN UJIAN 1, TAMAN SINTETIK",
+          "confidence": 0.915,
+          "box": {
+            "left": 100.0,
+            "top": 205.0,
+            "right": 1062.0,
+            "bottom": 238.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "NO.1,",
+              "confidence": 0.91,
+              "box": {
+                "left": 100.0,
+                "top": 205.0,
+                "right": 230.0,
+                "bottom": 238.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "JALAN",
+              "confidence": 0.93,
+              "box": {
+                "left": 266.0,
+                "top": 207.0,
+                "right": 403.0,
+                "bottom": 234.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "UJIAN",
+              "confidence": 0.91,
+              "box": {
+                "left": 430.0,
+                "top": 207.0,
+                "right": 568.0,
+                "bottom": 234.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "1,",
+              "confidence": 0.93,
+              "box": {
+                "left": 598.0,
+                "top": 205.0,
+                "right": 642.0,
+                "bottom": 238.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "TAMAN",
+              "confidence": 0.91,
+              "box": {
+                "left": 679.0,
+                "top": 207.0,
+                "right": 815.0,
+                "bottom": 234.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "SINTETIK",
+              "confidence": 0.9,
+              "box": {
+                "left": 846.0,
+                "top": 207.0,
+                "right": 1062.0,
+                "bottom": 234.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "81100 JOHOR BAHRU, JOHOR.",
+          "confidence": 0.9400000000000001,
+          "box": {
+            "left": 104.0,
+            "top": 288.0,
+            "right": 779.0,
+            "bottom": 322.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "81100",
+              "confidence": 0.96,
+              "box": {
+                "left": 104.0,
+                "top": 288.0,
+                "right": 234.0,
+                "bottom": 318.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "JOHOR",
+              "confidence": 0.93,
+              "box": {
+                "left": 266.0,
+                "top": 290.0,
+                "right": 402.0,
+                "bottom": 318.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "BAHRU,",
+              "confidence": 0.91,
+              "box": {
+                "left": 431.0,
+                "top": 291.0,
+                "right": 587.0,
+                "bottom": 322.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "JOHOR.",
+              "confidence": 0.96,
+              "box": {
+                "left": 623.0,
+                "top": 290.0,
+                "right": 779.0,
+                "bottom": 318.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "TEL: 07-123 4567",
+          "confidence": 0.9466666666666667,
+          "box": {
+            "left": 102.0,
+            "top": 372.0,
+            "right": 536.0,
+            "bottom": 401.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "TEL:",
+              "confidence": 0.94,
+              "box": {
+                "left": 102.0,
+                "top": 374.0,
+                "right": 201.0,
+                "bottom": 401.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "07-123",
+              "confidence": 0.95,
+              "box": {
+                "left": 241.0,
+                "top": 372.0,
+                "right": 399.0,
+                "bottom": 401.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "4567",
+              "confidence": 0.95,
+              "box": {
+                "left": 433.0,
+                "top": 372.0,
+                "right": 536.0,
+                "bottom": 401.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "RECEIPT NO: ST-2026-000123",
+          "confidence": 0.9266666666666666,
+          "box": {
+            "left": 100.0,
+            "top": 455.0,
+            "right": 812.0,
+            "bottom": 484.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "RECEIPT",
+              "confidence": 0.96,
+              "box": {
+                "left": 100.0,
+                "top": 456.0,
+                "right": 291.0,
+                "bottom": 484.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "NO:",
+              "confidence": 0.92,
+              "box": {
+                "left": 320.0,
+                "top": 456.0,
+                "right": 394.0,
+                "bottom": 484.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "ST-2026-000123",
+              "confidence": 0.9,
+              "box": {
+                "left": 433.0,
+                "top": 455.0,
+                "right": 812.0,
+                "bottom": 484.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "DATE: 15/03/2026 TIME: 18:42",
+          "confidence": 0.95,
+          "box": {
+            "left": 101.0,
+            "top": 538.0,
+            "right": 949.0,
+            "bottom": 570.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "DATE:",
+              "confidence": 0.94,
+              "box": {
+                "left": 101.0,
+                "top": 541.0,
+                "right": 229.0,
+                "bottom": 568.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "15/03/2026",
+              "confidence": 0.94,
+              "box": {
+                "left": 268.0,
+                "top": 539.0,
+                "right": 536.0,
+                "bottom": 570.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "TIME:",
+              "confidence": 0.96,
+              "box": {
+                "left": 652.0,
+                "top": 541.0,
+                "right": 779.0,
+                "bottom": 568.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "18:42",
+              "confidence": 0.96,
+              "box": {
+                "left": 818.0,
+                "top": 538.0,
+                "right": 949.0,
+                "bottom": 568.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "CASHIER: ALIA",
+          "confidence": 0.955,
+          "box": {
+            "left": 101.0,
+            "top": 623.0,
+            "right": 458.0,
+            "bottom": 651.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "CASHIER:",
+              "confidence": 0.95,
+              "box": {
+                "left": 101.0,
+                "top": 623.0,
+                "right": 311.0,
+                "bottom": 651.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "ALIA",
+              "confidence": 0.96,
+              "box": {
+                "left": 347.0,
+                "top": 624.0,
+                "right": 458.0,
+                "bottom": 650.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "2 x NASI GORENG 24.00",
+          "confidence": 0.942,
+          "box": {
+            "left": 104.0,
+            "top": 789.0,
+            "right": 949.0,
+            "bottom": 818.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "2",
+              "confidence": 0.95,
+              "box": {
+                "left": 104.0,
+                "top": 789.0,
+                "right": 124.0,
+                "bottom": 817.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "x",
+              "confidence": 0.95,
+              "box": {
+                "left": 155.0,
+                "top": 797.0,
+                "right": 182.0,
+                "bottom": 817.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "NASI",
+              "confidence": 0.91,
+              "box": {
+                "left": 210.0,
+                "top": 791.0,
+                "right": 316.0,
+                "bottom": 818.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "GORENG",
+              "confidence": 0.94,
+              "box": {
+                "left": 348.0,
+                "top": 790.0,
+                "right": 512.0,
+                "bottom": 818.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "24.00",
+              "confidence": 0.96,
+              "box": {
+                "left": 819.0,
+                "top": 789.0,
+                "right": 949.0,
+                "bottom": 818.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "1 x ICE LEMON TEA 8.50",
+          "confidence": 0.9433333333333334,
+          "box": {
+            "left": 103.0,
+            "top": 871.0,
+            "right": 949.0,
+            "bottom": 901.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "1",
+              "confidence": 0.92,
+              "box": {
+                "left": 103.0,
+                "top": 872.0,
+                "right": 124.0,
+                "bottom": 900.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "x",
+              "confidence": 0.93,
+              "box": {
+                "left": 155.0,
+                "top": 880.0,
+                "right": 182.0,
+                "bottom": 900.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "ICE",
+              "confidence": 0.95,
+              "box": {
+                "left": 213.0,
+                "top": 873.0,
+                "right": 291.0,
+                "bottom": 901.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "LEMON",
+              "confidence": 0.95,
+              "box": {
+                "left": 321.0,
+                "top": 873.0,
+                "right": 458.0,
+                "bottom": 901.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "TEA",
+              "confidence": 0.96,
+              "box": {
+                "left": 487.0,
+                "top": 874.0,
+                "right": 568.0,
+                "bottom": 900.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "8.50",
+              "confidence": 0.95,
+              "box": {
+                "left": 846.0,
+                "top": 871.0,
+                "right": 949.0,
+                "bottom": 901.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "1 x ROTI BAKAR 5.20",
+          "confidence": 0.9259999999999999,
+          "box": {
+            "left": 103.0,
+            "top": 955.0,
+            "right": 949.0,
+            "bottom": 984.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "1",
+              "confidence": 0.9,
+              "box": {
+                "left": 103.0,
+                "top": 955.0,
+                "right": 124.0,
+                "bottom": 983.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "x",
+              "confidence": 0.94,
+              "box": {
+                "left": 155.0,
+                "top": 963.0,
+                "right": 182.0,
+                "bottom": 983.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "ROTI",
+              "confidence": 0.92,
+              "box": {
+                "left": 210.0,
+                "top": 956.0,
+                "right": 316.0,
+                "bottom": 984.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "BAKAR",
+              "confidence": 0.92,
+              "box": {
+                "left": 349.0,
+                "top": 957.0,
+                "right": 484.0,
+                "bottom": 983.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "5.20",
+              "confidence": 0.95,
+              "box": {
+                "left": 846.0,
+                "top": 955.0,
+                "right": 949.0,
+                "bottom": 984.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "SUBTOTAL 37.70",
+          "confidence": 0.9450000000000001,
+          "box": {
+            "left": 103.0,
+            "top": 1122.0,
+            "right": 949.0,
+            "bottom": 1151.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "SUBTOTAL",
+              "confidence": 0.96,
+              "box": {
+                "left": 103.0,
+                "top": 1123.0,
+                "right": 318.0,
+                "bottom": 1151.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "37.70",
+              "confidence": 0.93,
+              "box": {
+                "left": 819.0,
+                "top": 1122.0,
+                "right": 949.0,
+                "bottom": 1151.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "GST 6% 2.26",
+          "confidence": 0.96,
+          "box": {
+            "left": 101.0,
+            "top": 1205.0,
+            "right": 949.0,
+            "bottom": 1234.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "GST",
+              "confidence": 0.96,
+              "box": {
+                "left": 101.0,
+                "top": 1206.0,
+                "right": 181.0,
+                "bottom": 1234.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "6%",
+              "confidence": 0.96,
+              "box": {
+                "left": 214.0,
+                "top": 1205.0,
+                "right": 262.0,
+                "bottom": 1234.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "2.26",
+              "confidence": 0.96,
+              "box": {
+                "left": 846.0,
+                "top": 1205.0,
+                "right": 949.0,
+                "bottom": 1234.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "TOTAL RM 39.96",
+          "confidence": 0.96,
+          "box": {
+            "left": 102.0,
+            "top": 1288.0,
+            "right": 949.0,
+            "bottom": 1318.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "TOTAL",
+              "confidence": 0.96,
+              "box": {
+                "left": 102.0,
+                "top": 1290.0,
+                "right": 236.0,
+                "bottom": 1318.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "RM",
+              "confidence": 0.96,
+              "box": {
+                "left": 265.0,
+                "top": 1291.0,
+                "right": 320.0,
+                "bottom": 1317.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "39.96",
+              "confidence": 0.96,
+              "box": {
+                "left": 819.0,
+                "top": 1288.0,
+                "right": 949.0,
+                "bottom": 1318.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "CASH 50.00",
+          "confidence": 0.95,
+          "box": {
+            "left": 101.0,
+            "top": 1372.0,
+            "right": 949.0,
+            "bottom": 1401.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "CASH",
+              "confidence": 0.95,
+              "box": {
+                "left": 101.0,
+                "top": 1373.0,
+                "right": 209.0,
+                "bottom": 1401.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "50.00",
+              "confidence": 0.95,
+              "box": {
+                "left": 819.0,
+                "top": 1372.0,
+                "right": 949.0,
+                "bottom": 1401.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "CHANGE 10.04",
+          "confidence": 0.95,
+          "box": {
+            "left": 101.0,
+            "top": 1456.0,
+            "right": 949.0,
+            "bottom": 1485.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "CHANGE",
+              "confidence": 0.96,
+              "box": {
+                "left": 101.0,
+                "top": 1457.0,
+                "right": 263.0,
+                "bottom": 1485.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "10.04",
+              "confidence": 0.94,
+              "box": {
+                "left": 818.0,
+                "top": 1456.0,
+                "right": 949.0,
+                "bottom": 1485.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        },
+        {
+          "text": "TERIMA KASIH, SILA DATANG LAGI",
+          "confidence": 0.9179999999999999,
+          "box": {
+            "left": 102.0,
+            "top": 1623.0,
+            "right": 922.0,
+            "bottom": 1655.0,
+            "page": 0,
+            "space": "pixel"
+          },
+          "words": [
+            {
+              "text": "TERIMA",
+              "confidence": 0.92,
+              "box": {
+                "left": 102.0,
+                "top": 1624.0,
+                "right": 265.0,
+                "bottom": 1650.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "KASIH,",
+              "confidence": 0.9,
+              "box": {
+                "left": 293.0,
+                "top": 1624.0,
+                "right": 450.0,
+                "bottom": 1655.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "SILA",
+              "confidence": 0.92,
+              "box": {
+                "left": 488.0,
+                "top": 1624.0,
+                "right": 595.0,
+                "bottom": 1650.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "DATANG",
+              "confidence": 0.91,
+              "box": {
+                "left": 623.0,
+                "top": 1623.0,
+                "right": 787.0,
+                "bottom": 1651.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            },
+            {
+              "text": "LAGI",
+              "confidence": 0.94,
+              "box": {
+                "left": 816.0,
+                "top": 1623.0,
+                "right": 922.0,
+                "bottom": 1651.0,
+                "page": 0,
+                "space": "pixel"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "duration_ms": 2543.6157010008174,
+  "engine_config": {
+    "lang": "eng",
+    "psm": 3
+  }
+}

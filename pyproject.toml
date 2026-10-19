@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docket"
+version = "0.1.0"
+description = "Document AI system converting invoices/receipts to validated structured JSON with field-level reliability estimation and routing"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "pydantic>=2.7,<3",
+    # Page-image handling and basic readability validation (ingestion).
+    "pillow>=10.0",
+    # PDF -> page images. Apache/BSD-licensed (PyMuPDF is AGPL), CPU-only,
+    # no system binaries required (unlike pdf2image/poppler).
+    "pypdfium2>=4.30,<6",
+    # Thin pure-python wrapper for the Tesseract OCR binary (system install
+    # documented in README; engine is optional at runtime and lazy-imported).
+    "pytesseract>=0.3.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+    # Synthetic fixture generation only (PDF receipts for tests/examples).
+    "reportlab>=4.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Never lint downloaded datasets, run artifacts, or generated outputs
+# (also required because ruff's gitignore-respect needs a .git directory,
+# which sandboxes/CI checkouts may lack).
+exclude = [
+    "data",
+    "datasets",
+    "artifacts",
+    "experiments/runs",
+    "experiments/splits",
+    ".venv",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]

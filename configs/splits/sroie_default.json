@@ -1,0 +1,11 @@
+{
+  "dataset": "sroie",
+  "seed": 42,
+  "proportions": {
+    "train": 0.6,
+    "calibration": 0.15,
+    "validation": 0.1,
+    "test": 0.15
+  },
+  "require_image": true
+}

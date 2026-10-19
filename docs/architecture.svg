@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="640" viewBox="0 0 1060 640" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <style>
+    .box { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; rx: 6; }
+    .store { fill: #fefce8; stroke: #a16207; stroke-width: 1.5; }
+    .gate  { fill: #fef2f2; stroke: #b91c1c; stroke-width: 1.5; }
+    .ok    { fill: #f0fdf4; stroke: #15803d; stroke-width: 1.5; }
+    .t     { font-size: 13px; fill: #0f172a; }
+    .s     { font-size: 11px; fill: #475569; }
+    .h     { font-size: 15px; font-weight: 600; fill: #0f172a; }
+    .arrow { stroke: #334155; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+    .dash  { stroke-dasharray: 5 4; }
+  </style>
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" class="h">Docket — architecture (as built, Milestone 9)</text>
+
+  <!-- ingestion column -->
+  <rect x="24" y="52" width="200" height="72" class="box" rx="6"/>
+  <text x="36" y="74" class="t" font-weight="600">Input document</text>
+  <text x="36" y="92" class="s">PDF / image, untrusted</text>
+  <text x="36" y="108" class="s">API upload or batch CLI</text>
+
+  <rect x="24" y="152" width="200" height="96" class="box" rx="6"/>
+  <text x="36" y="174" class="t" font-weight="600">Ingestion</text>
+  <text x="36" y="192" class="s">magic bytes, size/page limits</text>
+  <text x="36" y="208" class="s">pypdfium2 render (lazy)</text>
+  <text x="36" y="224" class="s">content-hash doc ids</text>
+  <text x="36" y="240" class="s">failures stay failures</text>
+
+  <rect x="24" y="276" width="200" height="80" class="box" rx="6"/>
+  <text x="36" y="298" class="t" font-weight="600">OCR (replaceable)</text>
+  <text x="36" y="316" class="s">tesseract engine + registry</text>
+  <text x="36" y="332" class="s">OcrDocument: lines, words,</text>
+  <text x="36" y="348" class="s">boxes, confidences (0..1|None)</text>
+
+  <!-- extraction -->
+  <rect x="268" y="152" width="210" height="120" class="box" rx="6"/>
+  <text x="280" y="174" class="t" font-weight="600">Extraction backends</text>
+  <text x="280" y="192" class="s">ExtractionBackend interface</text>
+  <text x="280" y="210" class="s">• rule_based (OCR → fields)</text>
+  <text x="280" y="228" class="s">• vlm_json (image → JSON,</text>
+  <text x="280" y="244" class="s">  defensive parse; weights lazy,</text>
+  <text x="280" y="260" class="s">  downloads gated)</text>
+
+  <rect x="268" y="300" width="210" height="86" class="box" rx="6"/>
+  <text x="280" y="322" class="t" font-weight="600">ExtractedDocument</text>
+  <text x="280" y="340" class="s">FieldValue per field: status,</text>
+  <text x="280" y="356" class="s">typed value (Decimal/date),</text>
+  <text x="280" y="372" class="s">raw text, evidence + boxes</text>
+
+  <!-- validation / reliability / routing -->
+  <rect x="522" y="152" width="210" height="86" class="box" rx="6"/>
+  <text x="534" y="174" class="t" font-weight="600">Business validation</text>
+  <text x="534" y="192" class="s">arithmetic identity incl. fees,</text>
+  <text x="534" y="208" class="s">discounts, tolerances; promotes</text>
+  <text x="534" y="224" class="s">EXTRACTED → VALIDATED; never edits</text>
+
+  <rect x="522" y="266" width="210" height="86" class="box" rx="6"/>
+  <text x="534" y="288" class="t" font-weight="600">Reliability scoring</text>
+  <text x="534" y="306" class="s">frozen logistic model (JSON,</text>
+  <text x="534" y="322" class="s">no pickle); features from existing</text>
+  <text x="534" y="338" class="s">evidence only → risk score</text>
+
+  <rect x="522" y="380" width="210" height="96" class="gate" rx="6"/>
+  <text x="534" y="402" class="t" font-weight="600">Routing policy</text>
+  <text x="534" y="420" class="s">per-field thresholds (calibration-</text>
+  <text x="534" y="436" class="s">selected), required fields, error-</text>
+  <text x="534" y="452" class="s">issue gates always block auto-</text>
+  <text x="534" y="468" class="s">approve; reasons on everything</text>
+
+  <!-- outcomes -->
+  <rect x="782" y="120" width="240" height="52" class="ok" rx="6"/>
+  <text x="794" y="142" class="t" font-weight="600">AUTO_APPROVE</text>
+  <text x="794" y="160" class="s">audit: scores, thresholds, reasons</text>
+
+  <rect x="782" y="188" width="240" height="52" class="box" rx="6"/>
+  <text x="794" y="210" class="t" font-weight="600">RETRY_WITH_STRONGER_MODEL</text>
+  <text x="794" y="228" class="s">retry band; max retries; outcomes TBD (M4)</text>
+
+  <rect x="782" y="256" width="240" height="66" class="box" rx="6"/>
+  <text x="794" y="278" class="t" font-weight="600">HUMAN_REVIEW</text>
+  <text x="794" y="296" class="s">FastAPI queue + Streamlit UI:</text>
+  <text x="794" y="312" class="s">accept / correct (parsed, 422 on garbage)</text>
+
+  <rect x="782" y="338" width="240" height="46" class="box" rx="6"/>
+  <text x="794" y="360" class="t" font-weight="600">FAILED</text>
+  <text x="794" y="376" class="s">stage + reason, never an empty success</text>
+
+  <rect x="782" y="404" width="240" height="72" class="store" rx="6"/>
+  <text x="794" y="426" class="t" font-weight="600">SQLite + audit trail</text>
+  <text x="794" y="444" class="s">jobs, documents, append-only reviews</text>
+  <text x="794" y="460" class="s">(original prediction kept forever)</text>
+
+  <!-- offline / experiment lane -->
+  <rect x="24" y="500" width="470" height="112" class="box" rx="6"/>
+  <text x="36" y="522" class="t" font-weight="600">Offline experiment lane (no GT ever reaches serving)</text>
+  <text x="36" y="542" class="s">dataset adapters (SROIE, CORD) → dedup-aware deterministic splits (manifest+hashes)</text>
+  <text x="36" y="560" class="s">run_evaluation.py → predictions.jsonl (raw/normalized/GT distinct) → metrics + failure taxonomy</text>
+  <text x="36" y="578" class="s">train_estimator.py (train split) → model.json → select_thresholds.py (calibration) → policy.json</text>
+  <text x="36" y="596" class="s">TEST split sealed: opened once, for reports/benchmark_v1 only</text>
+
+  <rect x="522" y="500" width="500" height="112" class="box" rx="6"/>
+  <text x="534" y="522" class="t" font-weight="600">Interfaces &amp; guarantees</text>
+  <text x="534" y="542" class="s">FastAPI: /health /documents /jobs /review (typed both ends, uploads capped + magic-checked,</text>
+  <text x="534" y="560" class="s">content-hash filenames); Streamlit UI shares the service layer; predictions/summaries carry</text>
+  <text x="534" y="578" class="s">denominators; costs/latency measured, never estimated; 441 offline tests, no network/weights</text>
+  <text x="534" y="596" class="s">required; model downloads explicit; CUDA never assumed</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M124,124 L124,152"/>
+  <path class="arrow" d="M124,248 L124,276"/>
+  <path class="arrow" d="M224,316 L246,316 L246,212 L268,212"/>
+  <path class="arrow" d="M224,200 L268,200"/>
+  <path class="arrow" d="M373,272 L373,300"/>
+  <path class="arrow" d="M478,330 L500,330 L500,195 L522,195"/>
+  <path class="arrow" d="M627,238 L627,266"/>
+  <path class="arrow" d="M627,352 L627,380"/>
+  <path class="arrow" d="M732,404 L760,404 L760,146 L782,146"/>
+  <path class="arrow" d="M732,420 L768,420 L768,214 L782,214"/>
+  <path class="arrow" d="M732,436 L776,436 L776,289 L782,289"/>
+  <path class="arrow" d="M732,452 L752,452 L752,361 L782,361"/>
+  <path class="arrow" d="M902,322 L902,338 L902,404"/>
+  <path class="arrow dash" d="M902,404 L902,470 L627,470 L627,476" />
+  <text x="640" y="488" class="s">re-route after review</text>
+  <path class="arrow dash" d="M494,556 L510,556 L510,343 L522,343"/>
+  <text x="380" y="486" class="s">frozen artifacts: model.json / policy.json</text>
+</svg>

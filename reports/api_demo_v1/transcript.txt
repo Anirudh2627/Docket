@@ -1,0 +1,46 @@
+== health ==
+{"status": "ok", "version": "0.1.0", "ocr_engine_available": true, "ocr_engine_detail": null, "routing_model_loaded": true}
+
+== submit == 202 {'job_id': 'e9e6a244074241eda5e5fd719bd4fc40', 'status': 'queued', 'filename': 'sample_receipt.pdf'}
+== job == {
+ "job_id": "e9e6a244074241eda5e5fd719bd4fc40",
+ "status": "completed",
+ "filename": "sample_receipt.pdf",
+ "document_id": "file:dbcc776d087f2c24720a48f2:dbcc776d087f",
+ "failure_stage": null,
+ "failure_reason": null,
+ "timings": {
+  "ingest": 108.32963500070036,
+  "ocr": 2585.4057389988157,
+  "extract": 7.9018900032679085,
+  "validate": 0.1422079985786695,
+  "route_and_save": 1.323,
+  "total": 2709.627
+ }
+}
+
+== resubmit dedupe ==
+job2: completed | same document_id: True
+
+== fields ==
+  supplier_name    validated  'SYNTHETIC TEST MART SDN BHD'
+  document_date    validated  '2026-03-15'
+  currency         validated  'MYR'
+  subtotal         validated  '37.70'
+  tax              validated  '2.26'
+  total            validated  '39.96'
+decision: human_review | reasons: ['one or more fields need review']
+scores: {'supplier_name': 0.469, 'supplier_address': 0.248, 'invoice_or_receipt_number': 0.615, 'document_date': 0.974, 'currency': 0.0, 'subtotal': 0.626, 'tax': 0.616, 'total': 0.633}
+
+== queue ==
+[{"document_id": "file:dbcc776d087f2c24720a48f2:dbcc776d087f", "job_id": "3728fe496c8a4b828ea81eb5723e5b6a", "reasons": ["one or more fields need review"], "created_at": "2026-10-18T17:23:15+00:00", "has_reviews": false}]
+
+== review == 200
+  total: correct orig='39.96' corrected='40.00'
+  document_date: accept orig='2026-03-15' corrected=None
+total now: 40.00 | evidence: human_review | decision: human_review
+
+== rejections ==
+exe upload: 415
+bad correction: 422
+unknown job: 404

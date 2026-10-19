@@ -1,0 +1,127 @@
+# Routing engine (Milestone 6)
+
+Policy-driven routing of extracted documents into four outcomes:
+`AUTO_APPROVE`, `RETRY_WITH_STRONGER_MODEL`, `HUMAN_REVIEW`, `FAILED`.
+Every decision writes machine-readable reasons; nothing is hard-coded to
+claim "this confidence means correct".
+
+## How a decision is made (`app/routing/policy.py`)
+
+Per field:
+- value produced and score ≥ field threshold → `approve`
+- produced, score in `[retry_floor, threshold)` and retries remain → `retry`
+- produced, below → `review` (reason carries the exact score/threshold)
+- `extracted_invalid` → `invalid_value` (human eyes; never auto-accepted)
+- required field without value → `missing_required`
+- optional field without value → `not_produced` (neutral)
+
+Per document:
+- pipeline failed → `FAILED`
+- **error-severity validation issues always block auto-approval** (mandatory
+  gate; `retry_on_validation_error` can route to retry instead of review)
+- warnings block only if listed in `blocking_warning_codes` (business choice)
+- any gating-field review/retry/missing → `HUMAN_REVIEW` / `RETRY...`
+- else → `AUTO_APPROVE`
+
+Gating set: `approval_fields` (business decision — which fields matter),
+always unioned with `required_fields`; default `None` = every produced field
+gates. Boundary semantics: score == threshold approves (documented, tested).
+Baselines run through the same code path with `scores=None`: threshold 0 =
+accept-all, otherwise accept-only-`validated`.
+
+## Threshold selection (calibration split only)
+
+`scripts/select_thresholds.py` picks, per field, the lowest score threshold
+whose accepted-precision on the **calibration** split meets the target
+(grid 0.05–0.99, min 5 accepted). When no threshold reaches the target it
+says `TARGET UNREACHABLE` in the policy file and keeps the most precise
+operating point — an unreachable target is recorded as a finding, never
+papered over. The `test` split is refused without `--allow-test-split`.
+
+## Results on SROIE validation (62 docs, real runs, 2026-10-16)
+
+Two pre-registered operating points (targets fixed before looking at
+validation), thresholds from calibration only:
+
+| policy | doc auto-cov | accepted-field precision | approved-doc error rate | review |
+|---|---|---|---|---|
+| scored @95% target (strict) | 0.000 | **0.823** | n/a (nothing approved) | 1.000 |
+| scored @95% (business gating¹) | 0.000 | 0.823 | n/a | 1.000 |
+| scored @85% target (strict) | 0.016 | 0.829 | 0.000 (1 doc) | 0.984 |
+| scored @85% (business gating) | 0.048 | 0.829 | 0.667 (3 docs) | 0.952 |
+| baseline accept_validated | 0.742 | 0.481 | 0.913 | 0.258 |
+| baseline accept_all | 1.000 | 0.467 | 0.935 | 0.000 |
+
+¹ gating on the four SROIE-annotated fields (dataset field map = config
+knowledge, not labels).
+
+Denominators (they matter — field precision and document error rates are
+different quantities): accepted-field precision counts accepted fields with
+scoreable outcomes (n=62 @95%); approved-doc error rate counts auto-approved
+documents (n=1 and n=3 @85%); full counts in `routing_summary.json`.
+
+Calibration-side selections at the 95% target: date t=0.05 (prec 0.986,
+n=72), total/supplier fields **TARGET UNREACHABLE**; pooled default t=0.64
+(prec 0.987, n=79).
+
+Threshold sweep (uniform t, gates on, validation):
+
+| t | doc auto-cov | approved-doc err | field precision | fields accepted |
+|---|---|---|---|---|
+| 0.00 | 0.742 | 0.913 | 0.467 | 336 |
+| 0.20 | 0.306 | 0.842 | 0.576 | 267 |
+| 0.40 | 0.081 | 0.800 | 0.678 | 185 |
+| 0.60 | 0.000 | — | 0.857 | 75 |
+| 0.95 | 0.000 | — | 0.864 | 22 |
+
+## What this actually answers
+
+The research question — "at a specified minimum precision, how much can be
+automated?" — for the M2 baseline on SROIE:
+
+- **At 95% precision: essentially nothing at document level; only the date
+  field is automatable** (~79% of produced dates accepted, realized
+  precision 0.857 — itself below target on validation, see caveats).
+- At 85%: a few percent of documents, ~83% realized field precision.
+- Score-based routing beats both baselines on accepted-field precision by
+  ~35 points, at the cost of coverage. The router works; **the extractor is
+  the bottleneck.** The lever for M9 is a stronger backend (M4 VLM on GPU),
+  not routing cleverness.
+
+Caveats, plainly:
+- n=62 documents / 214 produced fields — treat every number as ±few points.
+- Realized validation precision (0.82–0.86) came in **below** calibration
+  selections (0.85/0.95 targets): small-sample shift. This is exactly why
+  thresholds live on calibration and the test split stays sealed.
+- `approved-doc error rate` counts *any* scoreable field error (including
+  fields the system never produced) while approval only requires
+  `required_fields` present + gating produced-fields accepted. If the
+  business needs every annotated field present, put them in
+  `required_fields` — the knob exists and is tested.
+- RETRY_WITH_STRONGER_MODEL is exercised in unit tests and reported as a
+  rate (0 here: no retry floor in the selected policies), but no stronger
+  backend was executable in the sandbox (M4 hardware limit), so retry
+  *outcomes* are unmeasured. When a VLM backend runs, retried documents
+  re-enter the same router.
+
+## Reproduce
+
+```bash
+python scripts/select_thresholds.py \
+    --manifest experiments/splits/sroie_v1.manifest.json --split calibration \
+    --pred experiments/runs/sroie_cal_rulebased_v1/predictions.jsonl \
+    --model reports/reliability_v1/model.json --target-precision 0.95 \
+    --out configs/routing/sroie_rulebased_p95.json
+
+python scripts/evaluate_routing.py \
+    --manifest experiments/splits/sroie_v1.manifest.json --split validation \
+    --pred experiments/runs/sroie_val_rulebased_v2/predictions.jsonl \
+    --model reports/reliability_v1/model.json \
+    --policy configs/routing/sroie_rulebased_p95.json \
+    --approval-fields supplier_name,supplier_address,document_date,total \
+    --out-dir reports/routing_v1
+```
+
+Outputs: `decisions.jsonl` (per-document audit: decision, reasons, per-field
+decisions/scores/outcomes), `routing_summary.json` (all metrics +
+denominators + sweep), `routing_coverage_risk.png`.

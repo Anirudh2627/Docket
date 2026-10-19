@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "file:sample_receipt:58a232a5c51f",
+  "document_type": "receipt",
+  "supplier_name": {
+    "status": "validated",
+    "value": "SYNTHETIC TEST MART SDN BHD",
+    "raw_value": null,
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "SYNTHETIC TEST MART SDN BHD",
+      "locator": "p0:l0",
+      "ocr_confidence": 0.9560000000000001,
+      "bounding_boxes": [
+        {
+          "left": 103.0,
+          "top": 123.0,
+          "right": 842.0,
+          "bottom": 151.0,
+          "page": 0,
+          "space": "pixel"
+        }
+      ]
+    }
+  },
+  "supplier_address": {
+    "status": "validated",
+    "value": "NO.1, JALAN UJIAN 1, TAMAN SINTETIK 81100 JOHOR BAHRU, JOHOR.",
+    "raw_value": "NO.1, JALAN UJIAN 1, TAMAN SINTETIK 81100 JOHOR BAHRU, JOHOR.",
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "NO.1, JALAN UJIAN 1, TAMAN SINTETIK 81100 JOHOR BAHRU, JOHOR.",
+      "locator": "p0:l1,p0:l2",
+      "ocr_confidence": 0.9275,
+      "bounding_boxes": [
+        {
+          "left": 100.0,
+          "top": 205.0,
+          "right": 1062.0,
+          "bottom": 238.0,
+          "page": 0,
+          "space": "pixel"
+        },
+        {
+          "left": 104.0,
+          "top": 288.0,
+          "right": 779.0,
+          "bottom": 322.0,
+          "page": 0,
+          "space": "pixel"
+        }
+      ]
+    }
+  },
+  "invoice_or_receipt_number": {
+    "status": "validated",
+    "value": "ST-2026-000123",
+    "raw_value": "ST-2026-000123",
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "ST-2026-000123",
+      "locator": "p0:l4",
+      "ocr_confidence": 0.9266666666666666,
+      "bounding_boxes": [
+        {
+          "left": 100.0,
+          "top": 455.0,
+          "right": 812.0,
+          "bottom": 484.0,
+          "page": 0,
+          "space": "pixel"
+        }
+      ]
+    }
+  },
+  "document_date": {
+    "status": "validated",
+    "value": "2026-03-15",
+    "raw_value": "15/03/2026",
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "15/03/2026",
+      "locator": "p0:l5",
+      "ocr_confidence": 0.95,
+      "bounding_boxes": [
+        {
+          "left": 101.0,
+          "top": 538.0,
+          "right": 949.0,
+          "bottom": 570.0,
+          "page": 0,
+          "space": "pixel"
+        }
+      ]
+    }
+  },
+  "currency": {
+    "status": "validated",
+    "value": "MYR",
+    "raw_value": "RM",
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "RM",
+      "locator": "currency_token_on:total",
+      "ocr_confidence": null,
+      "bounding_boxes": []
+    }
+  },
+  "subtotal": {
+    "status": "validated",
+    "value": "37.70",
+    "raw_value": "37.70",
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "37.70",
+      "locator": "p0:l10",
+      "ocr_confidence": 0.9450000000000001,
+      "bounding_boxes": [
+        {
+          "left": 103.0,
+          "top": 1122.0,
+          "right": 949.0,
+          "bottom": 1151.0,
+          "page": 0,
+          "space": "pixel"
+        }
+      ]
+    }
+  },
+  "tax": {
+    "status": "validated",
+    "value": "2.26",
+    "raw_value": "2.26",
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "2.26",
+      "locator": "p0:l11",
+      "ocr_confidence": 0.96,
+      "bounding_boxes": [
+        {
+          "left": 101.0,
+          "top": 1205.0,
+          "right": 949.0,
+          "bottom": 1234.0,
+          "page": 0,
+          "space": "pixel"
+        }
+      ]
+    }
+  },
+  "service_charge": {
+    "status": "missing",
+    "value": null,
+    "raw_value": null,
+    "evidence": null
+  },
+  "discount_total": {
+    "status": "missing",
+    "value": null,
+    "raw_value": null,
+    "evidence": null
+  },
+  "other_adjustments": {
+    "status": "missing",
+    "value": null,
+    "raw_value": null,
+    "evidence": null
+  },
+  "total": {
+    "status": "validated",
+    "value": "39.96",
+    "raw_value": "39.96",
+    "evidence": {
+      "method": "rule_based:v0.1.0",
+      "source_text": "39.96",
+      "locator": "p0:l12",
+      "ocr_confidence": 0.96,
+      "bounding_boxes": [
+        {
+          "left": 102.0,
+          "top": 1288.0,
+          "right": 949.0,
+          "bottom": 1318.0,
+          "page": 0,
+          "space": "pixel"
+        }
+      ]
+    }
+  },
+  "line_items": {
+    "status": "missing",
+    "value": null,
+    "raw_value": null,
+    "evidence": null
+  },
+  "metadata": {
+    "backend": "rule_based",
+    "backend_version": "0.1.0",
+    "is_ground_truth": false,
+    "dataset": null,
+    "dataset_version": null,
+    "dataset_record_id": null,
+    "annotated_fields": null,
+    "source_uris": [
+      "examples/sample_run/sample_receipt.pdf",
+      "examples/sample_run/output/work/doc_00000/file:sample_receipt:58a232a5c51f_page000.png"
+    ],
+    "duration_ms": 7.464155001798645,
+    "created_at": null,
+    "extra": {
+      "ocr_engine": "tesseract",
+      "ocr_engine_version": "5.3.0",
+      "ocr_line_count": 16,
+      "page_count": 1,
+      "money_policy": {
+        "decimal_separator": null,
+        "thousands_separator": null,
+        "currency_hint": null
+      },
+      "document_type_note": "document_type is an extractor assumption, not a classification"
+    }
+  },
+  "validation_issues": []
+}

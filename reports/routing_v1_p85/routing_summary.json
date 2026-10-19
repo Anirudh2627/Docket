@@ -1,0 +1,343 @@
+{
+  "run": {
+    "tool": "docket.evaluate_routing",
+    "created_at": "2026-10-18T16:02:28+00:00",
+    "split": "validation",
+    "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
+    "n_documents": 62,
+    "model": "reports/reliability_v1/model.json",
+    "model_meta": {
+      "trained_at": "2026-10-18T14:14:25+00:00",
+      "n_train": 1258,
+      "positive_rate": 0.46025437201907793,
+      "l2": 1.0,
+      "seed": 42,
+      "sklearn_version": "1.9.1",
+      "train_split": "train",
+      "calib_split": "calibration",
+      "eval_split": "validation",
+      "manifest": "experiments/splits/sroie_v1.manifest.json"
+    },
+    "policy_file": "configs/routing/sroie_rulebased_p85.json",
+    "policy": {
+      "field_thresholds": {
+        "document_date": 0.05,
+        "supplier_address": 0.4,
+        "supplier_name": 0.47,
+        "total": 0.64,
+        "default": 0.52
+      },
+      "required_fields": [
+        "total"
+      ],
+      "blocking_warning_codes": [],
+      "max_retries": 1,
+      "retry_floor": null,
+      "retry_on_validation_error": false,
+      "honor_validation_gates": true
+    },
+    "policy_business_variant": {
+      "field_thresholds": {
+        "document_date": 0.05,
+        "supplier_address": 0.4,
+        "supplier_name": 0.47,
+        "total": 0.64,
+        "default": 0.52
+      },
+      "required_fields": [
+        "total"
+      ],
+      "approval_fields": [
+        "supplier_name",
+        "supplier_address",
+        "document_date",
+        "total"
+      ],
+      "blocking_warning_codes": [],
+      "max_retries": 1,
+      "retry_floor": null,
+      "retry_on_validation_error": false,
+      "honor_validation_gates": true
+    },
+    "policy_selected_on": "calibration"
+  },
+  "comparison": {
+    "scored": {
+      "n_documents": 62,
+      "decision_counts": {
+        "auto_approve": 1,
+        "retry_with_stronger_model": 0,
+        "human_review": 61,
+        "failed": 0
+      },
+      "decision_rates": {
+        "auto_approve": 0.016129032258064516,
+        "retry_with_stronger_model": 0.0,
+        "human_review": 0.9838709677419355,
+        "failed": 0.0
+      },
+      "field_decisions": {
+        "accepted": 100,
+        "accepted_correct": 58,
+        "accepted_incorrect": 12,
+        "accepted_unscoreable_excluded": 30,
+        "sent_to_review": 244,
+        "sent_to_retry": 0
+      },
+      "approved_field_precision": 0.8285714285714286,
+      "approved_field_precision_denominator": 70,
+      "approved_documents": 1,
+      "approved_doc_error_rate": 0.0,
+      "approved_docs_with_errors": 0,
+      "approved_docs_unscoreable": 0,
+      "reason_kinds": {
+        "validation_errors": 8,
+        "one or more fields need review": 53,
+        "all required fields present; all produced values accepted": 1
+      }
+    },
+    "accept_validated": {
+      "n_documents": 62,
+      "decision_counts": {
+        "auto_approve": 46,
+        "retry_with_stronger_model": 0,
+        "human_review": 16,
+        "failed": 0
+      },
+      "decision_rates": {
+        "auto_approve": 0.7419354838709677,
+        "retry_with_stronger_model": 0.0,
+        "human_review": 0.25806451612903225,
+        "failed": 0.0
+      },
+      "field_decisions": {
+        "accepted": 310,
+        "accepted_correct": 99,
+        "accepted_incorrect": 107,
+        "accepted_unscoreable_excluded": 104,
+        "sent_to_review": 34,
+        "sent_to_retry": 0
+      },
+      "approved_field_precision": 0.48058252427184467,
+      "approved_field_precision_denominator": 206,
+      "approved_documents": 46,
+      "approved_doc_error_rate": 0.9130434782608695,
+      "approved_docs_with_errors": 42,
+      "approved_docs_unscoreable": 0,
+      "reason_kinds": {
+        "validation_errors": 8,
+        "one or more fields need review": 8,
+        "all required fields present; all produced values accepted": 46
+      }
+    },
+    "accept_all": {
+      "n_documents": 62,
+      "decision_counts": {
+        "auto_approve": 62,
+        "retry_with_stronger_model": 0,
+        "human_review": 0,
+        "failed": 0
+      },
+      "decision_rates": {
+        "auto_approve": 1.0,
+        "retry_with_stronger_model": 0.0,
+        "human_review": 0.0,
+        "failed": 0.0
+      },
+      "field_decisions": {
+        "accepted": 336,
+        "accepted_correct": 100,
+        "accepted_incorrect": 114,
+        "accepted_unscoreable_excluded": 122,
+        "sent_to_review": 0,
+        "sent_to_retry": 0
+      },
+      "approved_field_precision": 0.4672897196261682,
+      "approved_field_precision_denominator": 214,
+      "approved_documents": 62,
+      "approved_doc_error_rate": 0.9354838709677419,
+      "approved_docs_with_errors": 58,
+      "approved_docs_unscoreable": 0,
+      "reason_kinds": {
+        "all required fields present; all produced values accepted": 62
+      }
+    },
+    "scored_business": {
+      "n_documents": 62,
+      "decision_counts": {
+        "auto_approve": 3,
+        "retry_with_stronger_model": 0,
+        "human_review": 59,
+        "failed": 0
+      },
+      "decision_rates": {
+        "auto_approve": 0.04838709677419355,
+        "retry_with_stronger_model": 0.0,
+        "human_review": 0.9516129032258065,
+        "failed": 0.0
+      },
+      "field_decisions": {
+        "accepted": 100,
+        "accepted_correct": 58,
+        "accepted_incorrect": 12,
+        "accepted_unscoreable_excluded": 30,
+        "sent_to_review": 244,
+        "sent_to_retry": 0
+      },
+      "approved_field_precision": 0.8285714285714286,
+      "approved_field_precision_denominator": 70,
+      "approved_documents": 3,
+      "approved_doc_error_rate": 0.6666666666666666,
+      "approved_docs_with_errors": 2,
+      "approved_docs_unscoreable": 0,
+      "reason_kinds": {
+        "validation_errors": 8,
+        "one or more fields need review": 51,
+        "all required fields present; all produced values accepted": 1,
+        "non-gating fields flagged for review; gating fields accepted": 2
+      }
+    }
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.0,
+      "doc_auto_coverage": 0.7419354838709677,
+      "approved_doc_error_rate": 0.9130434782608695,
+      "approved_field_precision": 0.4672897196261682,
+      "fields_accepted": 336
+    },
+    {
+      "threshold": 0.05,
+      "doc_auto_coverage": 0.5,
+      "approved_doc_error_rate": 0.8709677419354839,
+      "approved_field_precision": 0.4878048780487805,
+      "fields_accepted": 313
+    },
+    {
+      "threshold": 0.1,
+      "doc_auto_coverage": 0.3870967741935484,
+      "approved_doc_error_rate": 0.875,
+      "approved_field_precision": 0.5210526315789473,
+      "fields_accepted": 295
+    },
+    {
+      "threshold": 0.15,
+      "doc_auto_coverage": 0.3548387096774194,
+      "approved_doc_error_rate": 0.8636363636363636,
+      "approved_field_precision": 0.56,
+      "fields_accepted": 278
+    },
+    {
+      "threshold": 0.2,
+      "doc_auto_coverage": 0.3064516129032258,
+      "approved_doc_error_rate": 0.8421052631578947,
+      "approved_field_precision": 0.5757575757575758,
+      "fields_accepted": 267
+    },
+    {
+      "threshold": 0.25,
+      "doc_auto_coverage": 0.1774193548387097,
+      "approved_doc_error_rate": 0.8181818181818182,
+      "approved_field_precision": 0.6013513513513513,
+      "fields_accepted": 247
+    },
+    {
+      "threshold": 0.3,
+      "doc_auto_coverage": 0.16129032258064516,
+      "approved_doc_error_rate": 0.8,
+      "approved_field_precision": 0.6397058823529411,
+      "fields_accepted": 225
+    },
+    {
+      "threshold": 0.35,
+      "doc_auto_coverage": 0.12903225806451613,
+      "approved_doc_error_rate": 0.75,
+      "approved_field_precision": 0.671875,
+      "fields_accepted": 207
+    },
+    {
+      "threshold": 0.4,
+      "doc_auto_coverage": 0.08064516129032258,
+      "approved_doc_error_rate": 0.8,
+      "approved_field_precision": 0.6782608695652174,
+      "fields_accepted": 185
+    },
+    {
+      "threshold": 0.45,
+      "doc_auto_coverage": 0.03225806451612903,
+      "approved_doc_error_rate": 1.0,
+      "approved_field_precision": 0.73,
+      "fields_accepted": 153
+    },
+    {
+      "threshold": 0.5,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.7887323943661971,
+      "fields_accepted": 105
+    },
+    {
+      "threshold": 0.55,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.8088235294117647,
+      "fields_accepted": 92
+    },
+    {
+      "threshold": 0.6,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.8571428571428571,
+      "fields_accepted": 75
+    },
+    {
+      "threshold": 0.65,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.8888888888888888,
+      "fields_accepted": 54
+    },
+    {
+      "threshold": 0.7,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.875,
+      "fields_accepted": 48
+    },
+    {
+      "threshold": 0.75,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.875,
+      "fields_accepted": 48
+    },
+    {
+      "threshold": 0.8,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.8571428571428571,
+      "fields_accepted": 42
+    },
+    {
+      "threshold": 0.85,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.8780487804878049,
+      "fields_accepted": 41
+    },
+    {
+      "threshold": 0.9,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.8611111111111112,
+      "fields_accepted": 36
+    },
+    {
+      "threshold": 0.95,
+      "doc_auto_coverage": 0.0,
+      "approved_doc_error_rate": null,
+      "approved_field_precision": 0.8636363636363636,
+      "fields_accepted": 22
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "tool": "docket.process_batch",
+  "created_at": "2026-10-16T13:40:33+00:00",
+  "input": "examples/sample_run/sample_receipt.pdf",
+  "counts": {
+    "total": 1,
+    "completed": 1,
+    "failed": 0
+  },
+  "failures_by_stage": {},
+  "ocr_engine": {
+    "engine": "tesseract",
+    "engine_version": "5.3.0",
+    "engine_config": {
+      "lang": "eng",
+      "psm": 3
+    }
+  },
+  "extractor": {
+    "name": "rule_based",
+    "version": "0.1.0"
+  },
+  "config": {
+    "dpi": 300,
+    "max_file_size_mb": 25.0,
+    "max_pages": 10,
+    "tolerance_abs": "0.01",
+    "save_ocr": true,
+    "keep_work": false
+  },
+  "wall_time_ms": 2845.7
+}

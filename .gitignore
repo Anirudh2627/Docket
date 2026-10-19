@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Datasets: raw data must never be committed (download locally, see docs/datasets.md)
+data/
+datasets/
+*.zip
+*.tar
+*.tar.gz
+
+# Generated model weights / checkpoints
+models/
+checkpoints/
+*.safetensors
+*.bin
+*.gguf
+*.onnx
+
+# Local experiment artifacts, uploads, and private documents
+experiments/runs/
+experiments/splits/*.manifest.json
+artifacts/
+uploads/
+tmp/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+# ...but keep the synthetic example run (generated, documented, no real data)
+!examples/**
+!tests/fixtures/**/*.png
+
+# Secrets and environment
+.env
+.env.*
+*.key
+credentials.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
