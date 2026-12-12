@@ -1,0 +1,53 @@
+{
+  "method": "document-level K-fold cross-fitting of temperature scaling",
+  "n_folds": 5,
+  "seed": 20261212,
+  "folds": {
+    "0": {
+      "temperature": 0.95,
+      "n_fit_rows": 241,
+      "n_fit_documents": 72,
+      "n_held_out_rows": 65,
+      "n_held_out_documents": 18
+    },
+    "1": {
+      "temperature": 0.9,
+      "n_fit_rows": 244,
+      "n_fit_documents": 72,
+      "n_held_out_rows": 62,
+      "n_held_out_documents": 18
+    },
+    "2": {
+      "temperature": 0.95,
+      "n_fit_rows": 245,
+      "n_fit_documents": 72,
+      "n_held_out_rows": 61,
+      "n_held_out_documents": 18
+    },
+    "3": {
+      "temperature": 1.0,
+      "n_fit_rows": 250,
+      "n_fit_documents": 72,
+      "n_held_out_rows": 56,
+      "n_held_out_documents": 18
+    },
+    "4": {
+      "temperature": 0.95,
+      "n_fit_rows": 244,
+      "n_fit_documents": 72,
+      "n_held_out_rows": 62,
+      "n_held_out_documents": 18
+    }
+  },
+  "assignment": {
+    "n_folds": 5,
+    "fold_sizes": {
+      "0": 18,
+      "1": 18,
+      "2": 18,
+      "3": 18,
+      "4": 18
+    },
+    "document_folds_sha256": "b2c708fa41bb3dc71f62f7f295395a21997f3aac9901cb172cb33d6050aadef9"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "policy": {
+    "field_thresholds": {
+      "document_date": 0.05,
+      "supplier_address": 0.4,
+      "supplier_name": 0.47,
+      "total": 0.62,
+      "default": 0.68
+    },
+    "required_fields": [
+      "total"
+    ],
+    "approval_fields": [
+      "total"
+    ],
+    "blocking_warning_codes": [],
+    "max_retries": 1,
+    "retry_floor": null,
+    "retry_on_validation_error": false,
+    "honor_validation_gates": true
+  },
+  "business_config": {
+    "dataset": "sroie",
+    "schema_note": "Explicit business configuration. Mandatory fields and document approval gates are chosen by the business, never inferred from evaluation results.",
+    "expected_fields": [
+      "supplier_name",
+      "supplier_address",
+      "document_date",
+      "total"
+    ],
+    "mandatory_fields": [
+      "total"
+    ],
+    "document_approval_gates": [
+      "total"
+    ],
+    "rationale": "The receipt total is the payment field, so a receipt without an accepted total cannot be approved. Supplier, address, and date are expected and routed per field, but they do not block document approval on their own."
+  },
+  "selected_on": {
+    "split": "calibration",
+    "method": "cross_fitted",
+    "n_rows": 306,
+    "n_documents": 90,
+    "target_precision": 0.95,
+    "min_accepted": 5,
+    "objective": "lowest threshold whose cross-fitted accepted precision meets the target with at least min_accepted values; unreachable fields keep the most precise point and are flagged",
+    "model": "reports\\reliability_crossfit_v1\\model.json",
+    "model_sha256": "6d25e1c0ccbe2ba83991b851a9be452e2ec9a6488ce42eb323035d8667023e4a",
+    "reliability_report": "reports\\reliability_crossfit_v1\\metrics.json",
+    "reliability_report_sha256": "5a17210e714139b20bfb5e1e5052751c550c0b58a8f6cbe45f3051c8dbcd1e52",
+    "business_config": "configs\\business\\sroie_fields.json",
+    "business_config_sha256": "e1d1e19d37cec42b23c5f61348131ba277ddaa6d36ad3a328786967f3f81fcef",
+    "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
+    "crossfit": {
+      "folds": 5,
+      "seed": 20261212,
+      "fold_temperatures": {
+        "0": {
+          "temperature": 0.95,
+          "n_fit_rows": 241,
+          "n_fit_documents": 72,
+          "n_held_out_rows": 65,
+          "n_held_out_documents": 18
+        },
+        "1": {
+          "temperature": 0.9,
+          "n_fit_rows": 244,
+          "n_fit_documents": 72,
+          "n_held_out_rows": 62,
+          "n_held_out_documents": 18
+        },
+        "2": {
+          "temperature": 0.95,
+          "n_fit_rows": 245,
+          "n_fit_documents": 72,
+          "n_held_out_rows": 61,
+          "n_held_out_documents": 18
+        },
+        "3": {
+          "temperature": 1.0,
+          "n_fit_rows": 250,
+          "n_fit_documents": 72,
+          "n_held_out_rows": 56,
+          "n_held_out_documents": 18
+        },
+        "4": {
+          "temperature": 0.95,
+          "n_fit_rows": 244,
+          "n_fit_documents": 72,
+          "n_held_out_rows": 62,
+          "n_held_out_documents": 18
+        }
+      }
+    },
+    "per_field": {
+      "document_date": {
+        "threshold": 0.05,
+        "target_precision": 0.95,
+        "precision_at_threshold": 0.9722222222222222,
+        "n_accepted": 72,
+        "target_unreachable": false
+      },
+      "supplier_address": {
+        "threshold": 0.4,
+        "target_precision": 0.95,
+        "precision_at_threshold": 0.75,
+        "n_accepted": 4,
+        "target_unreachable": true
+      },
+      "supplier_name": {
+        "threshold": 0.47,
+        "target_precision": 0.95,
+        "precision_at_threshold": 1.0,
+        "n_accepted": 13,
+        "target_unreachable": false
+      },
+      "total": {
+        "threshold": 0.62,
+        "target_precision": 0.95,
+        "precision_at_threshold": 0.75,
+        "n_accepted": 16,
+        "target_unreachable": true
+      },
+      "default": {
+        "threshold": 0.68,
+        "target_precision": 0.95,
+        "precision_at_threshold": 0.9605263157894737,
+        "n_accepted": 76,
+        "target_unreachable": false
+      }
+    },
+    "created_at": "2026-12-12T11:59:01+00:00"
+  }
+}
