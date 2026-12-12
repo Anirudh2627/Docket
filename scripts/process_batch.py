@@ -181,7 +181,13 @@ def main(argv: list[str] | None = None) -> int:
                 n_failed += 1
                 stage = res.failure_stage or "?"
                 failures_by_stage[stage] = failures_by_stage.get(stage, 0) + 1
-            key = res.document_id or f"FAILED_{i:04d}_{_UNSAFE.sub('_', res.source_path.stem)[:40]}"
+            # Document ids contain ':' (file:<stem>:<sha12>), which is not a
+            # legal Windows filename character. The JSON keeps the true id.
+            key = _UNSAFE.sub(
+                "_",
+                res.document_id
+                or f"FAILED_{i:04d}_{res.source_path.stem[:40]}",
+            )
             if res.document is not None:
                 (docs_dir / f"{key}.extraction.json").write_text(
                     res.document.model_dump_json(indent=2) + "\n", encoding="utf-8"

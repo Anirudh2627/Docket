@@ -12,13 +12,44 @@ to be present. ``availability()`` reports the concrete reason when it is not.
 
 from __future__ import annotations
 
+import os
 import shutil
+import sys
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
 from app.ingestion.ocr.base import OcrEngine, OcrPage, WordRow, assemble_lines
 
-__all__ = ["TesseractOcrEngine"]
+__all__ = ["TesseractOcrEngine", "find_tesseract_binary"]
+
+
+#: Installers do not always update the PATH of already-running processes (and
+#: pytest may run from a shell opened before the install). Look in the usual
+#: install locations as a fallback so a correctly installed engine is used.
+def _candidate_binary_paths() -> list[str]:
+    paths = [
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+        "/usr/bin/tesseract",
+        "/usr/local/bin/tesseract",
+        "/opt/homebrew/bin/tesseract",
+    ]
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        paths.insert(2, os.path.join(local, "Programs", "Tesseract-OCR", "tesseract.exe"))
+    return paths
+
+
+def find_tesseract_binary() -> str | None:
+    """Binary on PATH, else the first existing default install location."""
+    found = shutil.which("tesseract")
+    if found:
+        return found
+    if sys.platform == "win32" or sys.platform.startswith("linux") or sys.platform == "darwin":
+        for candidate in _candidate_binary_paths():
+            if os.path.isfile(candidate):
+                return candidate
+    return None
 
 
 def _import_pytesseract():
@@ -52,15 +83,16 @@ class TesseractOcrEngine(OcrEngine):
             pytesseract = _import_pytesseract()
         except RuntimeError as e:
             return False, str(e)
-        exe = binary or shutil.which("tesseract")
+        exe = binary or find_tesseract_binary()
         if exe is None:
             return False, (
-                "tesseract binary not found on PATH; install it "
-                "(Windows: UB-Mannheim installer; Debian: apt install "
-                "tesseract-ocr; see README)"
+                "tesseract binary not found on PATH or in a default install "
+                "location; install it (Windows: UB-Mannheim installer; Debian: "
+                "apt install tesseract-ocr; see README)"
             )
-        if binary:
-            pytesseract.pytesseract.tesseract_cmd = binary
+        # Keep pytesseract pointed at the resolved binary (PATH of a long-
+        # running process may predate the install).
+        pytesseract.pytesseract.tesseract_cmd = exe
         try:
             version = pytesseract.get_tesseract_version()
         except Exception as e:
@@ -85,8 +117,9 @@ class TesseractOcrEngine(OcrEngine):
 
     def ocr_page(self, image: Any, page_number: int) -> OcrPage:
         pytesseract = _import_pytesseract()
-        if self.config.binary:
-            pytesseract.pytesseract.tesseract_cmd = self.config.binary
+        binary = self.config.binary or find_tesseract_binary()
+        if binary:
+            pytesseract.pytesseract.tesseract_cmd = binary
         data = pytesseract.image_to_data(
             image,
             lang=self.config.lang,

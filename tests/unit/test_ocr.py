@@ -110,28 +110,28 @@ class TestTesseractPageConversion:
 
 class TestTesseractAvailability:
     def test_unavailable_without_binary(self, monkeypatch):
-        import shutil
+        import app.ingestion.ocr.tesseract as module
 
-        monkeypatch.setattr(shutil, "which", lambda _: None)
+        monkeypatch.setattr(module, "find_tesseract_binary", lambda: None)
         ok, reason = TesseractOcrEngine.availability()
         assert not ok and "not found" in reason
 
     def test_available_with_binary(self, monkeypatch):
-        import shutil
-
         import pytesseract
 
-        monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/tesseract")
+        import app.ingestion.ocr.tesseract as module
+
+        monkeypatch.setattr(module, "find_tesseract_binary", lambda: "/usr/bin/tesseract")
         monkeypatch.setattr(pytesseract, "get_tesseract_version", lambda: "5.3.0")
         ok, reason = TesseractOcrEngine.availability()
         assert ok and reason is None
 
     def test_broken_binary_reports_reason(self, monkeypatch):
-        import shutil
-
         import pytesseract
 
-        monkeypatch.setattr(shutil, "which", lambda _: "/usr/bin/tesseract")
+        import app.ingestion.ocr.tesseract as module
+
+        monkeypatch.setattr(module, "find_tesseract_binary", lambda: "/usr/bin/tesseract")
 
         def boom():
             raise OSError("exec failed")

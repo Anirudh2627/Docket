@@ -98,12 +98,14 @@ class TestCliRealEngine:
 
         docs = {q.name for q in (out / "documents").iterdir()}
         key = completed["document_id"]
-        assert f"{key}.extraction.json" in docs
-        assert f"{key}.ocr.json" in docs  # --save-ocr defaults to true
-        assert f"{key}.diagnostics.json" in docs
+        # Output filenames are Windows-safe: ':' from the id becomes '_'.
+        file_key = key.replace(":", "_")
+        assert f"{file_key}.extraction.json" in docs
+        assert f"{file_key}.ocr.json" in docs  # --save-ocr defaults to true
+        assert f"{file_key}.diagnostics.json" in docs
 
         extraction = json.loads(
-            (out / "documents" / f"{key}.extraction.json").read_text(encoding="utf-8")
+            (out / "documents" / f"{file_key}.extraction.json").read_text(encoding="utf-8")
         )
         # Structural checks only (values vary with engine/platform).
         assert extraction["document_id"] == key
