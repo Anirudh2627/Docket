@@ -298,6 +298,7 @@ def build_metrics(
     *,
     reliability: dict[str, Any] | None = None,
     routing: dict[str, Any] | None = None,
+    statistics: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """metrics.json from the run summary plus optional reliability/routing.
 
@@ -345,6 +346,11 @@ def build_metrics(
                 "no routing policy was supplied to this extraction run; "
                 "run scripts/evaluate_routing.py on these predictions"
             ),
+        },
+        "statistics": statistics
+        or {
+            "available": False,
+            "reason": "statistical evaluation was not computed for this run",
         },
     }
 

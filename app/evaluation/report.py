@@ -43,6 +43,20 @@ def _num(value: Any) -> str:
     return str(value)
 
 
+def _ci(entry: dict[str, Any] | None) -> str:
+    """``point [low, high]`` or an explicit reason."""
+    if not entry:
+        return "unavailable"
+    point = entry.get("point")
+    if point is None:
+        reason = entry.get("reason") or "not computed"
+        return f"unavailable ({reason})"
+    low, high = entry.get("ci_low"), entry.get("ci_high")
+    if low is None or high is None:
+        return f"{point:.4f}"
+    return f"{point:.4f} [{low:.4f}, {high:.4f}]"
+
+
 def _table(headers: list[str], rows: list[list[str]]) -> str:
     lines = ["| " + " | ".join(headers) + " |", "|" + "|".join(["---"] * len(headers)) + "|"]
     lines.extend("| " + " | ".join(row) + " |" for row in rows)
@@ -175,6 +189,161 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
     else:
         lines.append(f"Not available: {rel.get('reason')}")
     lines.append("")
+
+    lines.append("## Statistical evaluation")
+    lines.append("")
+    stats = metrics.get("statistics") or {}
+    bootstrap = stats.get("bootstrap") or {}
+    if not bootstrap:
+        lines.append(
+            f"Not available: {stats.get('reason', 'statistics were not computed')}"
+        )
+    else:
+        lines.append(
+            f"Percentile bootstrap, {bootstrap.get('n_resamples')} resamples, seed "
+            f"{bootstrap.get('seed')}, {bootstrap.get('confidence_level')} confidence, "
+            f"resampling unit: {bootstrap.get('unit')}."
+        )
+        lines.append("")
+        lines.append(
+            _table(
+                ["Document metric", "Point estimate"],
+                [
+                    [
+                        "Exact-match rate",
+                        _ci((bootstrap.get("documents") or {}).get("exact_match_rate")),
+                    ],
+                ],
+            )
+        )
+        lines.append("")
+        lines.append("### Field metrics with confidence intervals")
+        lines.append("")
+        ci_rows: list[list[str]] = []
+        for name, fm in (bootstrap.get("fields") or {}).items():
+            ci_rows.append(
+                [
+                    name,
+                    str(fm.get("n_scored")),
+                    _ci(fm.get("accuracy")),
+                    _ci(fm.get("precision")),
+                    _ci(fm.get("recall")),
+                ]
+            )
+        lines.append(_table(["Field", "n", "accuracy", "precision", "recall"], ci_rows))
+        lines.append("")
+        lines.append(
+            "Intervals resample whole documents, so fields within one receipt "
+            "are treated as dependent. Fields are never used as independent "
+            "observations."
+        )
+        lines.append("")
+
+        correctness = stats.get("correctness_prediction") or {}
+        lines.append("### Correctness prediction")
+        lines.append("")
+        if not correctness.get("available"):
+            lines.append(f"Not available: {correctness.get('score_note')}")
+            lines.append("")
+        else:
+            overall = correctness.get("overall") or {}
+            lines.append(
+                _table(
+                    ["Metric", "Value"],
+                    [
+                        ["Score source", str(correctness.get("score_source"))],
+                        ["Fields with a score", _num(correctness.get("n_with_score"))],
+                        ["AUROC", _num(overall.get("auroc"))],
+                        ["Average precision", _num(overall.get("average_precision"))],
+                        ["Brier score", _num(overall.get("brier"))],
+                        ["Expected calibration error", _num(overall.get("ece"))],
+                    ],
+                )
+            )
+            lines.append("")
+            lines.append(str(correctness.get("score_note", "")))
+            lines.append("")
+            lines.append("### Reliability bins")
+            lines.append("")
+            lines.append(
+                _table(
+                    ["Bin", "n", "Mean score", "Observed accuracy", "Gap"],
+                    [
+                        [
+                            f"[{b.get('bin_low')}, {b.get('bin_high')})",
+                            str(b.get("n")),
+                            _num(b.get("mean_score")),
+                            _num(b.get("fraction_correct")),
+                            _num(b.get("gap")),
+                        ]
+                        for b in correctness.get("reliability_bins", [])
+                    ],
+                )
+            )
+            lines.append("")
+            lines.append("### Risk-coverage")
+            lines.append("")
+            lines.append(
+                _table(
+                    ["Coverage", "Fields kept", "Accuracy"],
+                    [
+                        [
+                            _num(p.get("coverage")),
+                            str(p.get("n_kept")),
+                            _num(p.get("accuracy")),
+                        ]
+                        for p in correctness.get("risk_coverage", [])
+                    ],
+                )
+            )
+            lines.append("")
+            field_rows: list[list[str]] = []
+            for name, fm in (correctness.get("fields") or {}).items():
+                field_rows.append(
+                    [
+                        name,
+                        str(fm.get("n_scored_with_score")),
+                        _num(fm.get("auroc")),
+                        _num(fm.get("average_precision")),
+                    ]
+                )
+            lines.append("### Per-field ranking metrics")
+            lines.append("")
+            lines.append(_table(["Field", "n", "AUROC", "Average precision"], field_rows))
+            lines.append("")
+
+        paired = stats.get("paired_comparison")
+        if paired:
+            lines.append("### Paired comparison")
+            lines.append("")
+            if not paired.get("available"):
+                lines.append(f"Not available: {paired.get('reason')}")
+            else:
+                diff = paired.get("difference_a_minus_b") or {}
+                tests = paired.get("tests") or {}
+                rates = paired.get("exact_match_rate") or {}
+                diff_ci = f"[{_num(diff.get('ci_low'))}, {_num(diff.get('ci_high'))}]"
+                lines.append(
+                    _table(
+                        ["Item", "Value"],
+                        [
+                            ["Documents", _num(paired.get("n_paired_documents"))],
+                            ["Exact match a", _num(rates.get("a"))],
+                            ["Exact match b", _num(rates.get("b"))],
+                            ["Difference a-b", _num(diff.get("point"))],
+                            ["Difference 95% CI", diff_ci],
+                            [
+                                "Bootstrap p",
+                                _num((tests.get("bootstrap") or {}).get("p_value")),
+                            ],
+                            [
+                                "McNemar exact p",
+                                _num((tests.get("mcnemar_exact") or {}).get("p_value")),
+                            ],
+                        ],
+                    )
+                )
+            lines.append("")
 
     lines.append("## Routing")
     lines.append("")

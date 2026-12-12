@@ -52,6 +52,11 @@ from app.evaluation.artifacts import (  # noqa: E402
 )
 from app.evaluation.normalizers import ComparisonPolicy  # noqa: E402
 from app.evaluation.runner import PredictionInput, evaluate_pairs  # noqa: E402
+from app.evaluation.statistics import (  # noqa: E402
+    DEFAULT_BOOTSTRAP_RESAMPLES,
+    DEFAULT_BOOTSTRAP_SEED,
+    compute_statistics,
+)
 from app.extraction.base import get_extractor  # noqa: E402
 from app.ingestion.datasets import get_adapter  # noqa: E402
 from app.ingestion.documents import IngestionLimits  # noqa: E402
@@ -111,6 +116,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--normalization", default="casefold_whitespace",
         choices=["exact", "casefold_whitespace", "casefold_nopunct"],
+    )
+    ap.add_argument(
+        "--bootstrap-resamples", type=int, default=DEFAULT_BOOTSTRAP_RESAMPLES,
+        help="document-level bootstrap resamples for confidence intervals",
+    )
+    ap.add_argument(
+        "--bootstrap-seed", type=int, default=DEFAULT_BOOTSTRAP_SEED,
+        help="seed for the deterministic bootstrap",
     )
     ap.add_argument("--keep-work", action="store_true")
     ap.add_argument("--allow-test-split", action="store_true",
@@ -351,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
         "pipeline_config": {
             "dpi": args.dpi, "psm": args.psm, "lang": args.lang,
             "validation_tolerance_abs": args.tolerance_abs,
+            "bootstrap_resamples": args.bootstrap_resamples,
+            "bootstrap_seed": args.bootstrap_seed,
         },
         "package_versions": _package_versions(),
         "python": sys.version.split()[0],
@@ -386,7 +401,12 @@ def main(argv: list[str] | None = None) -> int:
     run_meta["wall_time_s"] = round(time.perf_counter() - t_start, 2)
     result.summary["run"]["wall_time_s"] = run_meta["wall_time_s"]
 
-    metrics = build_metrics(result.summary)
+    statistics = compute_statistics(
+        result.per_document,
+        n_resamples=args.bootstrap_resamples,
+        seed=args.bootstrap_seed,
+    )
+    metrics = build_metrics(result.summary, statistics=statistics)
     failure_analysis = build_failure_analysis(result.per_document, result.summary)
     environment = collect_environment(
         git=git, ocr=ocr_description, model=model_info, device=device
