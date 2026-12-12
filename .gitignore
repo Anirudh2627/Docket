@@ -16,8 +16,11 @@ venv/
 htmlcov/
 
 # Datasets: raw data must never be committed (download locally, see docs/datasets.md)
-data/
-datasets/
+# Raw data lives at the repository root only. The pattern MUST stay anchored:
+# an unanchored 'datasets/' also ignored app/ingestion/datasets/ and
+# tests/fixtures/datasets/ (the dataset adapter code and its fixtures).
+/data/
+/datasets/
 *.zip
 *.tar
 *.tar.gz
