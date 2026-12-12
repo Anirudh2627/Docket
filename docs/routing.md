@@ -104,7 +104,73 @@ Caveats, plainly:
   *outcomes* are unmeasured. When a VLM backend runs, retried documents
   re-enter the same router.
 
-## Calibration-only selective evaluation (2026-12-12)
+## Field-level partial automation (2026-12-12)
+
+Task: accept fields individually instead of waiting for a whole document.
+The components stay separate: extractor, reliability estimator, business
+validation, routing policy. Business configuration
+(`configs/business/sroie_fields.json`) declares the expected fields, the
+mandatory field (`total`), and the document approval gate (`total`) BEFORE
+evaluation. None of this was inferred from validation outcomes.
+
+The frozen policy (`configs/routing/sroie_crossfit_p95.json`) was selected
+from CROSS-FITTED calibration scores (document-level 5-fold), target 0.95,
+minimum 5 accepted values per field:
+
+| field | threshold | cross-fitted cal precision | cal accepted | reachable |
+|---|---|---|---|---|
+| document_date | 0.05 | 0.972 | 72 | yes |
+| supplier_name | 0.47 | 1.000 | 13 | yes |
+| supplier_address | 0.40 | 0.750 | 4 | **no** |
+| total | 0.62 | 0.750 | 16 | **no** |
+| pooled default | 0.68 | 0.961 | 76 | yes |
+
+Validation result (62 documents, 2000 document-level resamples, seed
+20261212):
+
+| metric | value | 95% CI | counts |
+|---|---|---|---|
+| accepted-field precision | 0.831 | [0.742, 0.912] | 59 / 71 accepted scoreable |
+| coverage over produced values | 0.335 | [0.278, 0.402] | 71 / 212 produced |
+| coverage over expected fields | 0.286 | [0.234, 0.347] | 71 / 248 GT-present |
+| human-review rate (fields) | 0.665 | [0.597, 0.722] | 141 reviewed |
+| rejection rate (fields) | 0.000 | [0.000, 0.000] | 0 invalid values |
+| missing-field rate | 0.145 | [0.093, 0.206] | 36 missing expected |
+| document completion | 0.871 | [0.774, 0.952] | 54 / 62 |
+| mandatory-field satisfaction | 0.145 | [0.065, 0.242] | 9 / 62 |
+| document auto-approval | 0.145 | [0.065, 0.242] | 9 documents |
+
+Per field: name 0.750 precision (12 accepted), address 1.000 (2 accepted),
+date 0.854 (48 accepted), total 0.778 (9 accepted). Missing counts are
+largely address (12) and date (14): those were never produced, so no score
+could accept them.
+
+**The 95% accepted-field precision target was NOT demonstrated**: point
+precision is 0.831 and the interval lower bound is 0.742, and no per-field
+check passed either. Comparison with baselines: accept-everything gives
+0.462 precision at full coverage and 0.871 document auto-approval;
+accept-validated gives 0.480 precision at 0.962 coverage and 0.742 document
+auto-approval. The frozen policy trades most of that coverage for a much
+higher precision, but it does not reach the target.
+
+Note the two coverage numbers answer different questions: 0.335 is the share
+of values the pipeline PRODUCED that were auto-accepted; 0.286 is the share
+of all expected (ground-truth-present) fields that were auto-accepted. The
+gap comes from fields never produced at all. Document completion (0.871) is
+about producing a total at all; mandatory satisfaction (0.145) additionally
+requires that total to be accepted. Routing changes acceptance, not
+extraction accuracy.
+
+Artifacts: `reports/partial_automation_v1/{automation_metrics.json,
+PARTIAL_AUTOMATION.md, decisions.jsonl}`. Reproduce with
+`scripts/evaluate_partial_automation.py`, then render the report from the
+JSON artifact with `scripts/render_partial_report.py`.
+
+## Calibration-only selective evaluation (2026-12-12, superseded)
+
+This earlier section selected thresholds from a calibrator fitted on the same
+calibration labels. It is kept for provenance; the cross-fitted policy above
+supersedes it.
 
 A second evaluation uses the estimator that was fit on the calibration split
 only (`reports/reliability_calibration_v1/model.json`). Thresholds are

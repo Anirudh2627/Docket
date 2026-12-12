@@ -24,15 +24,22 @@ class ReliabilityModel:
     temperature: float = 1.0
     meta: dict[str, Any] = field(default_factory=dict)
 
-    def score(self, row: dict[str, float]) -> float:
+    def raw_logit(self, row: dict[str, float]) -> float:
+        """Base-model logit, WITHOUT the temperature. Cross-fitting needs it."""
         z = self.intercept + sum(
             c * float(row.get(n, 0.0))
             for n, c in zip(self.feature_names, self.coef, strict=True)
         )
-        z /= self.temperature
         # clamp so exp can't overflow on weird inputs
-        z = max(-35.0, min(35.0, z))
+        return max(-35.0, min(35.0, z))
+
+    def score_with_temperature(self, row: dict[str, float], temperature: float) -> float:
+        """Probability after dividing the base logit by an explicit temperature."""
+        z = self.raw_logit(row) / max(temperature, 1e-6)
         return 1.0 / (1.0 + math.exp(-z))
+
+    def score(self, row: dict[str, float]) -> float:
+        return self.score_with_temperature(row, self.temperature)
 
     def save(self, path: Path | str) -> Path:
         path = Path(path)
