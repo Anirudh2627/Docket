@@ -3,9 +3,16 @@
 Date: 2026-10-18. Everything below was produced by running this repository's
 code; commands to reproduce are at the end. The `test` split (93 documents)
 was opened **once**, for this report, after model, thresholds, and policies
-were frozen on train/calibration/validation. `run_config.json` in each
-artifact directory records `allow_test_split_used: true`, the manifest hash,
-package versions, and full configs.
+were frozen on train/calibration/validation.
+
+**Artifact status (updated 2026-12-12):** the historical run configs and
+predictions are **not in the repository**, so the numbers in this report are
+historical and cannot be regenerated from committed artifacts. The split
+manifest is now committed and verified: seed 42, 621 documents, assignment
+hash `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2`
+(see `experiments/splits/README.md`). New runs write six artifacts and are
+reported by `scripts/generate_report.py`; this file is not yet generated from
+those artifacts.
 
 ## TL;DR
 
@@ -31,7 +38,7 @@ package versions, and full configs.
 | Item | Value |
 |---|---|
 | Dataset | SROIE (ICDAR-2019), mirror `zzzDavid/ICDAR-2019-SROIE`, 626 records |
-| Split manifest | `sroie_v1`, seed 42, 60/15/10/15, 5 duplicate scans excluded, assignment_hash `613599c1…adc2` |
+| Split manifest | `sroie_v1` committed and hash-verified: seed 42, 60/15/10/15, 5 duplicate scans excluded, assignment_hash `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2` |
 | Test split | 93 documents, sealed until this run |
 | Extraction | `rule_based` v0.1.0 + tesseract 5.3.0 (psm 3, eng), pypdfium2 render 200 dpi (images pass through) |
 | Reliability model | `reports/reliability_v1/model.json` — logistic, trained on train (1258 rows), T=0.95 on calibration (304), **frozen** |
@@ -164,7 +171,10 @@ python scripts/train_estimator.py --manifest experiments/splits/sroie_v1.manifes
     --out-dir reports/benchmark_v1/reliability_test
 ```
 
-Artifacts in this directory: `routing_test_p95/`, `routing_test_p85/`,
-`reliability_test/` (each with run configs, decision logs, metrics, plots).
+Artifacts in this directory: `routing_test_p95/` and `routing_test_p85/`
+(routing summaries + decision logs) and `reliability_test/` (metrics only).
+They do **not** contain run configs, predictions, plots, or environment
+records. Those are required for new experiments (six files per run) and this
+historical report cannot be rebuilt from what is committed.
 Determinism spot-check: retraining the estimator on the same inputs
 reproduced the frozen coefficients exactly (seeded sklearn, fixed data).

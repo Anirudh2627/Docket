@@ -12,5 +12,6 @@ extractor, not the router, is the bottleneck. Full numbers, denominators and
 the threshold sweep: `routing_summary.json`; interpretation: docs/routing.md.
 
 Files: `decisions.jsonl` (per-doc audit trail with reasons),
-`routing_summary.json`, `routing_coverage_risk.png`.
+`routing_summary.json`; `routing_coverage_risk.png` is written locally when
+matplotlib is installed and is **not committed**.
 Sibling directory `../routing_v1_p85/` holds the 85%-target operating point.

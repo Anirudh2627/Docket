@@ -66,36 +66,62 @@ Document level:
 - `em_rate = n_exact_match / n_em_scoreable` (denominator reported).
 - `n_pipeline_failures` counted separately.
 
-Latency: measured per-stage pipeline timings → mean/p50/p95 per stage.
+Latency: measured per-stage pipeline timings → mean/p50/p95 per stage. The
+current p95 is the value at 0-based index `round(0.95 * (n - 1))` after
+sorting (interpolated-rank style). This differs by one position from the
+nearest-rank definition (`ceil(0.95 * n)`); the implementation and this text
+agree, and the alternative is recorded as an open issue in the audit.
 Cost: `cost_per_document.usd` is `null` for local CPU inference with an
 explicit note — populated only when actual pricing exists. No fabricated
 cost numbers, ever.
 
 ## Experiment record format
 
-One directory per run (under gitignored `experiments/runs/`):
+One directory per run (`experiments/runs/<experiment_id>/`). The writer in
+`app/evaluation/artifacts.py` produces all six files from one execution, using
+atomic writes and sorted-key JSON so identical inputs give identical bytes.
+Each file carries `schema_version: docket-experiment/1.0`.
 
 ```
-run_config.json     dataset/version/root, split + manifest hashes (seed,
-                    assignment_hash, candidate_ids_hash), backend identity
-                    (extractor, OCR engine + version + config), package
-                    versions, python version, evaluation policy, timestamp,
-                    wall time, allow_test_split_used
-predictions.jsonl   one line per document:
-                    { document_id,
-                      pipeline: {status, failure_stage, failure_reason,
-                                 pipeline_document_id, timings_ms},
-                      exact_match, has_gt_unparseable,
-                      fields: { name: {outcome, miss_reason, skip_reason,
-                                       pred_status, gt_status,
-                                       pred_raw, pred_normalized,
-                                       gt_raw, gt_normalized} } }
-summary.json        aggregate metrics (definitions above) + latency + cost
+run_config.json      experiment id, dataset/split/manifest identity, seed,
+                     extractor + OCR config, evaluation normalization,
+                     threshold configuration, git commit, wall time
+predictions.jsonl    one record per document:
+                     { document_id,
+                       pipeline: {status, stage, reason, timings_ms},
+                       inference: {fields: {name: {status, value, raw_value,
+                                                   evidence, confidence,
+                                                   routing_decision}}},
+                       ground_truth: {fields: {status, value, raw_value}},
+                       fields: {name: {outcome, pred_raw, gt_raw, ...}} }
+summary.json         aggregate extraction metrics, latency, cost
+metrics.json         extraction + reliability + routing sections, with
+                     explicit denominators; unavailable sections say why
+failure_analysis.json categories, pipeline failures by stage, missing and
+                     incorrect fields, normalization mismatches, OCR and
+                     extraction failures, routing errors
+environment.json     python, OS, dependencies, OCR version, model id and
+                     revision, hardware, device, git commit
 ```
 
-Raw predictions (`*_raw`), normalized predictions (`*_normalized`), ground
-truth (`gt_*`), and aggregates (`summary.json`) are kept in distinct
-sections/records.
+**Inference and labels are separate.** `inference` contains only data derived
+from the prediction; it never contains ground truth or outcome labels, so
+code that consumes it cannot tune on evaluation labels. `ground_truth` and
+`fields` (the comparison) are separate top-level sections.
+
+**No fabrication.** A metric that was not computed is present with
+`available: false` and a reason (for example reliability when no model was
+loaded, or routing when no policy was supplied). Numeric placeholders are
+never written.
+
+Generate a Markdown report for any experiment directory:
+
+```bash
+python scripts/generate_report.py --run-dir experiments/runs/<experiment_id>
+```
+
+The renderer reads only the six artifacts; it does not accept metric values
+on the command line.
 
 ## Running an evaluation
 
@@ -115,6 +141,9 @@ python scripts/run_evaluation.py --dataset sroie \
 ## First real benchmark: rule_based + tesseract on SROIE validation split
 
 Run `sroie_val_rulebased_v1`, 2026-10-16, this repository's code, real data.
+**Status:** historical result — the predictions and run config for this run
+were not committed, so the numbers below cannot be regenerated from the
+repository. The split manifest is now committed and its hash verified.
 Environment: Linux sandbox, CPU, tesseract 5.3.0 (psm 3, eng), 200 dpi
 config (images pass through at native resolution), validation split = 62
 documents (manifest `sroie_v1`, seed 42, assignment_hash

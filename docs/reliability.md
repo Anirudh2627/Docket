@@ -97,5 +97,6 @@ python scripts/train_estimator.py \
 ```
 
 Artifacts: `reports/reliability_v1/{model.json, metrics.json,
-reliability.png, coverage_risk.png}`. The `test` split was not touched by
+reliability.png, coverage_risk.png}` (plots are written locally when
+matplotlib is installed; they are not committed). The `test` split was not touched by
 anything in this milestone.

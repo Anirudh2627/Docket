@@ -124,4 +124,5 @@ python scripts/evaluate_routing.py \
 
 Outputs: `decisions.jsonl` (per-document audit: decision, reasons, per-field
 decisions/scores/outcomes), `routing_summary.json` (all metrics +
-denominators + sweep), `routing_coverage_risk.png`.
+denominators + sweep), `routing_coverage_risk.png` (written locally when
+matplotlib is installed; not committed).
