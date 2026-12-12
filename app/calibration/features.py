@@ -31,6 +31,20 @@ BASE_FEATURES = (
 )
 FEATURE_NAMES: tuple[str, ...] = BASE_FEATURES + tuple(f"f_{n}" for n in FIELD_NAMES)
 
+#: Plain-language definitions recorded with every trained model, so a score
+#: can be audited without reading this file.
+FEATURE_DEFINITIONS: dict[str, str] = {
+    "ocr_conf": "mean OCR confidence of the source line, 0..1; -1 when the engine gave none",
+    "has_conf": "1 when the engine gave a confidence for the source line, else 0",
+    "status_validated": "1 when business validation passed, else 0",
+    "field_ambiguous": "1 when the field carries an ambiguity warning, else 0",
+    "doc_arith_error": "1 when the document has an arithmetic_mismatch issue, else 0",
+    "doc_issue_count": "number of distinct document-level validation issue codes",
+    "raw_len": "character length of the raw extracted value",
+    "is_money": "1 for amount fields (subtotal/tax/service/discount/total), else 0",
+    "f_<field>": "one-hot indicator for the field being scored",
+}
+
 AMBIG_CODES = {"ambiguous_amount", "ambiguous_date", "ambiguous_currency"}
 SCORED_OUTCOMES = {"correct", "incorrect", "false_positive"}
 
