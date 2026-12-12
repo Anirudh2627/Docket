@@ -468,7 +468,7 @@
       "device": "cpu",
       "git": {
         "branch": "freebuff/docket-engineering-audit-and-benchmarking",
-        "commit": "5e8764cd359f9507c98946b63b7d28ebdaecc110",
+        "commit": "147466d82d1c2a5b61ccfbb64e003656e38d3847",
         "dirty": true,
         "reason": null
       },
@@ -538,7 +538,7 @@
     ],
     "git": {
       "branch": "freebuff/docket-engineering-audit-and-benchmarking",
-      "commit": "5e8764cd359f9507c98946b63b7d28ebdaecc110",
+      "commit": "147466d82d1c2a5b61ccfbb64e003656e38d3847",
       "dirty": true,
       "reason": null
     },
@@ -640,9 +640,9 @@
       "seed": 42,
       "sklearn_version": "1.9.1",
       "train_split": "train",
-      "trained_at": "2026-12-12T10:36:15+00:00"
+      "trained_at": "2026-12-12T10:36:42+00:00"
     },
-    "sha256": "6cff6508e8321b038987b820f5d6ece819ba1c7af8676dff69cbf7c2c89e3a9d",
+    "sha256": "10e7358d746ef3ba75d0f6ba938b88a4ef16cf810d880a64d46ab183500d7c9a",
     "temperature": 0.75
   },
   "n": 212,
