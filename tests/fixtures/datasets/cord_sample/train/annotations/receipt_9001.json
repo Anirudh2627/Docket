@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "image_size": {"width": 864, "height": 1296},
+    "split": "train"
+  },
+  "gt_parse": {
+    "menu": [
+      {"nm": "Nasi Uji Campur", "cnt": "1 x", "price": "75,000"},
+      {"nm": "Ayam Uji Bakar", "cnt": "2 x", "price": "36,000"},
+      {"nm": "Es Uji Manis", "cnt": "1 x", "price": "40,000."}
+    ],
+    "sub_total": {
+      "subtotal_price": "151,000",
+      "tax_price": "16,258",
+      "service_price": "11,325",
+      "etc": "-45"
+    },
+    "total": {"total_price": "178,538"}
+  }
+}

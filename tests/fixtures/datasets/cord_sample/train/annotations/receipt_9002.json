@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "image_size": {"width": 864, "height": 1296},
+    "split": "train"
+  },
+  "gt_parse": {
+    "menu": [
+      {"nm": "Ayam Goreng Rusak", "cnt": "x", "price": "N/A", "sub_price": "N/A"},
+      {"nm": "Nasi Putih", "cnt": "2 x", "price": "20,000"}
+    ],
+    "void_menu": [
+      {"nm": "Es Teh Batal", "cnt": "1 x", "price": "5,000"}
+    ],
+    "sub_total": {
+      "subtotal_price": "20,000",
+      "othersvc_price": "5,000"
+    },
+    "total": {
+      "total_price": "25,000",
+      "cashprice": "100,000"
+    },
+    "delivery": {"fee": "0"}
+  }
+}
