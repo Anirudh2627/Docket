@@ -5,7 +5,7 @@
 - model: `reports\reliability_calibration_v1\model.json` (sha256 `9312981547747615…`)
 - policy sha256: `6fe16e6780c604be…`
 - manifest assignment hash: `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2`
-- code commit: `ecdd3cde72423c42d2aa4f96d164b9ff51100be5` (dirty: True)
+- code commit: `431e11dbecbb2dc30f92a8e9d88f7585f85cff27` (dirty: False)
 - bootstrap: 2000 document-level resamples, seed 20261212
 
 Routing controls which produced values are accepted. It does not change

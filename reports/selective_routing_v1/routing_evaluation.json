@@ -1,7 +1,7 @@
 {
   "run": {
     "tool": "docket.evaluate_selective_routing",
-    "created_at": "2026-12-12T11:19:11+00:00",
+    "created_at": "2026-12-12T11:19:43+00:00",
     "split": "validation",
     "calib_split": "calibration",
     "n_documents": 62,
@@ -46,9 +46,9 @@
     "resamples": 2000,
     "seed": 20261212,
     "git": {
-      "commit": "ecdd3cde72423c42d2aa4f96d164b9ff51100be5",
+      "commit": "431e11dbecbb2dc30f92a8e9d88f7585f85cff27",
       "branch": "freebuff/docket-engineering-audit-and-benchmarking",
-      "dirty": true,
+      "dirty": false,
       "reason": null
     },
     "test_split": "sealed; not loaded"
