@@ -5,12 +5,16 @@ adapter, (2) selects the documents of one split from a split manifest
 produced by scripts/make_splits.py, (3) runs the full pipeline on each
 document image, (4) evaluates predictions against GT, and (5) writes:
 
-    <out-dir>/run_config.json     full experiment record (versions, configs,
-                                  manifest hashes, timestamp)
-    <out-dir>/predictions.jsonl   one record per document: raw predictions,
-                                  normalized predictions, ground truth,
-                                  per-field outcomes, timings
-    <out-dir>/summary.json        aggregate metrics with explicit denominators
+    <out-dir>/run_config.json          full experiment record (versions,
+                                       configs, manifest hashes, timestamp)
+    <out-dir>/predictions.jsonl        one record per document: inference,
+                                       evidence, ground truth, outcomes
+    <out-dir>/summary.json             aggregate metrics with denominators
+    <out-dir>/metrics.json             extraction + reliability/routing
+                                       sections (unavailable ones say why)
+    <out-dir>/failure_analysis.json    categorised failures
+    <out-dir>/environment.json         machine, dependencies, engine, model,
+                                       git identity
 
 Split hygiene: the final ``test`` split is reserved for final comparisons.
 Evaluating on it requires the explicit --allow-test-split flag, so accidental
@@ -38,6 +42,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from app.evaluation.artifacts import (  # noqa: E402
+    SCHEMA_VERSION,
+    build_failure_analysis,
+    build_metrics,
+    collect_environment,
+    git_info,
+    write_experiment,
+)
 from app.evaluation.normalizers import ComparisonPolicy  # noqa: E402
 from app.evaluation.runner import PredictionInput, evaluate_pairs  # noqa: E402
 from app.extraction.base import get_extractor  # noqa: E402
@@ -103,6 +115,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--keep-work", action="store_true")
     ap.add_argument("--allow-test-split", action="store_true",
                     help="required to evaluate on the reserved 'test' split")
+    ap.add_argument(
+        "--experiment-id", default=None,
+        help="identifier recorded in run_config.json (default: generated)",
+    )
     return ap
 
 
@@ -228,6 +244,28 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: VLM model cannot load: {e}", file=sys.stderr)
             return 2
 
+    git = git_info()
+    ocr_description = engine.describe() if engine is not None else None
+    if args.extractor == "vlm_json":
+        vlm_cfg = getattr(extractor, "config", None)
+        model_info = {
+            "id": getattr(vlm_cfg, "model_id", args.vlm_model_id),
+            "revision": getattr(vlm_cfg, "model_revision", args.vlm_revision),
+            "reason": None,
+        }
+        device = args.vlm_device
+    else:
+        model_info = {
+            "id": None,
+            "revision": None,
+            "reason": "rule_based backend uses no pretrained weights",
+        }
+        device = "cpu"
+    experiment_id = args.experiment_id or (
+        f"{adapter.info.name}_{args.split}_{extractor.name}_"
+        f"{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
+    )
+
     out_dir: Path = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     work_root = out_dir / "work"
@@ -318,18 +356,49 @@ def main(argv: list[str] | None = None) -> int:
         "python": sys.version.split()[0],
         "wall_time_s": None,  # filled below
     }
+    run_meta.update(
+        {
+            "schema_version": SCHEMA_VERSION,
+            "experiment_id": experiment_id,
+            "seed": {
+                "split": manifest.get("seed"),
+                "decoding": None,
+                "reason": "the rule-based backend is deterministic and uses no seed",
+            },
+            "evaluation": {
+                "normalization": args.normalization,
+                "amount_tolerance": args.amount_tolerance,
+            },
+            "thresholds": {
+                "available": False,
+                "reason": "no routing policy was supplied to run_evaluation",
+            },
+            "git": git,
+            "split_is_test": args.split == "test",
+            # The documented field must mean the FLAG, not inferred from split.
+            "allow_test_split_used": args.allow_test_split,
+            "allow_test_split_flag": args.allow_test_split,
+        }
+    )
 
     result = evaluate_pairs(pairs, policy=policy, run_meta=run_meta)
 
-    with open(out_dir / "predictions.jsonl", "w", encoding="utf-8") as fh:
-        for rec in result.per_document:
-            fh.write(json.dumps(rec) + "\n")
     run_meta["wall_time_s"] = round(time.perf_counter() - t_start, 2)
-    (out_dir / "run_config.json").write_text(
-        json.dumps(run_meta, indent=2) + "\n", encoding="utf-8"
+    result.summary["run"]["wall_time_s"] = run_meta["wall_time_s"]
+
+    metrics = build_metrics(result.summary)
+    failure_analysis = build_failure_analysis(result.per_document, result.summary)
+    environment = collect_environment(
+        git=git, ocr=ocr_description, model=model_info, device=device
     )
-    (out_dir / "summary.json").write_text(
-        json.dumps(result.summary, indent=2) + "\n", encoding="utf-8"
+    write_experiment(
+        out_dir,
+        run_config=run_meta,
+        predictions=result.per_document,
+        summary=result.summary,
+        metrics=metrics,
+        failure_analysis=failure_analysis,
+        environment=environment,
     )
     if not args.keep_work and work_root.exists():
         import shutil

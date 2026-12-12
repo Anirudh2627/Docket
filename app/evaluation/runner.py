@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import statistics
 from dataclasses import dataclass, field
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
 from app.common.contracts import ExtractedDocument
@@ -78,6 +80,28 @@ def latency_stats(
     return out
 
 
+def _serialize_value(value: Any) -> Any:
+    """JSON-safe typed value (Decimal/date stay exact strings)."""
+    if value is None:
+        return None
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    if isinstance(value, list):
+        return [
+            item.model_dump(mode="json") if hasattr(item, "model_dump") else item
+            for item in value
+        ]
+    return value
+
+
+def _evidence_dict(evidence: Any) -> dict[str, Any] | None:
+    if evidence is None:
+        return None
+    return evidence.model_dump(mode="json")
+
+
 def evaluate_pairs(
     pairs: list[PredictionInput],
     *,
@@ -116,6 +140,8 @@ def evaluate_pairs(
                     issues_by_field.setdefault(iss.field, []).append(iss.code)
 
         field_records = {}
+        inference_fields: dict[str, Any] = {}
+        ground_truth_fields: dict[str, Any] = {}
         for name, fc in comp.fields.items():
             rec = fc.to_dict()
             rec["field_issue_codes"] = issues_by_field.get(name, [])
@@ -127,6 +153,27 @@ def evaluate_pairs(
             )
             field_records[name] = rec
 
+            pred_fv = getattr(pair.prediction, name) if pair.prediction else None
+            gt_fv = getattr(pair.ground_truth, name)
+            inference_fields[name] = {
+                "status": pred_fv.status.value if pred_fv is not None else None,
+                "value": _serialize_value(pred_fv.value) if pred_fv is not None else None,
+                "raw_value": pred_fv.raw_value if pred_fv is not None else None,
+                "evidence": _evidence_dict(pred_fv.evidence) if pred_fv is not None else None,
+                # Correctness scores are produced by a reliability model that
+                # this extraction run may not have loaded. Never invented.
+                "confidence": None,
+                "confidence_reason": "no reliability model supplied to the extraction run",
+                "routing_decision": None,
+                "routing_reason": "no routing policy supplied to the extraction run",
+            }
+            ground_truth_fields[name] = {
+                "status": gt_fv.status.value,
+                "value": _serialize_value(gt_fv.value),
+                "raw_value": gt_fv.raw_value,
+            }
+
+        pred_meta = pair.prediction.metadata if pair.prediction is not None else None
         per_document.append(
             {
                 "document_id": comp.document_id,
@@ -141,6 +188,33 @@ def evaluate_pairs(
                 "has_gt_unparseable": comp.has_gt_unparseable,
                 "pred_issue_codes": doc_issue_codes,
                 "pred_issues": doc_issues,
+                # Inference: only data derived from the prediction, never the
+                # ground-truth comparison. A consumer cannot tune on labels that
+                # are absent from this section.
+                "inference": {
+                    "document_type": (
+                        pair.prediction.document_type.value
+                        if pair.prediction is not None
+                        else None
+                    ),
+                    "backend": pred_meta.backend if pred_meta is not None else None,
+                    "backend_version": (
+                        pred_meta.backend_version if pred_meta is not None else None
+                    ),
+                    "duration_ms": (
+                        pred_meta.duration_ms if pred_meta is not None else None
+                    ),
+                    "fields": inference_fields,
+                    "confidence_available": False,
+                    "routing_available": False,
+                },
+                # Ground truth is kept separate from inference for audit and
+                # scoring; it must never be fed to a model.
+                "ground_truth": {
+                    "document_id": pair.ground_truth.document_id,
+                    "document_type": pair.ground_truth.document_type.value,
+                    "fields": ground_truth_fields,
+                },
                 # Distinct sections: per-field outcomes with raw predictions,
                 # normalized predictions, and ground truth kept separate.
                 "fields": field_records,
