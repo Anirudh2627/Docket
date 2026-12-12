@@ -91,6 +91,9 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
     backend = config.get("backend", {})
     extractor = backend.get("extractor", {})
     ocr = backend.get("ocr_engine") or {}
+    ocr_config = ocr.get("engine_config") or {}
+    pipeline_config = config.get("pipeline_config") or {}
+    evaluation = config.get("evaluation") or {}
     lines.append(
         _table(
             ["Item", "Value"],
@@ -101,14 +104,26 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
                 ["Dataset version", str(config.get("dataset_version"))],
                 ["Split", str(config.get("split"))],
                 ["Manifest assignment hash", str(config.get("manifest_assignment_hash"))],
+                ["Manifest seed", str(config.get("manifest_seed"))],
                 ["Extractor", f"{extractor.get('name')} v{extractor.get('version')}"],
                 ["OCR engine", f"{ocr.get('engine')} {ocr.get('engine_version') or ''}".strip()],
+                ["OCR lang", str(ocr_config.get("lang"))],
+                ["OCR page segmentation mode", str(ocr_config.get("psm"))],
+                ["Render DPI", str(pipeline_config.get("dpi"))],
+                ["Comparison normalization", str(evaluation.get("normalization"))],
+                ["Amount tolerance", str(evaluation.get("amount_tolerance"))],
                 ["Git commit", str(git.get("commit"))],
                 ["Git dirty", str(git.get("dirty"))],
             ],
         )
     )
     lines.append("")
+    if config.get("split") != "test":
+        lines.append(
+            f"These are **{config.get('split')} split** results, not test-set "
+            "results. The test split stays sealed for a final comparison."
+        )
+        lines.append("")
 
     lines.append("## Environment")
     lines.append("")
@@ -122,7 +137,7 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
                 ["CPU count", str(hw.get("cpu_count"))],
                 ["RAM (GB)", _num(hw.get("ram_gb"))],
                 ["Device", str(env.get("device"))],
-                ["OCR version", str(env.get("ocr", {}).get("version"))],
+                ["OCR version", str(env.get("ocr", {}).get("engine_version"))],
                 ["Model", str(env.get("model", {}).get("id"))],
                 ["Model revision", str(env.get("model", {}).get("revision"))],
             ],
@@ -162,18 +177,25 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
                 _num(fm.get("precision_denominator")),
                 _num(fm.get("recall")),
                 _num(fm.get("recall_denominator")),
+                _num(fm.get("f1")),
                 _num(fm.get("coverage")),
             ]
         )
     lines.append(
         _table(
-            ["Field", "n", "accuracy", "precision", "P denom", "recall", "R denom", "coverage"],
+            [
+                "Field", "n", "exact match", "precision", "P denom",
+                "recall", "R denom", "F1", "coverage",
+            ],
             rows,
         )
     )
     lines.append("")
-    lines.append("Accuracy, precision, recall, and coverage use the outcome taxonomy in "
-                 "`docs/evaluation.md`; each rate names its denominator.")
+    lines.append(
+        "Field `exact match` is the accuracy column (correct + correct-absent over "
+        "scored fields). Accuracy, precision, recall, and coverage use the outcome "
+        "taxonomy in `docs/evaluation.md`; each rate names its denominator."
+    )
     lines.append("")
 
     lines.append("## Reliability")
@@ -208,12 +230,7 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
         lines.append(
             _table(
                 ["Document metric", "Point estimate"],
-                [
-                    [
-                        "Exact-match rate",
-                        _ci((bootstrap.get("documents") or {}).get("exact_match_rate")),
-                    ],
-                ],
+                [["Exact-match rate", _ci(bootstrap.get("documents"))]],
             )
         )
         lines.append("")
@@ -359,6 +376,45 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
         lines.append(f"Not available: {routing.get('reason')}")
     lines.append("")
 
+    lines.append("## Latency")
+    lines.append("")
+    latency = summary.get("latency_ms") or {}
+    latency_rows: list[list[str]] = []
+    for stage, entry in latency.items():
+        if not isinstance(entry, dict):
+            continue
+        latency_rows.append(
+            [
+                stage,
+                str(entry.get("n")),
+                _num(entry.get("mean_ms")),
+                _num(entry.get("p50_ms")),
+                _num(entry.get("p95_ms")),
+            ]
+        )
+    if latency_rows:
+        lines.append(_table(["Stage", "n", "Mean ms", "p50 ms", "p95 ms"], latency_rows))
+    else:
+        lines.append("Not available: no measured pipeline timings were recorded.")
+    lines.append("")
+    lines.append("## Memory")
+    lines.append("")
+    hw_all = env.get("hardware", {})
+    lines.append(
+        _table(
+            ["Item", "Value"],
+            [
+                ["Total physical RAM (GB)", _num(hw_all.get("ram_gb"))],
+                [
+                    "Peak memory during the run",
+                    "not measured (the OCR engine runs as a subprocess, so an "
+                    "in-process peak would not cover it)",
+                ],
+            ],
+        )
+    )
+    lines.append("")
+
     lines.append("## Failure analysis")
     lines.append("")
     categories = failures.get("categories", {})
@@ -395,6 +451,52 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
             )
         )
         lines.append("")
+
+    lines.append("### Failure examples")
+    lines.append("")
+    pipeline_failures = failures.get("pipeline_failures") or []
+    if pipeline_failures:
+        lines.append(
+            _table(
+                ["Document", "Stage", "Reason"],
+                [
+                    [
+                        str(f.get("document_id")),
+                        str(f.get("failure_stage")),
+                        str(f.get("failure_reason")),
+                    ]
+                    for f in pipeline_failures[:10]
+                ],
+            )
+        )
+        lines.append("")
+    else:
+        lines.append("No pipeline failures: every document reached the extractor.")
+        lines.append("")
+
+    examples: dict[str, list[list[str]]] = {}
+    for pred in predictions:
+        for name, rec in (pred.get("fields") or {}).items():
+            if rec.get("outcome") != "incorrect":
+                continue
+            bucket = examples.setdefault(name, [])
+            if len(bucket) >= 5:
+                continue
+            bucket.append(
+                [
+                    str(pred.get("document_id")),
+                    str(rec.get("pred_raw")),
+                    str(rec.get("gt_raw")),
+                ]
+            )
+    if examples:
+        lines.append("Incorrect-value examples (up to five per field):")
+        lines.append("")
+        for name, rows_ in examples.items():
+            lines.append(f"**{name}**")
+            lines.append("")
+            lines.append(_table(["Document", "Predicted", "Ground truth"], rows_))
+            lines.append("")
 
     lines.append("## Reproduce")
     lines.append("")

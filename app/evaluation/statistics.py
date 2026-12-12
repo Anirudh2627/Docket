@@ -119,7 +119,7 @@ def _precision_tp_fp(rows: list[dict[str, Any]], field: str) -> tuple[int, int, 
         elif outcome == "missed":
             missed += 1
         # "correct_absent" is a true negative; outside precision and recall.
-    return tp, tp + wrong, tp + missed
+    return tp, tp + wrong, tp + wrong + missed
 
 
 def _field_rates(rows: list[dict[str, Any]], field: str) -> dict[str, float | None]:

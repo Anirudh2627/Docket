@@ -130,9 +130,14 @@ class TestBootstrap:
         rows = [
             _record("d1", {"total": "correct", "document_date": "skipped"}),
             _record("d2", {"total": "missed", "document_date": "gt_unparseable"}),
+            _record("d3", {"total": "incorrect"}),
         ]
         out = bootstrap_field_metrics(rows, n_resamples=100, seed=3)
-        assert out["total"]["n_scored"] == 2
+        assert out["total"]["n_scored"] == 3
+        # recall denominator includes incorrect fields: 1 of 3.
+        assert out["total"]["recall"]["point"] == pytest.approx(1 / 3)
+        assert out["total"]["precision"]["point"] == pytest.approx(1 / 2)
+        assert out["total"]["coverage"] == pytest.approx(2 / 3)
         assert out["document_date"]["n_scored"] == 0
         assert out["document_date"]["accuracy"]["point"] is None
         assert out["document_date"]["accuracy"]["reason"]

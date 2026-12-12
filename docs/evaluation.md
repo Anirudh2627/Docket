@@ -75,6 +75,49 @@ Cost: `cost_per_document.usd` is `null` for local CPU inference with an
 explicit note — populated only when actual pricing exists. No fabricated
 cost numbers, ever.
 
+## Statistical evaluation
+
+`app/evaluation/statistics.py` computes intervals and ranking metrics from
+`predictions.jsonl`; `scripts/run_evaluation.py` adds them to `metrics.json`
+and the report renderer prints them.
+
+- **Resampling unit is the document.** The bootstrap draws whole documents
+  with replacement and recomputes field rates inside each replicate. Fields
+  inside one receipt are dependent (shared OCR, shared document), so field
+  rows are never treated as independent observations.
+- **Deterministic and configurable.** `--bootstrap-resamples` (default 2000)
+  and `--bootstrap-seed` (default 20261212) are recorded in `run_config.json`.
+  Intervals are percentile intervals at the recorded confidence level (0.95).
+  Replicates with a zero denominator are discarded and the usable count is
+  reported.
+- **Missing fields stay out.** `skipped` and `gt_unparseable` are never in a
+  denominator; a field that is never scored reports `null` with a reason.
+- **Correctness prediction uses a recorded score.** AUROC, average precision,
+  Brier score, ECE, reliability bins, and risk-coverage use the OCR engine
+  confidence stored in `inference.fields.<name>.evidence.ocr_confidence`. That
+  is text-recognition confidence, not a calibrated correctness probability;
+  the output says so in `score_source` and `score_note`. With no score (for
+  example a backend that supplies none), the section is unavailable with a
+  reason.
+- **Paired comparisons need the same documents.**
+  `statistics.compare_runs` rejects different document sets, resamples paired
+  documents, and reports the difference in exact-match rate with a bootstrap
+  interval, a paired bootstrap p-value, and an exact McNemar test on
+  discordant document pairs. A p-value is never reported without its method.
+
+```json
+"statistics": {
+  "schema_version": "docket-statistics/1.0",
+  "bootstrap": {"n_resamples": 2000, "seed": 20261212, "unit": "document",
+                "documents": {"exact_match_rate": {"point": 0.048, "ci_low": ...,
+                                                     "ci_high": ...}},
+                "fields": {"total": {"accuracy": {"point": ..., "ci_low": ...,
+                                                   "ci_high": ...}}}},
+  "correctness_prediction": {"available": true, "score_source": "ocr_confidence",
+                             "overall": {"auroc": ..., "average_precision": ...}}
+}
+```
+
 ## Experiment record format
 
 One directory per run (`experiments/runs/<experiment_id>/`). The writer in
@@ -128,12 +171,12 @@ on the command line.
 ```bash
 # 1. prepare data (outside git) and generate the split manifest
 python scripts/make_splits.py --config configs/splits/sroie_default.json \
-    --root data/raw/sroie-mirror/data \
+    --root data/raw/sroie-mirror/ICDAR-2019-SROIE-27be4271b251c256f695acbade9a801bffe85994/data \
     --out experiments/splits/sroie_v1.manifest.json
 
 # 2. evaluate a backend on the VALIDATION split (test stays sealed)
 python scripts/run_evaluation.py --dataset sroie \
-    --root data/raw/sroie-mirror/data \
+    --root data/raw/sroie-mirror/ICDAR-2019-SROIE-27be4271b251c256f695acbade9a801bffe85994/data \
     --split-manifest experiments/splits/sroie_v1.manifest.json \
     --split validation --out-dir experiments/runs/<run_id>
 ```
