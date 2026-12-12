@@ -292,7 +292,7 @@ or model selection may touch it.
 ## Testing
 
 ```bash
-python -m pytest -q        # 405 passed, 10 skipped (optional fastapi/tesseract)
+python -m pytest -q        # full suite; optional fastapi/tesseract/sklearn tests skip
 python -m pytest tests/unit -q
 ruff check .               # lint (line-length 100)
 ```
