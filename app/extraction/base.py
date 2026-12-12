@@ -63,6 +63,7 @@ def get_extractor(name: str, **kwargs: Any) -> ExtractionBackend:
     key = name.strip().lower()
     specs = {
         "rule_based": ("app.extraction.rule_based", "RuleBasedExtractor"),
+        "candidate": ("app.extraction.candidate", "CandidateExtractor"),
         "vlm_json": ("app.extraction.vlm", "VlmJsonExtractor"),
     }
     if key not in specs:
