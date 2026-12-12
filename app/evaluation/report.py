@@ -482,11 +482,17 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
             bucket = examples.setdefault(name, [])
             if len(bucket) >= 5:
                 continue
+            predicted = rec.get("pred_raw")
+            if predicted is None:
+                predicted = rec.get("pred_normalized")
+            truth = rec.get("gt_raw")
+            if truth is None:
+                truth = rec.get("gt_normalized")
             bucket.append(
                 [
                     str(pred.get("document_id")),
-                    str(rec.get("pred_raw")),
-                    str(rec.get("gt_raw")),
+                    str(predicted),
+                    str(truth),
                 ]
             )
     if examples:
@@ -501,7 +507,10 @@ def render_report(run_dir: Path | str, *, title: str | None = None) -> str:
     lines.append("## Reproduce")
     lines.append("")
     lines.append("```bash")
-    lines.append(f"python scripts/generate_report.py --run-dir {run_dir}")
+    lines.append(
+        "python scripts/generate_report.py --run-dir "
+        f"{str(run_dir).replace(chr(92), '/')}"
+    )
     lines.append("```")
     lines.append("")
     return "\n".join(lines)

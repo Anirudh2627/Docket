@@ -12,7 +12,8 @@ manifest is now committed and verified: seed 42, 621 documents, assignment
 hash `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2`
 (see `experiments/splits/README.md`). New runs write six artifacts and are
 reported by `scripts/generate_report.py`; this file is not yet generated from
-those artifacts.
+those artifacts. A fully artifact-backed validation run (not test) is
+reported in `reports/validation_tess540/REPORT.md`.
 
 ## TL;DR
 

@@ -229,3 +229,64 @@ Interpretation: an untuned OCR+rules baseline automates very little at exact
 match on real scans. This is the honest starting point that Milestones 4–6
 must beat — and it already shows where reliability estimation has signal to
 work with (OCR confidence, ambiguity flags, arithmetic checks).
+
+## Verified validation benchmark (2026-12-12, tesseract 5.4.0)
+
+Experiment `sroie_val_rule_based_tess540_20261212` ran on 2026-12-12 on the
+primary laptop from commit `55c36a4` with a clean working tree. This is the
+first benchmark whose six artifacts were produced by one execution with the
+snapshot hash below. It is **validation** performance, not test performance;
+the test split was not opened and no threshold was tuned on these results.
+
+| Item | Value |
+|---|---|
+| Dataset snapshot | archive SHA-256 `48563eb9472b5774512aaca716d789f29ef407fb19fe47a4771e8646abb9593a` (mirror commit `27be4271`) |
+| Split | `validation`, 62 documents, manifest `sroie_v1` (seed 42) |
+| Assignment hash | `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2` |
+| Extractor | `rule_based` v0.1.0 |
+| OCR | tesseract 5.4.0.20240606, `eng`, psm 3, 200 dpi |
+| Environment | Windows 10 (10.0.26300), Python 3.11.15, 8 logical CPUs, 15.58 GB RAM, device `cpu` |
+| Git commit | `55c36a4` (clean) |
+| Artifacts | `experiments/runs/sroie_val_rule_based_tess540/` (local, not committed) |
+| Hashes | `reports/validation_tess540/ARTIFACTS.sha256` |
+| Report | `reports/validation_tess540/REPORT.md` |
+
+All 62 validation documents ran; 0 pipeline failures; no document was
+omitted. `gt_unparseable` is 0 on this split.
+
+| Field | n | exact match | precision | recall | F1 | coverage |
+|---|---|---|---|---|---|---|
+| supplier_name | 62 | 0.3065 | 0.3167 | 0.3065 | 0.3115 | 0.9677 |
+| supplier_address | 62 | 0.1935 | 0.2400 | 0.1935 | 0.2143 | 0.8065 |
+| document_date | 62 | 0.6613 | 0.8542 | 0.6613 | 0.7455 | 0.7742 |
+| total | 62 | 0.4194 | 0.4815 | 0.4194 | 0.4483 | 0.8710 |
+
+Document-level exact match: **3/62 = 0.0484**, 95% document-bootstrap CI
+**[0.0000, 0.1129]** (2000 resamples, seed 20261212). Field accuracy CIs:
+total [0.2903, 0.5323], document_date [0.5323, 0.7742], supplier_name
+[0.1935, 0.4194], supplier_address [0.0968, 0.2903].
+
+Failure counts: 114 incorrect fields (supplier_address 38, supplier_name 41,
+total 28, document_date 7) and 36 missed fields (document_date 14,
+supplier_address 12, total 8, supplier_name 2). No false positives and no
+normalization mismatches.
+
+Correctness prediction from OCR confidence (212 of 248 scored fields carry
+a score): AUROC 0.648, average precision 0.646, Brier 0.353, ECE 0.346.
+Per field: supplier_name AUROC 0.856, supplier_address 0.807, document_date
+0.780, total 0.657. OCR confidence ranks correctness better than chance but
+is badly calibrated as a probability, so it must not be reported as one.
+Risk-coverage: the top 10% of scored fields are 81.8% correct, all fields
+46.2%.
+
+Latency (measured, 62 documents): OCR mean 1093 ms, p50 807 ms, p95 3089 ms;
+ingest 2.7 ms; extract 2.1 ms; validate 0.08 ms. These are CPU times on the
+laptop; no GPU or XPU runtime was installed, and no per-document API price
+applies.
+
+Reproduce with the commands above using the snapshot root, then:
+
+```bash
+python scripts/generate_report.py \
+    --run-dir experiments/runs/sroie_val_rule_based_tess540
+```
