@@ -1,15 +1,15 @@
 {
   "run": {
     "tool": "docket.evaluate_partial_automation",
-    "created_at": "2026-12-12T11:59:04+00:00",
+    "created_at": "2026-12-12T12:00:22+00:00",
     "split": "validation",
     "n_documents": 62,
     "test_split": "sealed; not loaded",
     "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
     "model": "reports\\reliability_crossfit_v1\\model.json",
-    "model_sha256": "6d25e1c0ccbe2ba83991b851a9be452e2ec9a6488ce42eb323035d8667023e4a",
+    "model_sha256": "633fd20f8b3e0054bfda5c092a303b9dcffab5e6ea72cf92e307584f6784471d",
     "policy": "configs\\routing\\sroie_crossfit_p95.json",
-    "policy_sha256": "9184edc2450be25eb7a3259d5bb6c73f8106a8453dae4a4bdbdc9eef58b92ec5",
+    "policy_sha256": "7d1cfe14d96d7e61f9d25f9dc55203df84250275d45a4503ce3d96655e7b00f4",
     "policy_selected_on": "calibration",
     "policy_method": "cross_fitted",
     "business_config": "configs\\business\\sroie_fields.json",
@@ -29,7 +29,7 @@
     "resamples": 2000,
     "seed": 20261212,
     "git": {
-      "commit": "c229b2d0229af104c0a0ca39044199c74989783b",
+      "commit": "1ec64178410afe90241b74d0531e154e4c7b5717",
       "branch": "freebuff/docket-engineering-audit-and-benchmarking",
       "dirty": true,
       "reason": null

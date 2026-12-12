@@ -771,8 +771,8 @@
       "device": "cpu",
       "git": {
         "branch": "freebuff/docket-engineering-audit-and-benchmarking",
-        "commit": "c229b2d0229af104c0a0ca39044199c74989783b",
-        "dirty": true,
+        "commit": "1ec64178410afe90241b74d0531e154e4c7b5717",
+        "dirty": false,
         "reason": null
       },
       "hardware": {
@@ -829,8 +829,8 @@
     ],
     "git": {
       "branch": "freebuff/docket-engineering-audit-and-benchmarking",
-      "commit": "c229b2d0229af104c0a0ca39044199c74989783b",
-      "dirty": true,
+      "commit": "1ec64178410afe90241b74d0531e154e4c7b5717",
+      "dirty": false,
       "reason": null
     },
     "l2": 1.0,
@@ -1623,9 +1623,9 @@
       "protocol": "crossfit/1.0",
       "seed": 42,
       "sklearn_version": "1.9.1",
-      "trained_at": "2026-12-12T11:58:44+00:00"
+      "trained_at": "2026-12-12T12:00:03+00:00"
     },
-    "sha256": "6d25e1c0ccbe2ba83991b851a9be452e2ec9a6488ce42eb323035d8667023e4a",
+    "sha256": "633fd20f8b3e0054bfda5c092a303b9dcffab5e6ea72cf92e307584f6784471d",
     "temperature": 0.95
   },
   "overfitting": {

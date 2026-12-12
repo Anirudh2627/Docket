@@ -45,9 +45,9 @@
     "min_accepted": 5,
     "objective": "lowest threshold whose cross-fitted accepted precision meets the target with at least min_accepted values; unreachable fields keep the most precise point and are flagged",
     "model": "reports\\reliability_crossfit_v1\\model.json",
-    "model_sha256": "6d25e1c0ccbe2ba83991b851a9be452e2ec9a6488ce42eb323035d8667023e4a",
+    "model_sha256": "633fd20f8b3e0054bfda5c092a303b9dcffab5e6ea72cf92e307584f6784471d",
     "reliability_report": "reports\\reliability_crossfit_v1\\metrics.json",
-    "reliability_report_sha256": "5a17210e714139b20bfb5e1e5052751c550c0b58a8f6cbe45f3051c8dbcd1e52",
+    "reliability_report_sha256": "2a99f953cb1f5995bf365fe86eff9f2a92f416a70722e279d67106f4492f75bd",
     "business_config": "configs\\business\\sroie_fields.json",
     "business_config_sha256": "e1d1e19d37cec42b23c5f61348131ba277ddaa6d36ad3a328786967f3f81fcef",
     "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
@@ -129,6 +129,6 @@
         "target_unreachable": false
       }
     },
-    "created_at": "2026-12-12T11:59:01+00:00"
+    "created_at": "2026-12-12T12:00:20+00:00"
   }
 }

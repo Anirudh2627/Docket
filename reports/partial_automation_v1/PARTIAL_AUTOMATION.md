@@ -1,13 +1,13 @@
 # Field-level partial automation (validation)
 
 - split: `validation` (62 documents); sealed; not loaded
-- model: `reports\reliability_crossfit_v1\model.json` sha256 `6d25e1c0ccbe2ba8…`
-- policy: `configs\routing\sroie_crossfit_p95.json` sha256 `9184edc2450be25e…`
+- model: `reports\reliability_crossfit_v1\model.json` sha256 `633fd20f8b3e0054…`
+- policy: `configs\routing\sroie_crossfit_p95.json` sha256 `7d1cfe14d96d7e61…`
 - policy selected on `calibration` via `cross_fitted`
 - business config: `configs\business\sroie_fields.json` sha256 `e1d1e19d37cec42b…`
 - mandatory fields: total; document gates: total
 - bootstrap: 2000 document-level resamples, seed 20261212
-- code commit: `c229b2d0229af104c0a0ca39044199c74989783b` (dirty: True)
+- code commit: `1ec64178410afe90241b74d0531e154e4c7b5717` (dirty: True)
 
 A field can be accepted without accepting the whole document. Document
 approval requires only the business-configured mandatory fields. Routing

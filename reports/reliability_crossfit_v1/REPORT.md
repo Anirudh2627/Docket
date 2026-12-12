@@ -12,8 +12,8 @@ once with the frozen deployment model. The test split was not loaded.
 - folds: 5, cross-fit seed: 20261212, base seed: 42
 - bootstrap: 2000 document-level resamples, seed 20261212
 - manifest assignment hash: `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2`
-- model sha256: `6d25e1c0ccbe2ba83991b851a9be452e2ec9a6488ce42eb323035d8667023e4a`
-- code commit: `c229b2d0229af104c0a0ca39044199c74989783b` (dirty: True)
+- model sha256: `633fd20f8b3e0054bfda5c092a303b9dcffab5e6ea72cf92e307584f6784471d`
+- code commit: `1ec64178410afe90241b74d0531e154e4c7b5717` (dirty: False)
 
 ## Metric families (the distinction matters)
 
