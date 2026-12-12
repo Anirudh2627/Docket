@@ -125,16 +125,31 @@ def process_document(
     timings["ingest"] = (time.perf_counter() - t0) * 1000
 
     try:
-        extractor = config.extractor or get_extractor(
-            config.extractor_name, **config.extractor_kwargs
-        )
+        # Configuration errors (unknown names, bad kwargs) are failures, not
+        # exceptions: the documented contract is a FAILED result with a
+        # reason, so a batch caller never crashes on one bad config.
+        try:
+            extractor = config.extractor or get_extractor(
+                config.extractor_name, **config.extractor_kwargs
+            )
+        except Exception as e:
+            return _failure(
+                path, "extract", f"configuration_error:{type(e).__name__}:{e}", timings,
+                {"document_id": ingested.document_id, "ingested": ingested},
+            )
 
         # -- stage 2: OCR (skipped for image-native backends) -----------------
         ocr: OcrDocument | None = None
         if extractor.requires_ocr:
-            engine = config.ocr_engine or get_ocr_engine(
-                config.ocr_engine_name, **config.ocr_engine_kwargs
-            )
+            try:
+                engine = config.ocr_engine or get_ocr_engine(
+                    config.ocr_engine_name, **config.ocr_engine_kwargs
+                )
+            except Exception as e:
+                return _failure(
+                    path, "ocr", f"configuration_error:{type(e).__name__}:{e}", timings,
+                    {"document_id": ingested.document_id, "ingested": ingested},
+                )
             t0 = time.perf_counter()
             try:
                 ocr = run_ocr(

@@ -148,6 +148,58 @@ class TestFailurePaths:
         assert "TimeoutError" in res.failure_reason
         assert res.document is None
 
+    def test_pdf_render_failure_fails_and_cleans_pages(self, tmp_path: Path, monkeypatch):
+        """A render error is an explicit ingest failure, and no partial pages
+        are left behind (BUG-05)."""
+        import pypdfium2 as pdfium
+
+        pdf = make_receipt_pdf(tmp_path / "multi.pdf", lines=RECEIPT_LINES * 3)
+        original_render = pdfium.PdfPage.render
+        calls = {"n": 0}
+
+        def flaky_render(self, *args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] >= 2:
+                raise RuntimeError("synthetic render failure")
+            return original_render(self, *args, **kwargs)
+
+        monkeypatch.setattr(pdfium.PdfPage, "render", flaky_render)
+        work = tmp_path / "work"
+        res = process_document(pdf, work, config=cfg_with_stub())
+
+        assert res.status is PipelineStatus.FAILED
+        assert res.failure_stage == "ingest"
+        assert "pdf_render_failed" in res.failure_reason
+        assert res.document is None
+        assert pdf.exists()  # the source is never deleted
+        assert not any(work.iterdir())  # already-rendered pages are removed
+
+    def test_unknown_extractor_name_fails_not_raises(self, tmp_path: Path):
+        """Bad extractor configuration returns FAILED instead of crashing."""
+        img = make_text_image(tmp_path / "r.png", ["A"])
+        cfg = PipelineConfig(
+            ocr_engine=StubOcrEngine(pages=STUB_PAGES),
+            extractor_name="nope",
+            today=date(2026, 10, 16),
+        )
+        res = process_document(img, tmp_path / "work", config=cfg)
+        assert res.status is PipelineStatus.FAILED
+        assert res.failure_stage == "extract"
+        assert "configuration_error" in res.failure_reason
+        assert "nope" in res.failure_reason
+        assert res.document is None
+
+    def test_unknown_ocr_engine_name_fails_not_raises(self, tmp_path: Path):
+        """Bad OCR-engine configuration returns FAILED at the OCR stage."""
+        img = make_text_image(tmp_path / "r.png", ["A"])
+        cfg = PipelineConfig(ocr_engine_name="nope", today=date(2026, 10, 16))
+        res = process_document(img, tmp_path / "work", config=cfg)
+        assert res.status is PipelineStatus.FAILED
+        assert res.failure_stage == "ocr"
+        assert "configuration_error" in res.failure_reason
+        assert "nope" in res.failure_reason
+        assert res.document is None
+
     def test_extractor_crash_fails_at_extract(self, tmp_path: Path):
         class BoomBackend(ExtractionBackend):
             name = "boom"

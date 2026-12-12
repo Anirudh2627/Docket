@@ -162,20 +162,39 @@ def _ingest_pdf(
         page_paths: list[Path] = []
         page_sizes: list[tuple[int, int]] = []
         scale = limits.render_dpi / 72.0
-        for i in range(n_pages):
-            page = pdf[i]
-            try:
-                bitmap = page.render(scale=scale)
+        try:
+            for i in range(n_pages):
+                page = pdf[i]
                 try:
-                    pil = bitmap.to_pil()
-                    page_sizes.append((pil.width, pil.height))
-                    out = work_dir / f"{doc_id}_page{i:03d}.png"
-                    pil.save(out, format="PNG")
-                    page_paths.append(out)
+                    bitmap = None
+                    try:
+                        bitmap = page.render(scale=scale)
+                        pil = bitmap.to_pil()
+                        page_sizes.append((pil.width, pil.height))
+                        # Document ids contain ':' (file:stem:sha12); that is not
+                        # a legal filename character on Windows.
+                        safe_stem = _UNSAFE_ID_CHARS.sub("_", doc_id)
+                        out = work_dir / f"{safe_stem}_page{i:03d}.png"
+                        pil.save(out, format="PNG")
+                        page_paths.append(out)
+                    except Exception as e:
+                        # A render/save failure is an explicit ingestion error.
+                        raise IngestionError(
+                            f"pdf_render_failed:page{i}:{type(e).__name__}", path
+                        ) from e
+                    finally:
+                        if bitmap is not None:
+                            bitmap.close()
                 finally:
-                    bitmap.close()
-            finally:
-                page.close()
+                    page.close()
+        except Exception:
+            # Remove any pages already written; never leave partial artifacts.
+            for p in page_paths:
+                try:
+                    p.unlink()
+                except OSError:
+                    pass
+            raise
     finally:
         pdf.close()
     return IngestedDocument(

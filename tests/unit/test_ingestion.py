@@ -130,9 +130,13 @@ class TestPdfRendering:
         assert d.kind == "pdf"
         assert d.page_count >= 1
         assert len(d.page_image_paths) == d.page_count
+        # Page filenames use a filesystem-safe form of the document id:
+        # ':' is illegal in Windows filenames.
+        safe_id = d.document_id.replace(":", "_")
+        assert safe_id.isascii() and not any(c in safe_id for c in '<>:"/\\|?*')
         for out in d.page_image_paths:
             assert out.exists() and out.parent == work
-            assert out.name.startswith(d.document_id)
+            assert out.name.startswith(safe_id)
             with Image.open(out) as im:
                 assert im.format == "PNG"
                 # 320pt at 144dpi -> 320/72*144 = 640 px wide
