@@ -28,75 +28,96 @@ validator actually produced it.
 
 Logistic regression (scikit-learn at train time; inference is a pure-Python
 dot product). Saved as **JSON coefficients — no pickle** anywhere.
-Deterministic (seeded). Temperature scaling fit on the calibration split
-(grid search on NLL; result T=0.95, i.e. essentially no correction needed).
+Deterministic (seed 42). Temperature scaling is fit by a NLL grid search.
 
-Split roles enforced by document-id sets from the manifest, with a hard
-disjointness check (`assert_disjoint`) and the sealed-test-split friction
-flag. Unit-tested. Train=1258 rows / calib=304 / eval(validation)=214.
+This milestone uses `--calibration-only`: the model AND the temperature are
+fit on the calibration split only (93 documents, 306 produced field values).
+No train, validation, or test label is used for fitting, feature selection,
+calibration, or thresholds. Split roles are enforced by document-id sets from
+the manifest, with a hard disjointness check (`assert_disjoint`) and the
+sealed-test-split friction flag. Unit-tested.
 
-## Results (validation split, 62 docs, 214 scored field values)
+Evaluation uses the existing 62-document validation run. 60 of those 62
+documents produced at least one scored field value; the other 2 produced
+none, so they carry no reliability row. Bootstrap intervals resample whole
+documents.
 
-| Score | Brier ↓ | ECE10 ↓ | AvgPrec ↑ | risk@cov50 ↓ |
+## Results (validation split; 212 scored field values, 60 documents)
+
+Run `reliability_calibration_v1`, from commit `847e2c7`, 2026-12-12.
+
+| Score | Brier ↓ (95% CI) | ECE10 ↓ (95% CI) | AUROC ↑ (95% CI) | AvgPrec ↑ (95% CI) |
 |---|---|---|---|---|
-| **learned logistic** | **0.170** | **0.068** | **0.803** | **0.308** |
-| OCR confidence baseline | 0.348 | 0.330 | 0.659 | 0.430 |
-| fixed rule (accept if validated) | 0.505 | 0.505 | 0.455 | 0.542 |
+| **learned logistic** | **0.1789** [0.1507, 0.2078] | **0.1002** [0.0712, 0.1563] | **0.8092** [0.7533, 0.8628] | **0.7757** [0.6891, 0.8561] |
+| OCR confidence | 0.3530 | 0.3459 | 0.6484 | 0.6456 |
+| fixed rule (validated) | 0.5000 | 0.5000 | 0.5351 | 0.4701 |
 
-Selective risk (learned model, validation):
+Paired document-level comparison with OCR confidence: Brier difference
+**-0.1741** (95% CI [-0.2272, -0.1204], no replicate crossed zero), AUROC
+difference **+0.1608** (95% CI [0.0790, 0.2474]). These are prediction-quality
+differences; they are not extraction improvements.
+
+Selective accuracy (learned model, validation):
 
 | coverage | 10% | 20% | 30% | 40% | 50% | 100% |
 |---|---|---|---|---|---|---|
-| field precision | 0.857 | 0.860 | 0.859 | 0.756 | 0.692 | 0.467 |
+| field accuracy | 0.818 | 0.767 | 0.688 | 0.624 | 0.557 | 0.462 |
 
-Per-field (eval): document_date base rate 0.86 vs supplier_address 0.24 —
-field identity carries real signal because the baseline's competence varies
-strongly by field; ECE per field 0.10–0.17.
+Per-field (validation):
+
+| Field | n | Brier | ECE10 | AUROC |
+|---|---|---|---|---|
+| supplier_name | 60 | 0.1882 | 0.0655 | 0.7760 |
+| supplier_address | 50 | 0.1664 | 0.1277 | 0.7171 |
+| total | 54 | 0.2154 | 0.1475 | 0.7184 |
+| document_date | 48 | 0.1394 | 0.1257 | 0.4390 |
+
+`document_date` is at or below chance in this small sample despite its high
+accuracy: most dates are correct, and OCR confidence does not distinguish
+the wrong ones. Per-field intervals are in `metrics.json`.
 
 ## Honest verdict
 
 Per the pre-registered rule (ECE10 < 0.05 to claim calibration), the output
-is a **risk score, not a calibrated probability** (ECE10 = 0.068). It
-discriminates clearly better than OCR confidence alone (Brier ~2× better,
-AP 0.80 vs 0.66) and produces a usable ranking: accepting the top ~30% of
-field values runs at ~86% field precision vs 47% for accept-everything.
-That is nowhere near a 95%+ auto-approval bar — the underlying baseline is
-weak, and no estimator can rank garbage-first into accuracy. What it does
-give Milestone 6: a monotone, auditable score to threshold, plus per-field
-base rates that justify per-field thresholds.
+is a **risk score, not a calibrated probability** (ECE10 = 0.100). It
+separates correct from incorrect produced values much better than raw OCR
+confidence (AUROC 0.81 vs 0.65; Brier about half), and the ranking is usable:
+the top 10% of field values are 82% correct versus 46% for accepting all.
+That is still far from a 95% auto-approval bar. The estimator predicts
+correctness; it does not improve extraction accuracy.
 
 Caveats, stated plainly:
-- n=214 eval rows is small; treat all numbers above as ±few-points estimates.
+- n=212 eval field values is small; the confidence intervals above are wide.
 - Evaluated on ONE dataset (SROIE), ONE backend (rule_based), ONE document
-  type (receipts). **No calibration or ranking claim transfers to CORD,
-  invoices, VLM outputs, or other domains** — dataset shift was only lightly
-  probed (positive rates: train 0.46, calib 0.52, eval 0.47).
-- Labels inherit GT quality: SROIE transcription quirks mean some "incorrect"
-  labels are arguably GT errors (see docs/evaluation.md) — measured
-  reliability is a lower bound.
-- Temperature was fit on 304 rows; coarse grid (0.05 steps). Fine.
+  type (receipts). No calibration or ranking claim transfers to CORD,
+  invoices, VLM outputs, or other domains.
+- Labels inherit GT quality: some "incorrect" labels may be GT errors, so
+  measured reliability is a lower bound.
+- Temperature (T=0.75) was fit on 306 calibration rows with a 0.05 grid.
 
 ## Reproduce
 
 ```bash
-# 1) prediction runs (rule_based + tesseract, identical config each time)
-python scripts/run_evaluation.py ... --split train --offset 0 --limit 190 --out-dir experiments/runs/sroie_train_rulebased_v1_a
-python scripts/run_evaluation.py ... --split train --offset 190       --out-dir experiments/runs/sroie_train_rulebased_v1_b
-python scripts/run_evaluation.py ... --split calibration              --out-dir experiments/runs/sroie_cal_rulebased_v1
-python scripts/run_evaluation.py ... --split validation               --out-dir experiments/runs/sroie_val_rulebased_v2
-# (full flags in docs/evaluation.md; ~35 min CPU total)
+# 1) predictions for the calibration and validation splits
+python scripts/run_evaluation.py --dataset sroie \
+    --root data/raw/sroie-mirror/ICDAR-2019-SROIE-27be4271b251c256f695acbade9a801bffe85994/data \
+    --split-manifest experiments/splits/sroie_v1.manifest.json \
+    --split calibration --out-dir experiments/runs/sroie_cal_rule_based_tess540
+python scripts/run_evaluation.py ... --split validation \
+    --out-dir experiments/runs/sroie_val_rule_based_tess540
 
-# 2) fit + evaluate
+# 2) fit on calibration only and evaluate on validation
 python scripts/train_estimator.py \
   --manifest experiments/splits/sroie_v1.manifest.json \
-  --train-pred experiments/runs/sroie_train_rulebased_v1_a/predictions.jsonl \
-  --train-pred experiments/runs/sroie_train_rulebased_v1_b/predictions.jsonl \
-  --calib-pred experiments/runs/sroie_cal_rulebased_v1/predictions.jsonl \
-  --eval-pred  experiments/runs/sroie_val_rulebased_v2/predictions.jsonl \
-  --out-dir reports/reliability_v1
+  --calib-split calibration --eval-split validation \
+  --calib-pred experiments/runs/sroie_cal_rule_based_tess540/predictions.jsonl \
+  --eval-pred  experiments/runs/sroie_val_rule_based_tess540/predictions.jsonl \
+  --calibration-only --out-dir reports/reliability_calibration_v1
 ```
 
-Artifacts: `reports/reliability_v1/{model.json, metrics.json,
-reliability.png, coverage_risk.png}` (plots are written locally when
-matplotlib is installed; they are not committed). The `test` split was not touched by
-anything in this milestone.
+Artifacts: `reports/reliability_calibration_v1/{model.json, metrics.json,
+reliability_predictions.jsonl}`. `metrics.json` contains point metrics,
+document-level bootstrap intervals, reliability bins (reliability-diagram
+data), the risk-coverage curve, per-field metrics, the paired comparison
+with OCR confidence, and provenance (split hashes, feature definitions,
+seed, model hash, git commit, environment). The `test` split was not touched.
