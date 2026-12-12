@@ -7,7 +7,7 @@
 - business config: `configs\business\sroie_fields.json` sha256 `e1d1e19d37cec42b…`
 - mandatory fields: total; document gates: total
 - bootstrap: 2000 document-level resamples, seed 20261212
-- code commit: `1ec64178410afe90241b74d0531e154e4c7b5717` (dirty: True)
+- code commit: `003de123ec311b97f7dd7fda89b3f4715c45dd3b` (dirty: False)
 
 A field can be accepted without accepting the whole document. Document
 approval requires only the business-configured mandatory fields. Routing
