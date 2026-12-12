@@ -36,6 +36,8 @@ checkpoints/
 # Local experiment artifacts, uploads, and private documents
 experiments/runs/
 experiments/splits/*.manifest.json
+# Research data: the verified historical manifest is committed deliberately.
+!experiments/splits/sroie_v1.manifest.json
 artifacts/
 uploads/
 tmp/

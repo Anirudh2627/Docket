@@ -117,8 +117,12 @@ python scripts/run_evaluation.py --dataset sroie \
 Run `sroie_val_rulebased_v1`, 2026-10-16, this repository's code, real data.
 Environment: Linux sandbox, CPU, tesseract 5.3.0 (psm 3, eng), 200 dpi
 config (images pass through at native resolution), validation split = 62
-documents (manifest `sroie_v1`, seed 42, assignment_hash `613599c1…adc2`).
-Reproduce with the commands above (`--out-dir` of your choice).
+documents (manifest `sroie_v1`, seed 42, assignment_hash
+`613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2`).
+The manifest is committed at `experiments/splits/sroie_v1.manifest.json`;
+`experiments/splits/README.md` records the pinned mirror commit, snapshot
+hash, and counts. Reproduce with the commands above (`--out-dir` of your
+choice).
 
 | Field | n | accuracy | precision | recall | coverage |
 |---|---|---|---|---|---|
