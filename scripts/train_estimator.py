@@ -134,6 +134,9 @@ def main(argv: list[str] | None = None) -> int:
                          "(final reporting on a sealed split)")
     ap.add_argument("--allow-test-split", action="store_true")
     args = ap.parse_args(argv)
+    # Capture git state BEFORE writing any output: outputs live in tracked
+    # directories, so a post-write check would always report the tree dirty.
+    git = git_info()
 
     for role in ("train", "calib", "eval"):
         split = getattr(args, f"{role}_split")
@@ -382,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
             "confidence_level": 0.95,
         },
         "eval_mode": "eval_only" if args.eval_only else "train",
-        "git": git_info(),
+        "git": git,
         "environment": collect_environment(
             model={
                 "id": "docket-logistic-reliability",
