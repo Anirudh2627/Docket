@@ -104,9 +104,98 @@ Caveats, plainly:
   *outcomes* are unmeasured. When a VLM backend runs, retried documents
   re-enter the same router.
 
+## Calibration-only selective evaluation (2026-12-12)
+
+A second evaluation uses the estimator that was fit on the calibration split
+only (`reports/reliability_calibration_v1/model.json`). Thresholds are
+selected by `scripts/select_thresholds.py` on the calibration split with a
+fixed objective: the LOWEST threshold whose accepted-field precision on
+calibration reaches 0.95, with at least 5 accepted values. If no threshold
+reaches the target, that field is flagged `TARGET UNREACHABLE` and keeps its
+most precise operating point. The policy is written to
+`configs/routing/sroie_rulebased_calonly_p95.json` and frozen before the
+validation split is scored. The evaluator refuses a policy that was not
+selected on calibration, or whose recorded model hash differs.
+
+Selected thresholds (calibration only, 306 produced values):
+
+| field | threshold | cal precision | cal accepted | target reachable |
+|---|---|---|---|---|
+| document_date | 0.05 | 0.972 | 72 | yes |
+| supplier_name | 0.43 | 1.000 | 13 | yes |
+| supplier_address | 0.48 | 1.000 | 1 | **no** |
+| total | 0.61 | 0.818 | 22 | **no** |
+| pooled default | 0.88 | 0.959 | 74 | yes |
+
+Validation result (62 documents, 2000 document-level resamples, seed
+20261212), gating on the four annotated fields:
+
+| metric | value | 95% CI |
+|---|---|---|
+| accepted-field precision | 0.800 | [0.714, 0.882] |
+| field automation coverage | 0.302 | [0.250, 0.363] |
+| field review rate | 0.659 | [0.593, 0.716] |
+| field rejection rate (invalid/missing) | 0.036 | [0.013, 0.065] |
+| document auto-approval coverage | 0.000 | [0.000, 0.000] |
+| document review rate | 1.000 | [1.000, 1.000] |
+
+Per field: date 0.854 precision (48 accepted, CI [0.745, 0.955]); name 0.692
+(13 accepted, CI [0.417, 0.929]); total 0.714 (14 accepted, CI [0.429,
+0.929]); address accepted nothing (threshold 0.48, calibrated on n=1).
+
+**The 95% accepted-field precision target was NOT demonstrated.** Point
+precision is 0.800 and the interval lower bound is 0.714, both below 0.95.
+The target could only be demonstrated with a point estimate AND an interval
+lower bound at or above 0.95 with at least 30 accepted fields. The earlier
+strict policy reached 0.855 point precision on this split, still short of
+the target and with 0.250 field coverage.
+
+Comparison (validation, same 62 documents):
+
+| policy | doc auto | doc review | accepted precision | field coverage | accepted n |
+|---|---|---|---|---|---|
+| calibration-only policy | 0.000 | 1.000 | 0.800 | 0.302 | 75 |
+| accept_validated (current gate) | 0.742 | 0.258 | 0.480 | 0.823 | 204 |
+| accept_all | 1.000 | 0.000 | 0.462 | 0.855 | 212 |
+| previous p95 policy, new model (reference) | 0.016 | 0.984 | 0.855 | 0.250 | 62 |
+
+Zero documents are auto-approved under the strict four-field gate because at
+least one gating field always falls below its threshold. That is a routing
+outcome, not an extraction improvement. A business-gating variant (only
+`total` gates approval) is reported in `routing_evaluation.json` as
+`selected_total_gates`; it uses the same thresholds and changes only which
+fields block document approval.
+
+Caveats:
+- Calibration support is thin for two fields: address threshold rests on ONE
+  accepted calibration value and the target was unreachable for address and
+  total, so those thresholds are not defensible 95% choices. They are
+  recorded as findings, not as successes.
+- Validation realized precision (0.800) is below calibration selections
+  again — the same small-sample shift seen before. This is why the test
+  split stays sealed.
+- Routing does not change extraction. It decides which produced values are
+  accepted; the extractor's accuracy is unchanged.
+
 ## Reproduce
 
 ```bash
+python scripts/select_thresholds.py \
+    --manifest experiments/splits/sroie_v1.manifest.json --split calibration \
+    --pred experiments/runs/sroie_cal_rule_based_tess540/predictions.jsonl \
+    --model reports/reliability_calibration_v1/model.json --target-precision 0.95 \
+    --out configs/routing/sroie_rulebased_calonly_p95.json
+
+python scripts/evaluate_selective_routing.py \
+    --manifest experiments/splits/sroie_v1.manifest.json --split validation \
+    --calib-pred experiments/runs/sroie_cal_rule_based_tess540/predictions.jsonl \
+    --pred experiments/runs/sroie_val_rule_based_tess540/predictions.jsonl \
+    --model reports/reliability_calibration_v1/model.json \
+    --policy configs/routing/sroie_rulebased_calonly_p95.json \
+    --previous-policy configs/routing/sroie_rulebased_p95.json \
+    --out-dir reports/selective_routing_v1
+
+# earlier (historical) policy selection, kept unchanged:
 python scripts/select_thresholds.py \
     --manifest experiments/splits/sroie_v1.manifest.json --split calibration \
     --pred experiments/runs/sroie_cal_rulebased_v1/predictions.jsonl \

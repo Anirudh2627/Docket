@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from datetime import UTC, datetime
@@ -87,11 +88,14 @@ def main(argv: list[str] | None = None) -> int:
         "retry_on_validation_error": False,
         "honor_validation_gates": True,
     }
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     out = {
         "policy": policy,
         "selected_on": {
             "split": args.split,
             "manifest": str(args.manifest),
+            "manifest_assignment_hash": manifest.get("assignment_hash"),
+            "model_sha256": hashlib.sha256(args.model.read_bytes()).hexdigest(),
             "n_rows": len(rows),
             "target_precision": args.target_precision,
             "min_accepted": args.min_accepted,

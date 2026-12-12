@@ -63,6 +63,13 @@ def test_bootstrap_rejects_unaligned_runs():
         bootstrap_field_metrics(a, b, field="total", resamples=10)
 
 
+def test_p_value_is_never_above_one_when_all_differences_are_zero():
+    records = [rec(f"d{i}", "total", "correct") for i in range(10)]
+    out = bootstrap_field_metrics(records, records, field="total", resamples=100)
+    for metric in out["metrics"].values():
+        assert metric["p_bootstrap_two_sided"] == 1.0
+
+
 def test_identical_runs_have_zero_difference():
     records = [
         rec(f"d{i}", "document_date", "correct" if i % 2 else "missed") for i in range(12)

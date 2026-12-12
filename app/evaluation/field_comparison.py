@@ -173,7 +173,9 @@ def bootstrap_field_metrics(
             entry["ci_low"], entry["ci_high"] = series[lo], series[hi]
             le = sum(1 for d in series if d <= 0)
             ge = sum(1 for d in series if d >= 0)
-            entry["p_bootstrap_two_sided"] = 2 * min(le + 1, ge + 1) / (len(series) + 1)
+            entry["p_bootstrap_two_sided"] = min(
+                1.0, 2 * min(le + 1, ge + 1) / (len(series) + 1)
+            )
         elif entry["difference"] is None:
             entry["note"] = "metric undefined (zero denominator) in at least one run"
         else:

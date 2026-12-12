@@ -1,0 +1,96 @@
+{
+  "policy": {
+    "field_thresholds": {
+      "document_date": 0.05,
+      "supplier_address": 0.48,
+      "supplier_name": 0.43,
+      "total": 0.61,
+      "default": 0.88
+    },
+    "required_fields": [
+      "total"
+    ],
+    "blocking_warning_codes": [],
+    "max_retries": 1,
+    "retry_floor": null,
+    "retry_on_validation_error": false,
+    "honor_validation_gates": true
+  },
+  "selected_on": {
+    "split": "calibration",
+    "manifest": "experiments\\splits\\sroie_v1.manifest.json",
+    "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
+    "model_sha256": "931298154774761506200822662a0e400db96406660e1d82291bec6eb2ebb53a",
+    "n_rows": 306,
+    "target_precision": 0.95,
+    "min_accepted": 5,
+    "model": "reports\\reliability_calibration_v1\\model.json",
+    "model_meta": {
+      "trained_at": "2026-12-12T10:37:20+00:00",
+      "n_train": 306,
+      "positive_rate": 0.5163398692810458,
+      "l2": 1.0,
+      "seed": 42,
+      "sklearn_version": "1.9.1",
+      "train_split": "train",
+      "calib_split": "calibration",
+      "eval_split": "validation",
+      "fit_split": "calibration",
+      "fit_on_calibration_only": true,
+      "manifest": "experiments\\splits\\sroie_v1.manifest.json",
+      "n_fit": 306,
+      "n_fit_documents": 90,
+      "n_calib": 306,
+      "n_eval": 212,
+      "feature_definitions": {
+        "ocr_conf": "mean OCR confidence of the source line, 0..1; -1 when the engine gave none",
+        "has_conf": "1 when the engine gave a confidence for the source line, else 0",
+        "status_validated": "1 when business validation passed, else 0",
+        "field_ambiguous": "1 when the field carries an ambiguity warning, else 0",
+        "doc_arith_error": "1 when the document has an arithmetic_mismatch issue, else 0",
+        "doc_issue_count": "number of distinct document-level validation issue codes",
+        "raw_len": "character length of the raw extracted value",
+        "is_money": "1 for amount fields (subtotal/tax/service/discount/total), else 0",
+        "f_<field>": "one-hot indicator for the field being scored"
+      }
+    },
+    "per_field": {
+      "document_date": {
+        "threshold": 0.05,
+        "target_precision": 0.95,
+        "precision_at_threshold": 0.9722222222222222,
+        "n_accepted": 72,
+        "target_unreachable": false
+      },
+      "supplier_address": {
+        "threshold": 0.48,
+        "target_precision": 0.95,
+        "precision_at_threshold": 1.0,
+        "n_accepted": 1,
+        "target_unreachable": true
+      },
+      "supplier_name": {
+        "threshold": 0.43,
+        "target_precision": 0.95,
+        "precision_at_threshold": 1.0,
+        "n_accepted": 13,
+        "target_unreachable": false
+      },
+      "total": {
+        "threshold": 0.61,
+        "target_precision": 0.95,
+        "precision_at_threshold": 0.8181818181818182,
+        "n_accepted": 22,
+        "target_unreachable": true
+      },
+      "default": {
+        "threshold": 0.88,
+        "target_precision": 0.95,
+        "precision_at_threshold": 0.9594594594594594,
+        "n_accepted": 74,
+        "target_unreachable": false
+      }
+    },
+    "created_at": "2026-12-12T11:04:48+00:00"
+  }
+}
