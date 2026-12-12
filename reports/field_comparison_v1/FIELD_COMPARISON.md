@@ -4,7 +4,7 @@
 - split: `validation` (62 documents, identical id set)
 - manifest assignment hash: `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2`
 - unit of resampling: document; resamples: 2000, seed: 20261212
-- code commit: `a9f998b0c7a0cf85ce00911f0ea7b669e3941e40` (dirty: True)
+- code commit: `ecdd3cde72423c42d2aa4f96d164b9ff51100be5` (dirty: False)
 
 Differences are `a - b`. 95% intervals are percentile bootstraps over whole
 documents. The exact McNemar test applies to field-level accuracy only;
