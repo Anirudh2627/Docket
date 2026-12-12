@@ -1,0 +1,326 @@
+{
+  "meta": {
+    "created_at": "2026-12-12T10:48:39+00:00",
+    "label_a": "rule_based",
+    "label_b": "candidate",
+    "split": "validation",
+    "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
+    "n_documents": 62,
+    "git": {
+      "commit": "5d117e402690fc06862b1009e9cc21eb9fa32860",
+      "branch": "freebuff/docket-engineering-audit-and-benchmarking",
+      "dirty": true,
+      "reason": null
+    },
+    "run_a": {
+      "dir": "experiments\\runs\\sroie_val_rule_based_tess540",
+      "extractor": {
+        "name": "rule_based",
+        "version": "0.1.0"
+      },
+      "git_commit": "55c36a444f1578dfbab9bc06e82e58b15be4f08c",
+      "predictions_sha256": "c21189f94e91d91ff7e6c1ea68393d73dd347b5d0add33c8d07a7dacb0dab92b"
+    },
+    "run_b": {
+      "dir": "experiments\\runs\\sroie_val_candidate_tess540",
+      "extractor": {
+        "name": "candidate",
+        "version": "0.1.0"
+      },
+      "git_commit": "d900b81f953e3d8e89d6026c599d6082f324e80d",
+      "predictions_sha256": "1a44b8d992bd4d6870e5012cad6b77059af183846a79be8e7f29aa30e880b6b7"
+    }
+  },
+  "comparison": {
+    "seed": 20261212,
+    "resamples": 2000,
+    "unit": "document (clustered bootstrap)",
+    "n_documents": 62,
+    "fields": {
+      "supplier_name": {
+        "field": "supplier_name",
+        "n_documents": 62,
+        "metrics": {
+          "accuracy": {
+            "a": 0.3064516129032258,
+            "b": 0.3387096774193548,
+            "difference": -0.032258064516129004,
+            "ci_low": -0.08064516129032259,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 0.27786106946526734,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "precision": {
+            "a": 0.31666666666666665,
+            "b": 0.35,
+            "difference": -0.033333333333333326,
+            "ci_low": -0.08333333333333337,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 0.27786106946526734,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "recall": {
+            "a": 0.3064516129032258,
+            "b": 0.3387096774193548,
+            "difference": -0.032258064516129004,
+            "ci_low": -0.08064516129032259,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 0.27786106946526734,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "f1": {
+            "a": 0.31147540983606564,
+            "b": 0.34426229508196715,
+            "difference": -0.03278688524590151,
+            "ci_low": -0.08196721311475413,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 0.27786106946526734,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "coverage": {
+            "a": 0.967741935483871,
+            "b": 0.967741935483871,
+            "difference": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 2.0,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          }
+        },
+        "mcnemar_accuracy": {
+          "b": 0,
+          "c": 2,
+          "n_paired": 62,
+          "n_excluded_unscored": 0,
+          "n_discordant": 2,
+          "p_two_sided": 0.5,
+          "test": "exact McNemar (field-level accuracy, documents paired)",
+          "note": "underpowered: fewer than 10 discordant documents"
+        }
+      },
+      "supplier_address": {
+        "field": "supplier_address",
+        "n_documents": 62,
+        "metrics": {
+          "accuracy": {
+            "a": 0.1935483870967742,
+            "b": 0.1774193548387097,
+            "difference": 0.016129032258064502,
+            "ci_low": 0.0,
+            "ci_high": 0.04838709677419356,
+            "p_bootstrap_two_sided": 0.7346326836581709,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "precision": {
+            "a": 0.24,
+            "b": 0.22916666666666666,
+            "difference": 0.010833333333333334,
+            "ci_low": -0.012500000000000011,
+            "ci_high": 0.047058823529411764,
+            "p_bootstrap_two_sided": 0.7706146926536732,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "recall": {
+            "a": 0.1935483870967742,
+            "b": 0.1774193548387097,
+            "difference": 0.016129032258064502,
+            "ci_low": 0.0,
+            "ci_high": 0.04838709677419356,
+            "p_bootstrap_two_sided": 0.7346326836581709,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "f1": {
+            "a": 0.21428571428571427,
+            "b": 0.19999999999999998,
+            "difference": 0.01428571428571429,
+            "ci_low": -0.004783544606553447,
+            "ci_high": 0.04945960798681076,
+            "p_bootstrap_two_sided": 0.7346326836581709,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "coverage": {
+            "a": 0.8064516129032258,
+            "b": 0.7741935483870968,
+            "difference": 0.032258064516129004,
+            "ci_low": 0.0,
+            "ci_high": 0.08064516129032262,
+            "p_bootstrap_two_sided": 0.26186906546726635,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          }
+        },
+        "mcnemar_accuracy": {
+          "b": 1,
+          "c": 0,
+          "n_paired": 62,
+          "n_excluded_unscored": 0,
+          "n_discordant": 1,
+          "p_two_sided": 1.0,
+          "test": "exact McNemar (field-level accuracy, documents paired)",
+          "note": "underpowered: fewer than 10 discordant documents"
+        }
+      },
+      "document_date": {
+        "field": "document_date",
+        "n_documents": 62,
+        "metrics": {
+          "accuracy": {
+            "a": 0.6612903225806451,
+            "b": 0.6612903225806451,
+            "difference": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 2.0,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "precision": {
+            "a": 0.8541666666666666,
+            "b": 0.8541666666666666,
+            "difference": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 2.0,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "recall": {
+            "a": 0.6612903225806451,
+            "b": 0.6612903225806451,
+            "difference": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 2.0,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "f1": {
+            "a": 0.7454545454545455,
+            "b": 0.7454545454545455,
+            "difference": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 2.0,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "coverage": {
+            "a": 0.7741935483870968,
+            "b": 0.7741935483870968,
+            "difference": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "p_bootstrap_two_sided": 2.0,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          }
+        },
+        "mcnemar_accuracy": {
+          "b": 0,
+          "c": 0,
+          "n_paired": 62,
+          "n_excluded_unscored": 0,
+          "n_discordant": 0,
+          "p_two_sided": null,
+          "test": "exact McNemar (field-level accuracy, documents paired)",
+          "note": "undefined: no discordant documents, so the test has no information"
+        }
+      },
+      "total": {
+        "field": "total",
+        "n_documents": 62,
+        "metrics": {
+          "accuracy": {
+            "a": 0.41935483870967744,
+            "b": 0.46774193548387094,
+            "difference": -0.048387096774193505,
+            "ci_low": -0.14516129032258063,
+            "ci_high": 0.032258064516129004,
+            "p_bootstrap_two_sided": 0.33183408295852074,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "precision": {
+            "a": 0.48148148148148145,
+            "b": 0.47540983606557374,
+            "difference": 0.0060716454159077116,
+            "ci_low": -0.0892857142857143,
+            "ci_high": 0.09999999999999998,
+            "p_bootstrap_two_sided": 0.9335332333833083,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "recall": {
+            "a": 0.41935483870967744,
+            "b": 0.46774193548387094,
+            "difference": -0.048387096774193505,
+            "ci_low": -0.14516129032258063,
+            "ci_high": 0.032258064516129004,
+            "p_bootstrap_two_sided": 0.33183408295852074,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "f1": {
+            "a": 0.4482758620689655,
+            "b": 0.4715447154471545,
+            "difference": -0.02326885337818896,
+            "ci_low": -0.11354554223508334,
+            "ci_high": 0.058066834351419294,
+            "p_bootstrap_two_sided": 0.5897051474262869,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          },
+          "coverage": {
+            "a": 0.8709677419354839,
+            "b": 0.9838709677419355,
+            "difference": -0.11290322580645162,
+            "ci_low": -0.19354838709677424,
+            "ci_high": -0.048387096774193505,
+            "p_bootstrap_two_sided": 0.001999000499750125,
+            "test": "paired document-level bootstrap",
+            "n_usable_resamples": 2000,
+            "note": null
+          }
+        },
+        "mcnemar_accuracy": {
+          "b": 2,
+          "c": 5,
+          "n_paired": 62,
+          "n_excluded_unscored": 0,
+          "n_discordant": 7,
+          "p_two_sided": 0.453125,
+          "test": "exact McNemar (field-level accuracy, documents paired)",
+          "note": "underpowered: fewer than 10 discordant documents"
+        }
+      }
+    }
+  }
+}
