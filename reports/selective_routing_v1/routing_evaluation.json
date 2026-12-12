@@ -1,0 +1,1595 @@
+{
+  "run": {
+    "tool": "docket.evaluate_selective_routing",
+    "created_at": "2026-12-12T11:18:46+00:00",
+    "split": "validation",
+    "calib_split": "calibration",
+    "n_documents": 62,
+    "n_calibration_documents": 93,
+    "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
+    "model": "reports\\reliability_calibration_v1\\model.json",
+    "model_sha256": "931298154774761506200822662a0e400db96406660e1d82291bec6eb2ebb53a",
+    "model_training_meta": {
+      "trained_at": "2026-12-12T10:37:20+00:00",
+      "n_train": 306,
+      "positive_rate": 0.5163398692810458,
+      "l2": 1.0,
+      "seed": 42,
+      "sklearn_version": "1.9.1",
+      "train_split": "train",
+      "calib_split": "calibration",
+      "eval_split": "validation",
+      "fit_split": "calibration",
+      "fit_on_calibration_only": true,
+      "manifest": "experiments\\splits\\sroie_v1.manifest.json",
+      "n_fit": 306,
+      "n_fit_documents": 90,
+      "n_calib": 306,
+      "n_eval": 212,
+      "feature_definitions": {
+        "ocr_conf": "mean OCR confidence of the source line, 0..1; -1 when the engine gave none",
+        "has_conf": "1 when the engine gave a confidence for the source line, else 0",
+        "status_validated": "1 when business validation passed, else 0",
+        "field_ambiguous": "1 when the field carries an ambiguity warning, else 0",
+        "doc_arith_error": "1 when the document has an arithmetic_mismatch issue, else 0",
+        "doc_issue_count": "number of distinct document-level validation issue codes",
+        "raw_len": "character length of the raw extracted value",
+        "is_money": "1 for amount fields (subtotal/tax/service/discount/total), else 0",
+        "f_<field>": "one-hot indicator for the field being scored"
+      }
+    },
+    "policy": "configs\\routing\\sroie_rulebased_calonly_p95.json",
+    "policy_sha256": "6fe16e6780c604beb0185d1690747ac515b03bb38d4853a02c53c446ceffd544",
+    "policy_selected_on": "calibration",
+    "policy_created_at": "2026-12-12T11:04:48+00:00",
+    "policy_target_precision": 0.95,
+    "resamples": 2000,
+    "seed": 20261212,
+    "git": {
+      "commit": "a9f998b0c7a0cf85ce00911f0ea7b669e3941e40",
+      "branch": "freebuff/docket-engineering-audit-and-benchmarking",
+      "dirty": true,
+      "reason": null
+    },
+    "test_split": "sealed; not loaded"
+  },
+  "thresholds": {
+    "document_date": {
+      "threshold": 0.05,
+      "target_precision": 0.95,
+      "precision_at_threshold": 0.9722222222222222,
+      "n_accepted": 72,
+      "target_unreachable": false
+    },
+    "supplier_address": {
+      "threshold": 0.48,
+      "target_precision": 0.95,
+      "precision_at_threshold": 1.0,
+      "n_accepted": 1,
+      "target_unreachable": true
+    },
+    "supplier_name": {
+      "threshold": 0.43,
+      "target_precision": 0.95,
+      "precision_at_threshold": 1.0,
+      "n_accepted": 13,
+      "target_unreachable": false
+    },
+    "total": {
+      "threshold": 0.61,
+      "target_precision": 0.95,
+      "precision_at_threshold": 0.8181818181818182,
+      "n_accepted": 22,
+      "target_unreachable": true
+    },
+    "default": {
+      "threshold": 0.88,
+      "target_precision": 0.95,
+      "precision_at_threshold": 0.9594594594594594,
+      "n_accepted": 74,
+      "target_unreachable": false
+    }
+  },
+  "policies": {
+    "selected": {
+      "metrics": {
+        "n_documents": 62,
+        "documents": {
+          "decision_counts": {
+            "auto_approve": 0,
+            "retry_with_stronger_model": 0,
+            "human_review": 62,
+            "failed": 0
+          },
+          "auto_approve": 0.0,
+          "human_review": 1.0,
+          "retry": 0.0,
+          "rejected": 0.0
+        },
+        "fields": {
+          "considered": 220,
+          "accepted": 75,
+          "accepted_correct": 60,
+          "accepted_incorrect": 15,
+          "accepted_unscoreable_excluded": 0,
+          "reviewed": 145,
+          "rejected": 8,
+          "scoreable": 248,
+          "accepted_field_precision": 0.8,
+          "acceptance_rate": 0.3409090909090909,
+          "review_rate": 0.6590909090909091,
+          "rejection_rate": 0.03636363636363636,
+          "automation_coverage": 0.3024193548387097
+        },
+        "per_field": {
+          "supplier_name": {
+            "considered": 60,
+            "accepted": 13,
+            "accepted_correct": 9,
+            "accepted_incorrect": 4,
+            "reviewed": 47,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.6923076923076923,
+            "acceptance_rate": 0.21666666666666667,
+            "automation_coverage": 0.20967741935483872,
+            "rejection_rate": 0.0
+          },
+          "supplier_address": {
+            "considered": 50,
+            "accepted": 0,
+            "accepted_correct": 0,
+            "accepted_incorrect": 0,
+            "reviewed": 50,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": null,
+            "acceptance_rate": 0.0,
+            "automation_coverage": 0.0,
+            "rejection_rate": 0.0
+          },
+          "document_date": {
+            "considered": 48,
+            "accepted": 48,
+            "accepted_correct": 41,
+            "accepted_incorrect": 7,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.8541666666666666,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.7741935483870968,
+            "rejection_rate": 0.0
+          },
+          "total": {
+            "considered": 62,
+            "accepted": 14,
+            "accepted_correct": 10,
+            "accepted_incorrect": 4,
+            "reviewed": 48,
+            "rejected": 8,
+            "scoreable": 62,
+            "accepted_field_precision": 0.7142857142857143,
+            "acceptance_rate": 0.22580645161290322,
+            "automation_coverage": 0.22580645161290322,
+            "rejection_rate": 0.12903225806451613
+          }
+        },
+        "reason_counts": {
+          "optional_field_not_produced": 28,
+          "required_field_missing": 8,
+          "score_at_or_above_threshold": 75,
+          "score_below_threshold": 137
+        }
+      },
+      "bootstrap": {
+        "documents.auto_approve": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.human_review": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.retry": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.rejected": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.considered": {
+          "ci_low": 208.0,
+          "ci_high": 230.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted": {
+          "ci_low": 62.0,
+          "ci_high": 90.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_correct": {
+          "ci_low": 48.0,
+          "ci_high": 73.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_incorrect": {
+          "ci_low": 9.0,
+          "ci_high": 22.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_unscoreable_excluded": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.reviewed": {
+          "ci_low": 129.0,
+          "ci_high": 159.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejected": {
+          "ci_low": 3.0,
+          "ci_high": 14.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.scoreable": {
+          "ci_low": 248.0,
+          "ci_high": 248.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_field_precision": {
+          "ci_low": 0.7142857142857143,
+          "ci_high": 0.881578947368421,
+          "n_usable_resamples": 2000
+        },
+        "fields.acceptance_rate": {
+          "ci_low": 0.28378378378378377,
+          "ci_high": 0.4063926940639269,
+          "n_usable_resamples": 2000
+        },
+        "fields.review_rate": {
+          "ci_low": 0.5934579439252337,
+          "ci_high": 0.7156398104265402,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejection_rate": {
+          "ci_low": 0.013452914798206279,
+          "ci_high": 0.06451612903225806,
+          "n_usable_resamples": 2000
+        },
+        "fields.automation_coverage": {
+          "ci_low": 0.25,
+          "ci_high": 0.3629032258064516,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.accepted_field_precision": {
+          "ci_low": 0.4166666666666667,
+          "ci_high": 0.9285714285714286,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.acceptance_rate": {
+          "ci_low": 0.11475409836065574,
+          "ci_high": 0.3220338983050847,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.automation_coverage": {
+          "ci_low": 0.11290322580645161,
+          "ci_high": 0.3064516129032258,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.acceptance_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.automation_coverage": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.accepted_field_precision": {
+          "ci_low": 0.7446808510638298,
+          "ci_high": 0.9545454545454546,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.automation_coverage": {
+          "ci_low": 0.6612903225806451,
+          "ci_high": 0.8709677419354839,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.accepted_field_precision": {
+          "ci_low": 0.42857142857142855,
+          "ci_high": 0.9285714285714286,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.acceptance_rate": {
+          "ci_low": 0.12903225806451613,
+          "ci_high": 0.3387096774193548,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.automation_coverage": {
+          "ci_low": 0.12903225806451613,
+          "ci_high": 0.3387096774193548,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.rejection_rate": {
+          "ci_low": 0.04838709677419355,
+          "ci_high": 0.22580645161290322,
+          "n_usable_resamples": 2000
+        }
+      }
+    },
+    "selected_total_gates": {
+      "metrics": {
+        "n_documents": 62,
+        "documents": {
+          "decision_counts": {
+            "auto_approve": 11,
+            "retry_with_stronger_model": 0,
+            "human_review": 51,
+            "failed": 0
+          },
+          "auto_approve": 0.1774193548387097,
+          "human_review": 0.8225806451612904,
+          "retry": 0.0,
+          "rejected": 0.0
+        },
+        "fields": {
+          "considered": 220,
+          "accepted": 75,
+          "accepted_correct": 60,
+          "accepted_incorrect": 15,
+          "accepted_unscoreable_excluded": 0,
+          "reviewed": 145,
+          "rejected": 8,
+          "scoreable": 248,
+          "accepted_field_precision": 0.8,
+          "acceptance_rate": 0.3409090909090909,
+          "review_rate": 0.6590909090909091,
+          "rejection_rate": 0.03636363636363636,
+          "automation_coverage": 0.3024193548387097
+        },
+        "per_field": {
+          "supplier_name": {
+            "considered": 60,
+            "accepted": 13,
+            "accepted_correct": 9,
+            "accepted_incorrect": 4,
+            "reviewed": 47,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.6923076923076923,
+            "acceptance_rate": 0.21666666666666667,
+            "automation_coverage": 0.20967741935483872,
+            "rejection_rate": 0.0
+          },
+          "supplier_address": {
+            "considered": 50,
+            "accepted": 0,
+            "accepted_correct": 0,
+            "accepted_incorrect": 0,
+            "reviewed": 50,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": null,
+            "acceptance_rate": 0.0,
+            "automation_coverage": 0.0,
+            "rejection_rate": 0.0
+          },
+          "document_date": {
+            "considered": 48,
+            "accepted": 48,
+            "accepted_correct": 41,
+            "accepted_incorrect": 7,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.8541666666666666,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.7741935483870968,
+            "rejection_rate": 0.0
+          },
+          "total": {
+            "considered": 62,
+            "accepted": 14,
+            "accepted_correct": 10,
+            "accepted_incorrect": 4,
+            "reviewed": 48,
+            "rejected": 8,
+            "scoreable": 62,
+            "accepted_field_precision": 0.7142857142857143,
+            "acceptance_rate": 0.22580645161290322,
+            "automation_coverage": 0.22580645161290322,
+            "rejection_rate": 0.12903225806451613
+          }
+        },
+        "reason_counts": {
+          "optional_field_not_produced": 28,
+          "required_field_missing": 8,
+          "score_at_or_above_threshold": 75,
+          "score_below_threshold": 137
+        }
+      },
+      "bootstrap": {
+        "documents.auto_approve": {
+          "ci_low": 0.08064516129032258,
+          "ci_high": 0.2903225806451613,
+          "n_usable_resamples": 2000
+        },
+        "documents.human_review": {
+          "ci_low": 0.7096774193548387,
+          "ci_high": 0.9193548387096774,
+          "n_usable_resamples": 2000
+        },
+        "documents.retry": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.rejected": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.considered": {
+          "ci_low": 208.0,
+          "ci_high": 230.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted": {
+          "ci_low": 62.0,
+          "ci_high": 90.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_correct": {
+          "ci_low": 48.0,
+          "ci_high": 73.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_incorrect": {
+          "ci_low": 9.0,
+          "ci_high": 22.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_unscoreable_excluded": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.reviewed": {
+          "ci_low": 129.0,
+          "ci_high": 159.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejected": {
+          "ci_low": 3.0,
+          "ci_high": 14.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.scoreable": {
+          "ci_low": 248.0,
+          "ci_high": 248.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_field_precision": {
+          "ci_low": 0.7142857142857143,
+          "ci_high": 0.881578947368421,
+          "n_usable_resamples": 2000
+        },
+        "fields.acceptance_rate": {
+          "ci_low": 0.28378378378378377,
+          "ci_high": 0.4063926940639269,
+          "n_usable_resamples": 2000
+        },
+        "fields.review_rate": {
+          "ci_low": 0.5934579439252337,
+          "ci_high": 0.7156398104265402,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejection_rate": {
+          "ci_low": 0.013452914798206279,
+          "ci_high": 0.06451612903225806,
+          "n_usable_resamples": 2000
+        },
+        "fields.automation_coverage": {
+          "ci_low": 0.25,
+          "ci_high": 0.3629032258064516,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.accepted_field_precision": {
+          "ci_low": 0.4166666666666667,
+          "ci_high": 0.9285714285714286,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.acceptance_rate": {
+          "ci_low": 0.11475409836065574,
+          "ci_high": 0.3220338983050847,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.automation_coverage": {
+          "ci_low": 0.11290322580645161,
+          "ci_high": 0.3064516129032258,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.acceptance_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.automation_coverage": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.accepted_field_precision": {
+          "ci_low": 0.7446808510638298,
+          "ci_high": 0.9545454545454546,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.automation_coverage": {
+          "ci_low": 0.6612903225806451,
+          "ci_high": 0.8709677419354839,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.accepted_field_precision": {
+          "ci_low": 0.42857142857142855,
+          "ci_high": 0.9285714285714286,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.acceptance_rate": {
+          "ci_low": 0.12903225806451613,
+          "ci_high": 0.3387096774193548,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.automation_coverage": {
+          "ci_low": 0.12903225806451613,
+          "ci_high": 0.3387096774193548,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.rejection_rate": {
+          "ci_low": 0.04838709677419355,
+          "ci_high": 0.22580645161290322,
+          "n_usable_resamples": 2000
+        }
+      }
+    },
+    "accept_validated (current gate)": {
+      "metrics": {
+        "n_documents": 62,
+        "documents": {
+          "decision_counts": {
+            "auto_approve": 46,
+            "retry_with_stronger_model": 0,
+            "human_review": 16,
+            "failed": 0
+          },
+          "auto_approve": 0.7419354838709677,
+          "human_review": 0.25806451612903225,
+          "retry": 0.0,
+          "rejected": 0.0
+        },
+        "fields": {
+          "considered": 220,
+          "accepted": 204,
+          "accepted_correct": 98,
+          "accepted_incorrect": 106,
+          "accepted_unscoreable_excluded": 0,
+          "reviewed": 16,
+          "rejected": 8,
+          "scoreable": 248,
+          "accepted_field_precision": 0.4803921568627451,
+          "acceptance_rate": 0.9272727272727272,
+          "review_rate": 0.07272727272727272,
+          "rejection_rate": 0.03636363636363636,
+          "automation_coverage": 0.8225806451612904
+        },
+        "per_field": {
+          "supplier_name": {
+            "considered": 60,
+            "accepted": 60,
+            "accepted_correct": 19,
+            "accepted_incorrect": 41,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.31666666666666665,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.967741935483871,
+            "rejection_rate": 0.0
+          },
+          "supplier_address": {
+            "considered": 50,
+            "accepted": 50,
+            "accepted_correct": 12,
+            "accepted_incorrect": 38,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.24,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.8064516129032258,
+            "rejection_rate": 0.0
+          },
+          "document_date": {
+            "considered": 48,
+            "accepted": 48,
+            "accepted_correct": 41,
+            "accepted_incorrect": 7,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.8541666666666666,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.7741935483870968,
+            "rejection_rate": 0.0
+          },
+          "total": {
+            "considered": 62,
+            "accepted": 46,
+            "accepted_correct": 26,
+            "accepted_incorrect": 20,
+            "reviewed": 16,
+            "rejected": 8,
+            "scoreable": 62,
+            "accepted_field_precision": 0.5652173913043478,
+            "acceptance_rate": 0.7419354838709677,
+            "automation_coverage": 0.7419354838709677,
+            "rejection_rate": 0.12903225806451613
+          }
+        },
+        "reason_counts": {
+          "optional_field_not_produced": 28,
+          "required_field_missing": 8,
+          "score_at_or_above_threshold": 204,
+          "status_not_accepted": 8
+        }
+      },
+      "bootstrap": {
+        "documents.auto_approve": {
+          "ci_low": 0.6290322580645161,
+          "ci_high": 0.8387096774193549,
+          "n_usable_resamples": 2000
+        },
+        "documents.human_review": {
+          "ci_low": 0.16129032258064516,
+          "ci_high": 0.3709677419354839,
+          "n_usable_resamples": 2000
+        },
+        "documents.retry": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.rejected": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.considered": {
+          "ci_low": 208.0,
+          "ci_high": 230.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted": {
+          "ci_low": 188.0,
+          "ci_high": 218.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_correct": {
+          "ci_low": 82.0,
+          "ci_high": 114.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_incorrect": {
+          "ci_low": 90.0,
+          "ci_high": 122.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_unscoreable_excluded": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.reviewed": {
+          "ci_low": 10.0,
+          "ci_high": 23.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejected": {
+          "ci_low": 3.0,
+          "ci_high": 14.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.scoreable": {
+          "ci_low": 248.0,
+          "ci_high": 248.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_field_precision": {
+          "ci_low": 0.41025641025641024,
+          "ci_high": 0.5523809523809524,
+          "n_usable_resamples": 2000
+        },
+        "fields.acceptance_rate": {
+          "ci_low": 0.8925233644859814,
+          "ci_high": 0.9567099567099567,
+          "n_usable_resamples": 2000
+        },
+        "fields.review_rate": {
+          "ci_low": 0.04310344827586207,
+          "ci_high": 0.1073170731707317,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejection_rate": {
+          "ci_low": 0.013452914798206279,
+          "ci_high": 0.06451612903225806,
+          "n_usable_resamples": 2000
+        },
+        "fields.automation_coverage": {
+          "ci_low": 0.7580645161290323,
+          "ci_high": 0.8790322580645161,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.accepted_field_precision": {
+          "ci_low": 0.2,
+          "ci_high": 0.4406779661016949,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.automation_coverage": {
+          "ci_low": 0.9193548387096774,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.accepted_field_precision": {
+          "ci_low": 0.12962962962962962,
+          "ci_high": 0.36363636363636365,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.automation_coverage": {
+          "ci_low": 0.7096774193548387,
+          "ci_high": 0.9032258064516129,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.accepted_field_precision": {
+          "ci_low": 0.7446808510638298,
+          "ci_high": 0.9545454545454546,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.automation_coverage": {
+          "ci_low": 0.6612903225806451,
+          "ci_high": 0.8709677419354839,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.accepted_field_precision": {
+          "ci_low": 0.4146341463414634,
+          "ci_high": 0.7021276595744681,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.acceptance_rate": {
+          "ci_low": 0.6290322580645161,
+          "ci_high": 0.8387096774193549,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.automation_coverage": {
+          "ci_low": 0.6290322580645161,
+          "ci_high": 0.8387096774193549,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.rejection_rate": {
+          "ci_low": 0.04838709677419355,
+          "ci_high": 0.22580645161290322,
+          "n_usable_resamples": 2000
+        }
+      }
+    },
+    "accept_all": {
+      "metrics": {
+        "n_documents": 62,
+        "documents": {
+          "decision_counts": {
+            "auto_approve": 62,
+            "retry_with_stronger_model": 0,
+            "human_review": 0,
+            "failed": 0
+          },
+          "auto_approve": 1.0,
+          "human_review": 0.0,
+          "retry": 0.0,
+          "rejected": 0.0
+        },
+        "fields": {
+          "considered": 212,
+          "accepted": 212,
+          "accepted_correct": 98,
+          "accepted_incorrect": 114,
+          "accepted_unscoreable_excluded": 0,
+          "reviewed": 0,
+          "rejected": 0,
+          "scoreable": 248,
+          "accepted_field_precision": 0.46226415094339623,
+          "acceptance_rate": 1.0,
+          "review_rate": 0.0,
+          "rejection_rate": 0.0,
+          "automation_coverage": 0.8548387096774194
+        },
+        "per_field": {
+          "supplier_name": {
+            "considered": 60,
+            "accepted": 60,
+            "accepted_correct": 19,
+            "accepted_incorrect": 41,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.31666666666666665,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.967741935483871,
+            "rejection_rate": 0.0
+          },
+          "supplier_address": {
+            "considered": 50,
+            "accepted": 50,
+            "accepted_correct": 12,
+            "accepted_incorrect": 38,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.24,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.8064516129032258,
+            "rejection_rate": 0.0
+          },
+          "document_date": {
+            "considered": 48,
+            "accepted": 48,
+            "accepted_correct": 41,
+            "accepted_incorrect": 7,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.8541666666666666,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.7741935483870968,
+            "rejection_rate": 0.0
+          },
+          "total": {
+            "considered": 54,
+            "accepted": 54,
+            "accepted_correct": 26,
+            "accepted_incorrect": 28,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.48148148148148145,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.8709677419354839,
+            "rejection_rate": 0.0
+          }
+        },
+        "reason_counts": {
+          "optional_field_not_produced": 36,
+          "score_at_or_above_threshold": 212
+        }
+      },
+      "bootstrap": {
+        "documents.auto_approve": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.human_review": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.retry": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.rejected": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.considered": {
+          "ci_low": 197.0,
+          "ci_high": 225.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted": {
+          "ci_low": 197.0,
+          "ci_high": 225.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_correct": {
+          "ci_low": 82.0,
+          "ci_high": 114.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_incorrect": {
+          "ci_low": 98.0,
+          "ci_high": 130.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_unscoreable_excluded": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.reviewed": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejected": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.scoreable": {
+          "ci_low": 248.0,
+          "ci_high": 248.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_field_precision": {
+          "ci_low": 0.3936651583710407,
+          "ci_high": 0.5339366515837104,
+          "n_usable_resamples": 2000
+        },
+        "fields.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.review_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.automation_coverage": {
+          "ci_low": 0.7943548387096774,
+          "ci_high": 0.907258064516129,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.accepted_field_precision": {
+          "ci_low": 0.2,
+          "ci_high": 0.4406779661016949,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.automation_coverage": {
+          "ci_low": 0.9193548387096774,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.accepted_field_precision": {
+          "ci_low": 0.12962962962962962,
+          "ci_high": 0.36363636363636365,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.automation_coverage": {
+          "ci_low": 0.7096774193548387,
+          "ci_high": 0.9032258064516129,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.accepted_field_precision": {
+          "ci_low": 0.7446808510638298,
+          "ci_high": 0.9545454545454546,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.automation_coverage": {
+          "ci_low": 0.6612903225806451,
+          "ci_high": 0.8709677419354839,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.accepted_field_precision": {
+          "ci_low": 0.34545454545454546,
+          "ci_high": 0.6078431372549019,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.automation_coverage": {
+          "ci_low": 0.7741935483870968,
+          "ci_high": 0.9516129032258065,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        }
+      }
+    },
+    "previous_p95_policy (reference)": {
+      "metrics": {
+        "n_documents": 62,
+        "documents": {
+          "decision_counts": {
+            "auto_approve": 1,
+            "retry_with_stronger_model": 0,
+            "human_review": 61,
+            "failed": 0
+          },
+          "auto_approve": 0.016129032258064516,
+          "human_review": 0.9838709677419355,
+          "retry": 0.0,
+          "rejected": 0.0
+        },
+        "fields": {
+          "considered": 220,
+          "accepted": 62,
+          "accepted_correct": 53,
+          "accepted_incorrect": 9,
+          "accepted_unscoreable_excluded": 0,
+          "reviewed": 158,
+          "rejected": 8,
+          "scoreable": 248,
+          "accepted_field_precision": 0.8548387096774194,
+          "acceptance_rate": 0.2818181818181818,
+          "review_rate": 0.7181818181818181,
+          "rejection_rate": 0.03636363636363636,
+          "automation_coverage": 0.25
+        },
+        "per_field": {
+          "supplier_name": {
+            "considered": 60,
+            "accepted": 1,
+            "accepted_correct": 1,
+            "accepted_incorrect": 0,
+            "reviewed": 59,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 1.0,
+            "acceptance_rate": 0.016666666666666666,
+            "automation_coverage": 0.016129032258064516,
+            "rejection_rate": 0.0
+          },
+          "supplier_address": {
+            "considered": 50,
+            "accepted": 2,
+            "accepted_correct": 2,
+            "accepted_incorrect": 0,
+            "reviewed": 48,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 1.0,
+            "acceptance_rate": 0.04,
+            "automation_coverage": 0.03225806451612903,
+            "rejection_rate": 0.0
+          },
+          "document_date": {
+            "considered": 48,
+            "accepted": 48,
+            "accepted_correct": 41,
+            "accepted_incorrect": 7,
+            "reviewed": 0,
+            "rejected": 0,
+            "scoreable": 62,
+            "accepted_field_precision": 0.8541666666666666,
+            "acceptance_rate": 1.0,
+            "automation_coverage": 0.7741935483870968,
+            "rejection_rate": 0.0
+          },
+          "total": {
+            "considered": 62,
+            "accepted": 11,
+            "accepted_correct": 9,
+            "accepted_incorrect": 2,
+            "reviewed": 51,
+            "rejected": 8,
+            "scoreable": 62,
+            "accepted_field_precision": 0.8181818181818182,
+            "acceptance_rate": 0.1774193548387097,
+            "automation_coverage": 0.1774193548387097,
+            "rejection_rate": 0.12903225806451613
+          }
+        },
+        "reason_counts": {
+          "optional_field_not_produced": 28,
+          "required_field_missing": 8,
+          "score_at_or_above_threshold": 62,
+          "score_below_threshold": 150
+        }
+      },
+      "bootstrap": {
+        "documents.auto_approve": {
+          "ci_low": 0.0,
+          "ci_high": 0.04838709677419355,
+          "n_usable_resamples": 2000
+        },
+        "documents.human_review": {
+          "ci_low": 0.9516129032258065,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.retry": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "documents.rejected": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.considered": {
+          "ci_low": 208.0,
+          "ci_high": 230.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted": {
+          "ci_low": 51.0,
+          "ci_high": 75.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_correct": {
+          "ci_low": 42.0,
+          "ci_high": 65.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_incorrect": {
+          "ci_low": 4.0,
+          "ci_high": 15.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_unscoreable_excluded": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.reviewed": {
+          "ci_low": 145.0,
+          "ci_high": 170.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejected": {
+          "ci_low": 3.0,
+          "ci_high": 14.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.scoreable": {
+          "ci_low": 248.0,
+          "ci_high": 248.0,
+          "n_usable_resamples": 2000
+        },
+        "fields.accepted_field_precision": {
+          "ci_low": 0.7611940298507462,
+          "ci_high": 0.9365079365079365,
+          "n_usable_resamples": 2000
+        },
+        "fields.acceptance_rate": {
+          "ci_low": 0.2361111111111111,
+          "ci_high": 0.33482142857142855,
+          "n_usable_resamples": 2000
+        },
+        "fields.review_rate": {
+          "ci_low": 0.6651785714285714,
+          "ci_high": 0.7636363636363637,
+          "n_usable_resamples": 2000
+        },
+        "fields.rejection_rate": {
+          "ci_low": 0.013452914798206279,
+          "ci_high": 0.06451612903225806,
+          "n_usable_resamples": 2000
+        },
+        "fields.automation_coverage": {
+          "ci_low": 0.2056451612903226,
+          "ci_high": 0.3024193548387097,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.accepted_field_precision": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 1270
+        },
+        "per_field.supplier_name.acceptance_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.05172413793103448,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.automation_coverage": {
+          "ci_low": 0.0,
+          "ci_high": 0.04838709677419355,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_name.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.acceptance_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.10416666666666667,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.automation_coverage": {
+          "ci_low": 0.0,
+          "ci_high": 0.08064516129032258,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.accepted_field_precision": {
+          "ci_low": 0.7446808510638298,
+          "ci_high": 0.9545454545454546,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.acceptance_rate": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.automation_coverage": {
+          "ci_low": 0.6612903225806451,
+          "ci_high": 0.8709677419354839,
+          "n_usable_resamples": 2000
+        },
+        "per_field.document_date.rejection_rate": {
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.accepted_field_precision": {
+          "ci_low": 0.5454545454545454,
+          "ci_high": 1.0,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.acceptance_rate": {
+          "ci_low": 0.08064516129032258,
+          "ci_high": 0.2903225806451613,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.automation_coverage": {
+          "ci_low": 0.08064516129032258,
+          "ci_high": 0.2903225806451613,
+          "n_usable_resamples": 2000
+        },
+        "per_field.total.rejection_rate": {
+          "ci_low": 0.04838709677419355,
+          "ci_high": 0.22580645161290322,
+          "n_usable_resamples": 2000
+        },
+        "per_field.supplier_address.accepted_field_precision": {
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n_usable_resamples": 1720
+        }
+      }
+    }
+  },
+  "target_check": {
+    "target": 0.95,
+    "point_precision": 0.8,
+    "ci_low": 0.7142857142857143,
+    "n_accepted_scoreable": 75,
+    "min_accepted_required": 30,
+    "demonstrated": false,
+    "reasons": [
+      "point precision 0.800 is below 0.95",
+      "95% CI lower bound 0.714 is below 0.95"
+    ]
+  },
+  "per_field_target_check": {
+    "supplier_name": {
+      "target": 0.95,
+      "point_precision": 0.6923076923076923,
+      "ci_low": 0.4166666666666667,
+      "n_accepted_scoreable": 13,
+      "min_accepted_required": 30,
+      "demonstrated": false,
+      "reasons": [
+        "point precision 0.692 is below 0.95",
+        "95% CI lower bound 0.417 is below 0.95",
+        "only 13 accepted fields (< 30)"
+      ]
+    },
+    "supplier_address": {
+      "target": 0.95,
+      "point_precision": null,
+      "ci_low": null,
+      "n_accepted_scoreable": 0,
+      "min_accepted_required": 30,
+      "demonstrated": false,
+      "reasons": [
+        "no accepted scoreable fields, so precision is undefined"
+      ]
+    },
+    "document_date": {
+      "target": 0.95,
+      "point_precision": 0.8541666666666666,
+      "ci_low": 0.7446808510638298,
+      "n_accepted_scoreable": 48,
+      "min_accepted_required": 30,
+      "demonstrated": false,
+      "reasons": [
+        "point precision 0.854 is below 0.95",
+        "95% CI lower bound 0.745 is below 0.95"
+      ]
+    },
+    "total": {
+      "target": 0.95,
+      "point_precision": 0.7142857142857143,
+      "ci_low": 0.42857142857142855,
+      "n_accepted_scoreable": 14,
+      "min_accepted_required": 30,
+      "demonstrated": false,
+      "reasons": [
+        "point precision 0.714 is below 0.95",
+        "95% CI lower bound 0.429 is below 0.95",
+        "only 14 accepted fields (< 30)"
+      ]
+    }
+  },
+  "risk_coverage": [
+    {
+      "threshold": 0.05,
+      "field_automation_coverage": 0.8467741935483871,
+      "accepted_field_precision": 0.4666666666666667,
+      "accepted_fields": 210,
+      "doc_auto_coverage": 0.5645161290322581,
+      "review_rate": 0.43548387096774194
+    },
+    {
+      "threshold": 0.1,
+      "field_automation_coverage": 0.8266129032258065,
+      "accepted_field_precision": 0.47317073170731705,
+      "accepted_fields": 205,
+      "doc_auto_coverage": 0.532258064516129,
+      "review_rate": 0.46774193548387094
+    },
+    {
+      "threshold": 0.15,
+      "field_automation_coverage": 0.7580645161290323,
+      "accepted_field_precision": 0.5106382978723404,
+      "accepted_fields": 188,
+      "doc_auto_coverage": 0.43548387096774194,
+      "review_rate": 0.5645161290322581
+    },
+    {
+      "threshold": 0.2,
+      "field_automation_coverage": 0.7056451612903226,
+      "accepted_field_precision": 0.5371428571428571,
+      "accepted_fields": 175,
+      "doc_auto_coverage": 0.3870967741935484,
+      "review_rate": 0.6129032258064516
+    },
+    {
+      "threshold": 0.25,
+      "field_automation_coverage": 0.6370967741935484,
+      "accepted_field_precision": 0.5632911392405063,
+      "accepted_fields": 158,
+      "doc_auto_coverage": 0.3387096774193548,
+      "review_rate": 0.6612903225806451
+    },
+    {
+      "threshold": 0.3,
+      "field_automation_coverage": 0.5604838709677419,
+      "accepted_field_precision": 0.5971223021582733,
+      "accepted_fields": 139,
+      "doc_auto_coverage": 0.1935483870967742,
+      "review_rate": 0.8064516129032258
+    },
+    {
+      "threshold": 0.35,
+      "field_automation_coverage": 0.5120967741935484,
+      "accepted_field_precision": 0.6535433070866141,
+      "accepted_fields": 127,
+      "doc_auto_coverage": 0.1774193548387097,
+      "review_rate": 0.8225806451612904
+    },
+    {
+      "threshold": 0.4,
+      "field_automation_coverage": 0.43548387096774194,
+      "accepted_field_precision": 0.7037037037037037,
+      "accepted_fields": 108,
+      "doc_auto_coverage": 0.12903225806451613,
+      "review_rate": 0.8709677419354839
+    },
+    {
+      "threshold": 0.45,
+      "field_automation_coverage": 0.3467741935483871,
+      "accepted_field_precision": 0.7558139534883721,
+      "accepted_fields": 86,
+      "doc_auto_coverage": 0.03225806451612903,
+      "review_rate": 0.967741935483871
+    },
+    {
+      "threshold": 0.5,
+      "field_automation_coverage": 0.29435483870967744,
+      "accepted_field_precision": 0.7945205479452054,
+      "accepted_fields": 73,
+      "doc_auto_coverage": 0.016129032258064516,
+      "review_rate": 0.9838709677419355
+    },
+    {
+      "threshold": 0.55,
+      "field_automation_coverage": 0.2661290322580645,
+      "accepted_field_precision": 0.803030303030303,
+      "accepted_fields": 66,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.6,
+      "field_automation_coverage": 0.2540322580645161,
+      "accepted_field_precision": 0.8095238095238095,
+      "accepted_fields": 63,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.65,
+      "field_automation_coverage": 0.24193548387096775,
+      "accepted_field_precision": 0.8333333333333334,
+      "accepted_fields": 60,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.7,
+      "field_automation_coverage": 0.23790322580645162,
+      "accepted_field_precision": 0.847457627118644,
+      "accepted_fields": 59,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.75,
+      "field_automation_coverage": 0.23387096774193547,
+      "accepted_field_precision": 0.8620689655172413,
+      "accepted_fields": 58,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.8,
+      "field_automation_coverage": 0.23387096774193547,
+      "accepted_field_precision": 0.8620689655172413,
+      "accepted_fields": 58,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.85,
+      "field_automation_coverage": 0.21370967741935484,
+      "accepted_field_precision": 0.8679245283018868,
+      "accepted_fields": 53,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.9,
+      "field_automation_coverage": 0.18548387096774194,
+      "accepted_field_precision": 0.8478260869565217,
+      "accepted_fields": 46,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    },
+    {
+      "threshold": 0.95,
+      "field_automation_coverage": 0.14919354838709678,
+      "accepted_field_precision": 0.8648648648648649,
+      "accepted_fields": 37,
+      "doc_auto_coverage": 0.0,
+      "review_rate": 1.0
+    }
+  ]
+}

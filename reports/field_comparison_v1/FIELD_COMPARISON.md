@@ -4,7 +4,7 @@
 - split: `validation` (62 documents, identical id set)
 - manifest assignment hash: `613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2`
 - unit of resampling: document; resamples: 2000, seed: 20261212
-- code commit: `5d117e402690fc06862b1009e9cc21eb9fa32860` (dirty: True)
+- code commit: `a9f998b0c7a0cf85ce00911f0ea7b669e3941e40` (dirty: True)
 
 Differences are `a - b`. 95% intervals are percentile bootstraps over whole
 documents. The exact McNemar test applies to field-level accuracy only;
@@ -19,7 +19,7 @@ available test because those metrics are not per-document binary outcomes.
 | precision | 0.3167 | 0.3500 | -0.0333 | [-0.0833, 0.0000] | 0.2779 | 2000 |
 | recall | 0.3065 | 0.3387 | -0.0323 | [-0.0806, 0.0000] | 0.2779 | 2000 |
 | f1 | 0.3115 | 0.3443 | -0.0328 | [-0.0820, 0.0000] | 0.2779 | 2000 |
-| coverage | 0.9677 | 0.9677 | 0.0000 | [0.0000, 0.0000] | 2.0000 | 2000 |
+| coverage | 0.9677 | 0.9677 | 0.0000 | [0.0000, 0.0000] | 1.0000 | 2000 |
 
 McNemar (accuracy): b=0, c=2, p=0.5000 — underpowered: fewer than 10 discordant documents
 
@@ -39,11 +39,11 @@ McNemar (accuracy): b=1, c=0, p=1.0000 — underpowered: fewer than 10 discordan
 
 | metric | rule_based | candidate | diff | 95% CI | p | n resamples |
 |---|---|---|---|---|---|---|
-| accuracy | 0.6613 | 0.6613 | 0.0000 | [0.0000, 0.0000] | 2.0000 | 2000 |
-| precision | 0.8542 | 0.8542 | 0.0000 | [0.0000, 0.0000] | 2.0000 | 2000 |
-| recall | 0.6613 | 0.6613 | 0.0000 | [0.0000, 0.0000] | 2.0000 | 2000 |
-| f1 | 0.7455 | 0.7455 | 0.0000 | [0.0000, 0.0000] | 2.0000 | 2000 |
-| coverage | 0.7742 | 0.7742 | 0.0000 | [0.0000, 0.0000] | 2.0000 | 2000 |
+| accuracy | 0.6613 | 0.6613 | 0.0000 | [0.0000, 0.0000] | 1.0000 | 2000 |
+| precision | 0.8542 | 0.8542 | 0.0000 | [0.0000, 0.0000] | 1.0000 | 2000 |
+| recall | 0.6613 | 0.6613 | 0.0000 | [0.0000, 0.0000] | 1.0000 | 2000 |
+| f1 | 0.7455 | 0.7455 | 0.0000 | [0.0000, 0.0000] | 1.0000 | 2000 |
+| coverage | 0.7742 | 0.7742 | 0.0000 | [0.0000, 0.0000] | 1.0000 | 2000 |
 
 McNemar (accuracy): b=0, c=0, p=n/a — undefined: no discordant documents, so the test has no information
 

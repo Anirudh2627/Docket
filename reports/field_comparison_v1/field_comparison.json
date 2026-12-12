@@ -1,13 +1,13 @@
 {
   "meta": {
-    "created_at": "2026-12-12T10:48:39+00:00",
+    "created_at": "2026-12-12T11:18:43+00:00",
     "label_a": "rule_based",
     "label_b": "candidate",
     "split": "validation",
     "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
     "n_documents": 62,
     "git": {
-      "commit": "5d117e402690fc06862b1009e9cc21eb9fa32860",
+      "commit": "a9f998b0c7a0cf85ce00911f0ea7b669e3941e40",
       "branch": "freebuff/docket-engineering-audit-and-benchmarking",
       "dirty": true,
       "reason": null
@@ -91,7 +91,7 @@
             "difference": 0.0,
             "ci_low": 0.0,
             "ci_high": 0.0,
-            "p_bootstrap_two_sided": 2.0,
+            "p_bootstrap_two_sided": 1.0,
             "test": "paired document-level bootstrap",
             "n_usable_resamples": 2000,
             "note": null
@@ -189,7 +189,7 @@
             "difference": 0.0,
             "ci_low": 0.0,
             "ci_high": 0.0,
-            "p_bootstrap_two_sided": 2.0,
+            "p_bootstrap_two_sided": 1.0,
             "test": "paired document-level bootstrap",
             "n_usable_resamples": 2000,
             "note": null
@@ -200,7 +200,7 @@
             "difference": 0.0,
             "ci_low": 0.0,
             "ci_high": 0.0,
-            "p_bootstrap_two_sided": 2.0,
+            "p_bootstrap_two_sided": 1.0,
             "test": "paired document-level bootstrap",
             "n_usable_resamples": 2000,
             "note": null
@@ -211,7 +211,7 @@
             "difference": 0.0,
             "ci_low": 0.0,
             "ci_high": 0.0,
-            "p_bootstrap_two_sided": 2.0,
+            "p_bootstrap_two_sided": 1.0,
             "test": "paired document-level bootstrap",
             "n_usable_resamples": 2000,
             "note": null
@@ -222,7 +222,7 @@
             "difference": 0.0,
             "ci_low": 0.0,
             "ci_high": 0.0,
-            "p_bootstrap_two_sided": 2.0,
+            "p_bootstrap_two_sided": 1.0,
             "test": "paired document-level bootstrap",
             "n_usable_resamples": 2000,
             "note": null
@@ -233,7 +233,7 @@
             "difference": 0.0,
             "ci_low": 0.0,
             "ci_high": 0.0,
-            "p_bootstrap_two_sided": 2.0,
+            "p_bootstrap_two_sided": 1.0,
             "test": "paired document-level bootstrap",
             "n_usable_resamples": 2000,
             "note": null
