@@ -18,11 +18,15 @@ Design rules honored here:
   the pipeline converts them into explicit FAILED results.
 
 Verified against model cards (2026-10-16): SmolVLM-500M-Instruct
-(Apache-2.0, Idefics3, AutoProcessor/AutoModelForVision2Seq path — executed
-on CPU in this repo's sandbox) and Qwen2.5-VL-3B-Instruct (Qwen RESEARCH
-license — non-commercial; research/evaluation use only; card path
-Qwen2_5_VLForConditionalGeneration — implemented via the same generic
-AutoModel path, not GPU-executed here, Colab instructions in docs/models.md).
+(Apache-2.0, Idefics3, AutoProcessor/AutoModelForVision2Seq path) and
+Qwen2.5-VL-3B-Instruct (Qwen RESEARCH license — non-commercial;
+research/evaluation use only; card path Qwen2_5_VLForConditionalGeneration —
+implemented via the same generic AutoModel path).
+
+Execution status: NO pretrained weights have been run. The suite drives this
+code with a fake model, and ``scripts/smoke_vlm.py --tiny-random`` exercises
+the transformers glue with randomly initialized weights. Any statement about
+extraction quality needs a pretrained run first (docs/models.md).
 """
 
 from __future__ import annotations

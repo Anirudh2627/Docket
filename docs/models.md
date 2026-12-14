@@ -9,10 +9,24 @@ environments**. Nothing is assumed from model names.
 | Backend | Interface | Stage | Status |
 |---|---|---|---|
 | `rule_based` | OCR (tesseract) → deterministic keyword/regex rules | M2 | ✅ fully executed incl. real-data benchmark (docs/evaluation.md) |
-| `vlm_json` | image-native VLM → schema-prompted JSON → defensive parse | M4 | ✅ implemented, 31 unit tests (mocked model), HF API path verified via `smoke_vlm.py --tiny-random` on the live transformers API; ⛔ pretrained weights NOT run in the dev sandbox (measured `MemTotal ≈ 1.06 GB` — a 500M-param fp32 model needs ≈ 2 GB+); one-command Colab/16 GB-PC reproduction below |
+| `vlm_json` | image-native VLM → schema-prompted JSON → defensive parse | M4 | ✅ implemented, 34 mocked unit tests, transformers glue verified via `smoke_vlm.py --tiny-random` (random weights); ⛔ pretrained weights never run anywhere in this project, so no VLM accuracy/latency numbers exist; one-command Colab/16 GB-PC reproduction below |
 
 Both implement `ExtractionBackend`; the VLM sets `requires_ocr=False` so the
 pipeline skips the OCR stage entirely (verified in tests).
+
+### Execution status: what has actually run
+
+These three levels are different and are never conflated in reports.
+
+| Level | What it exercises | Status |
+|---|---|---|
+| Mocked unit tests (34) | parser, backend→document mapping, pipeline, routing boundary; a fake model, no torch | ✅ runs in the committed suite |
+| Random-weight smoke (`scripts/smoke_vlm.py --tiny-random`) | processor → chat template → generate → token slicing → logprob capture → parse, on the real transformers API; output is garbage by design | ✅ executed 2026-10-16 in a 1 GB Linux sandbox (setup 10.3 s, 48 tokens, peak RSS 574 MB); recorded, not reproduced here |
+| Pretrained inference (SmolVLM-500M or Qwen2.5-VL-3B) | actual extraction quality | ⛔ never executed; no artifact exists |
+
+No pretrained weights have been downloaded or run in any checkout of this
+project. That is why the VLM row of `reports/benchmark_v1/REPORT.md` is
+marked *pending* and why milestone 4 is not claimed as complete.
 
 ## Verified model candidates
 
@@ -82,9 +96,11 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu   # Colab: sk
 pip install -e ".[vlm]"
 ```
 
-Verified combination in this repo's sandbox: torch 2.14.1+cpu,
-transformers 4.57.6, accelerate 1.15.0 (CPU). CUDA is never assumed;
-`--vlm-device cuda` errors out clearly when CUDA is absent.
+The random-weight smoke test ran against transformers 4.57.6 (recorded in
+`experiments/NOTES.md`). This checkout has no torch/transformers install, so
+the exact version combination for a pretrained run has not been re-verified
+here; record it in `run_config.json` when you do run one. CUDA is never
+assumed; `--vlm-device cuda` errors out clearly when CUDA is absent.
 
 ### Weight downloads are explicit
 
