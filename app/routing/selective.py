@@ -331,9 +331,13 @@ def verify_frozen_policy(
             f"policy was selected on {selected_on.get('split')!r}, not {calib_split!r}"
         )
     recorded_manifest = selected_on.get("manifest_assignment_hash")
-    if recorded_manifest not in (None, manifest_hash):
+    if not recorded_manifest:
+        errors.append("policy does not record manifest_assignment_hash")
+    elif recorded_manifest != manifest_hash:
         errors.append("policy was selected on a different manifest assignment")
     recorded_model = selected_on.get("model_sha256")
-    if recorded_model not in (None, model_sha256):
+    if not recorded_model:
+        errors.append("policy does not record model_sha256")
+    elif recorded_model != model_sha256:
         errors.append("policy was selected with a different model file")
     return errors

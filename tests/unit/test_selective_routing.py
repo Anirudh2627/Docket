@@ -143,10 +143,20 @@ def test_frozen_policy_accepts_matching_metadata():
 
 def test_frozen_policy_rejects_validation_selection():
     problems = verify_frozen_policy(
-        {"split": "validation"}, calib_split="calibration",
-        manifest_hash="abc", model_sha256="m",
+        {"split": "validation", "manifest_assignment_hash": "abc",
+         "model_sha256": "m"},
+        calib_split="calibration", manifest_hash="abc", model_sha256="m",
     )
     assert any("selected on 'validation'" in p for p in problems)
+
+
+def test_frozen_policy_requires_manifest_and_model_provenance():
+    problems = verify_frozen_policy(
+        {"split": "calibration"},
+        calib_split="calibration", manifest_hash="abc", model_sha256="m",
+    )
+    assert any("manifest_assignment_hash" in p for p in problems)
+    assert any("model_sha256" in p for p in problems)
 
 
 def test_frozen_policy_rejects_different_manifest_or_model():
