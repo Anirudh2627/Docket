@@ -5,6 +5,11 @@ Configuration via environment (documented in docs/service.md):
     DOCKET_ROUTING_POLICY       path to a policy JSON from select_thresholds.py
     DOCKET_RELIABILITY_MODEL    path to reports/reliability_v1/model.json
     DOCKET_MAX_UPLOAD_MB        upload cap (default 25)
+    DOCKET_EXTRACTOR            "rule_based" (default) or "vlm_json"
+    DOCKET_VLM_MODEL_ID         HF model id or local path (vlm_json only)
+    DOCKET_VLM_DEVICE           cpu (default), xpu, cuda, or auto
+    DOCKET_VLM_DTYPE            float32 (default), bfloat16, float16
+    DOCKET_VLM_ALLOW_DOWNLOAD   "1" permits an explicit weight download
 """
 
 from __future__ import annotations
@@ -33,13 +38,38 @@ def service_from_env() -> DocketService:
     from app.pipeline import PipelineConfig
 
     keep_work = os.environ.get("DOCKET_KEEP_WORK", "") == "1"
+    extractor_name = os.environ.get("DOCKET_EXTRACTOR", "rule_based").strip().lower()
+    extractor = None
+    if extractor_name != "rule_based":
+        from app.extraction.base import get_extractor
+
+        kwargs = {}
+        if extractor_name == "vlm_json":
+            from app.extraction.vlm import vlm_config_from_dict
+
+            cfg = {
+                "allow_download": os.environ.get("DOCKET_VLM_ALLOW_DOWNLOAD") == "1",
+            }
+            for env_name, key in (
+                ("DOCKET_VLM_MODEL_ID", "model_id"),
+                ("DOCKET_VLM_DEVICE", "device"),
+                ("DOCKET_VLM_DTYPE", "dtype"),
+            ):
+                if value := os.environ.get(env_name):
+                    cfg[key] = value
+            kwargs["config"] = vlm_config_from_dict(cfg)
+        # One instance per process: the model loads once on the first job and
+        # is reused, instead of reloading weights for every upload.
+        extractor = get_extractor(extractor_name, **kwargs)
     return DocketService(
         ServiceConfig(
             db_path=root / "docket.sqlite3",
             uploads_dir=root / "uploads",
             work_dir=root / "work",
             max_upload_bytes=int(max_mb * 1024 * 1024),
-            pipeline=PipelineConfig(keep_work=keep_work),
+            pipeline=PipelineConfig(
+                keep_work=keep_work, extractor=extractor, extractor_name=extractor_name
+            ),
             policy=policy,
             model_path=Path(model_path) if model_path else None,
         )

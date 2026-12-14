@@ -24,6 +24,26 @@ streamlit run ui/review_app.py                   # review UI (same env)
 Without `DOCKET_ROUTING_POLICY`/`DOCKET_RELIABILITY_MODEL` the service still
 runs: routing falls back to the accept-if-validated baseline (no scores).
 
+### Selecting the extractor (OCR fallback stays available)
+
+`rule_based` (OCR) is the default. To process uploads with the VLM backend:
+
+```bash
+export DOCKET_EXTRACTOR=vlm_json
+export DOCKET_VLM_MODEL_ID=HuggingFaceTB/SmolVLM-500M-Instruct
+export DOCKET_VLM_DEVICE=auto          # cpu | xpu | cuda | auto
+export DOCKET_VLM_DTYPE=float32
+export DOCKET_VLM_ALLOW_DOWNLOAD=1      # first run only; then unset
+pip install -e ".[vlm,api]"
+uvicorn app.api.app:app --port 8000
+```
+
+One extractor instance is built per process, so weights load on the first
+job and are reused. Without `DOCKET_VLM_ALLOW_DOWNLOAD=1` the backend uses
+cached weights only and fails clearly when they are missing. Unset
+`DOCKET_EXTRACTOR` to return to OCR; the two backends share ingestion,
+validation, reliability scoring and routing unchanged.
+
 ## Endpoints
 
 | Method | Path | Purpose |

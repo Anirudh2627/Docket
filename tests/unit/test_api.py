@@ -400,3 +400,33 @@ class TestReviewCore:
         )
         assert updated.tax.status is FieldStatus.MISSING
         assert entries[0].original_status == "missing"
+
+
+class TestExtractorSelection:
+    """DOCKET_EXTRACTOR wiring: selection happens without loading weights."""
+
+    def _service(self, tmp_path: Path, monkeypatch):
+        import app.api.app as api_app
+
+        monkeypatch.setenv("DOCKET_DATA", str(tmp_path / "api"))
+        monkeypatch.delenv("DOCKET_ROUTING_POLICY", raising=False)
+        monkeypatch.delenv("DOCKET_RELIABILITY_MODEL", raising=False)
+        return api_app.service_from_env()
+
+    def test_default_is_rule_based(self, tmp_path: Path, monkeypatch):
+        monkeypatch.delenv("DOCKET_EXTRACTOR", raising=False)
+        svc = self._service(tmp_path, monkeypatch)
+        assert svc._pipeline.extractor_name == "rule_based"
+        assert svc._pipeline.extractor is None  # built per document (OCR default)
+
+    def test_vlm_selected_once_and_not_loaded(self, tmp_path: Path, monkeypatch):
+        monkeypatch.setenv("DOCKET_EXTRACTOR", "vlm_json")
+        monkeypatch.setenv("DOCKET_VLM_MODEL_ID", "fake/model")
+        monkeypatch.setenv("DOCKET_VLM_DEVICE", "auto")
+        svc = self._service(tmp_path, monkeypatch)
+        extractor = svc._pipeline.extractor
+        assert extractor.name == "vlm_json"
+        assert extractor.config.model_id == "fake/model"
+        assert extractor.config.device == "auto"
+        # lazy: importing the API must never download or load weights
+        assert extractor.model.loaded is False
