@@ -23,6 +23,7 @@ These three levels are different and are never conflated in reports.
 | Mocked unit tests (40) | parser, device resolution, backend→document mapping, pipeline, routing boundary; a fake model, no torch | ✅ runs in the committed suite |
 | Random-weight smoke (`scripts/smoke_vlm.py --tiny-random`) | processor → chat template → generate → token slicing → logprob capture → parse, on the real transformers API; output is garbage by design | ✅ executed 2026-10-16 in a 1 GB Linux sandbox (setup 10.3 s, 48 tokens, peak RSS 574 MB); recorded, not reproduced here |
 | Pretrained inference (SmolVLM-500M) | actual extraction quality | ✅ executed 2026-12-14 on the Intel Arc 130V **XPU**, one synthetic sample: 121.8 s, 111 tokens, artifact in `reports/vlm_smoke_v1/` |
+| Full API path with `DOCKET_EXTRACTOR=vlm_json` | upload → VLM → parse → validate → route → review queue | ✅ executed 2026-12-14 on XPU: job completed in 101.2 s, routed `human_review` |
 | Pretrained inference on SROIE (any model) | dataset-level accuracy | ⛔ not run: the SROIE data is not downloaded in this checkout |
 
 Pretrained weights (SmolVLM-500M-Instruct) are now downloaded and executed on

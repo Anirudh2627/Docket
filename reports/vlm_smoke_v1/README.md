@@ -54,8 +54,25 @@ print an ISO code, and unprinted fields were filled (11 false positives across
 the set). The OCR baseline wins on this tiny layout because the receipts are
 crisp, printed text — the case where OCR is strongest.
 
+## 3. Full API path with the VLM (`DOCKET_EXTRACTOR=vlm_json`)
+
+`uvicorn app.api.app:app` with `DOCKET_VLM_DEVICE=xpu`, then one multipart
+upload of the same synthetic PDF:
+
+- Upload accepted (202, job queued); job reached `completed` in 101.2 s
+  (`extract` 100.8 s, `validate` 1.3 ms, `route_and_save` 24.8 ms).
+- Extraction response: `supplier_name` ALIA (wrong), `document_date`
+  `extracted_invalid`, `currency` MYR, `subtotal` 37.70, `tax` 2.26,
+  `total` 39.96 (all validated).
+- Routing: `human_review`, reason `validation_errors: ['unparseable_date']`.
+- `/review/queue` listed the document. OCR was not used at all.
+
+This was a live local server on 127.0.0.1; the server and its data directory
+were removed after the check.
+
 **What this proves:** pretrained inference works end to end on the laptop's
-Intel GPU, through Docket's own backend, parsing, validation and metrics.
+Intel GPU, through Docket's own backend, parsing, validation, routing, review
+queue and API.
 **What it does not prove:** accuracy on real receipts, or that the VLM beats
 the baseline. A same-split SROIE run is the next step, and it is not done.
 
