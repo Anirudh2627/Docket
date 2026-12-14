@@ -1,0 +1,183 @@
+{
+  "schema": "docket.vlm_smoke/1",
+  "generated_at": "2026-12-14T18:14:01.806346+00:00",
+  "mode": "pretrained",
+  "model": {
+    "id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "revision_requested": null,
+    "revision_resolved": "753c1752602b5e739af7a7fa6947a635051897a3",
+    "transformers_version": "5.15.0",
+    "torch_version": "2.14.1+xpu",
+    "model_type": "idefics3",
+    "n_parameters": 507482304
+  },
+  "runtime": {
+    "device_requested": "xpu",
+    "device": "xpu",
+    "dtype": "float32",
+    "python": "3.11.15",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "document": {
+    "path": "examples\\sample_run\\sample_receipt.pdf",
+    "sha256": "003da84acb253cd755217605369e671581ac616c4044515f742761fb8d5b1850",
+    "page_count": 1,
+    "image_generated_by_script": false
+  },
+  "prompt": {
+    "version": "docket-vlm-prompt/1.0",
+    "sha256": "b84c45bfe350640aa26ca55c89c9508332661446a69b81509f626fd5a41396d0"
+  },
+  "timings_ms": {
+    "load": 70262.9,
+    "ingest": 347.1,
+    "extract": 122372.4,
+    "generate": 121802.1
+  },
+  "memory": {
+    "peak_rss_mb": 7630.9,
+    "accelerator_peak_mb": 2967.7
+  },
+  "generation": {
+    "new_tokens": 111,
+    "mean_token_logprob": -0.12212838815079326,
+    "generate_kwargs": {
+      "max_new_tokens": 256,
+      "do_sample": false,
+      "output_scores": true,
+      "return_dict_in_generate": true
+    },
+    "raw_output": " {\n    \"supplier_name\": \"ALIA\",\n    \"supplier_address\": \"2 * NASI GORENG\",\n    \"invoice_or_receipt_number\": \"2 * ICE LEMON TEA\",\n    \"document_date\": \"1 * ROTI BAKAR\",\n    \"currency\": \"MYR\",\n    \"subtotal\": \"37.70\",\n    \"tax\": \"2.26\",\n    \"total\": \"39.96\"\n}"
+  },
+  "parse_error": null,
+  "fields": {
+    "supplier_name": {
+      "status": "validated",
+      "value": "ALIA",
+      "raw_value": "ALIA",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:supplier_name",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "supplier_address": {
+      "status": "validated",
+      "value": "2 * NASI GORENG",
+      "raw_value": "2 * NASI GORENG",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:supplier_address",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "invoice_or_receipt_number": {
+      "status": "validated",
+      "value": "2 * ICE LEMON TEA",
+      "raw_value": "2 * ICE LEMON TEA",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:invoice_or_receipt_number",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "document_date": {
+      "status": "extracted_invalid",
+      "value": null,
+      "raw_value": "1 * ROTI BAKAR",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:document_date",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "currency": {
+      "status": "validated",
+      "value": "MYR",
+      "raw_value": "MYR",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:currency",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "subtotal": {
+      "status": "validated",
+      "value": "37.70",
+      "raw_value": "37.70",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:subtotal",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "tax": {
+      "status": "validated",
+      "value": "2.26",
+      "raw_value": "2.26",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:tax",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "service_charge": {
+      "status": "missing",
+      "value": null,
+      "raw_value": null,
+      "evidence": null
+    },
+    "discount_total": {
+      "status": "missing",
+      "value": null,
+      "raw_value": null,
+      "evidence": null
+    },
+    "other_adjustments": {
+      "status": "missing",
+      "value": null,
+      "raw_value": null,
+      "evidence": null
+    },
+    "total": {
+      "status": "validated",
+      "value": "39.96",
+      "raw_value": "39.96",
+      "evidence": {
+        "method": "vlm_json:HuggingFaceTB/SmolVLM-500M-Instruct",
+        "source_text": null,
+        "locator": "json:total",
+        "ocr_confidence": null,
+        "bounding_boxes": []
+      }
+    },
+    "line_items": {
+      "status": "missing",
+      "value": null,
+      "raw_value": null,
+      "evidence": null
+    }
+  },
+  "validation_issues": [
+    {
+      "field": "document_date",
+      "code": "unparseable_date",
+      "message": "model returned unparseable date '1 * ROTI BAKAR': no_format_matched:'1 * ROTI BAKAR'",
+      "severity": "error"
+    }
+  ]
+}

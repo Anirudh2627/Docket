@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
         "document": {
             "path": str(image_path),
             "sha256": _sha256(image_path),
-            "synthetic": synthetic_image,
+            "image_generated_by_script": synthetic_image,
             "page_count": ingested.page_count,
         },
         "prompt": {"version": PROMPT_VERSION, "sha256": prompt_sha256(extractor._prompt)},

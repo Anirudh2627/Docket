@@ -24,7 +24,7 @@ accuracy target is assumed, and negative results are reported honestly.
 | 1 | Data contracts, dataset adapters (SROIE, CORD), normalization, reproducible splits | ✅ done |
 | 2 | Baseline extraction pipeline: ingest → OCR → rule-based fields → business validation → batch CLI | ✅ done — real end-to-end example in `examples/sample_run/` |
 | 3 | Evaluation harness (metrics, experiment format, CLI) + **first real benchmark on SROIE** | ✅ done — honest numbers in `docs/evaluation.md` |
-| 4 | VLM extraction backend (`vlm_json`): schema prompts, defensive JSON parsing, deterministic decoding, lazy/gated weight loading | 🔶 code + 34 mocked tests done; transformers glue smoke-verified with **random weights** (`--tiny-random`); **no pretrained inference has ever run** and no VLM benchmark exists — commands ready in `docs/models.md` |
+| 4 | VLM extraction backend (`vlm_json`): schema prompts, defensive JSON parsing, deterministic decoding, lazy/gated weight loading | 🔶 pretrained **SmolVLM-500M-Instruct now runs on the Intel Arc XPU** (121.8 s/sample, 2.97 GB peak XPU, artifact in `reports/vlm_smoke_v1/`); 40 mocked tests; no same-split dataset numbers yet |
 | 5 | Field-level reliability estimation | ✅ done — real trained estimator on SROIE runs; beats OCR-confidence baseline ~2× (Brier 0.170 vs 0.348); honestly labeled a **risk score** (ECE10 0.068); `docs/reliability.md` + `reports/reliability_v1/` |
 
 | 6 | Routing engine: 4 outcomes, auditable reasons, calibration-selected thresholds, baseline comparison | ✅ done — real validation-split results in `docs/routing.md`: at a 95% precision bar the baseline automates only the date field (accepted-field precision 0.823 vs 0.48/0.47 baselines); the extractor is the bottleneck |
@@ -37,8 +37,8 @@ accuracy target is assumed, and negative results are reported honestly.
 doc exact match **3/93**; field accuracy 0.18–0.75; confidence routing lifts
 accepted-field precision **0.49 → 0.925** at the frozen 95%-target policy,
 while document-level auto-approval stays ~0 — routing recovers precision but
-cannot create it; the extractor is the bottleneck (VLM comparison pending GPU,
-commands ready, nothing fabricated). Architecture:
+cannot create it; the extractor is the bottleneck (the VLM now runs locally but
+has no same-split numbers yet; nothing fabricated). Architecture:
 [`docs/architecture.svg`](docs/architecture.svg).
 
 ```mermaid
@@ -58,8 +58,8 @@ flowchart LR
 > **Readiness statement.** Docket is a research-grade, locally-run system
 > demonstrated on ONE dataset (SROIE receipts) with ONE executed backend.
 > It is **not production-ready** and does not claim to be: no auth, no
-> invoices, no CORD/invoice evaluation, no VLM numbers yet, exact-match
-> metrics on a noisy-GT dataset. What it *is*: an honest, reproducible
+> invoices, no CORD/invoice evaluation, no same-split VLM numbers yet,
+> exact-match metrics on a noisy-GT dataset. What it *is*: an honest, reproducible
 > answer to "how much can be automated at a given precision bar" for this
 > baseline — with every number traceable to a committed artifact.
 
@@ -76,11 +76,13 @@ threshold selection + routing engine (4 outcomes, auditable); FastAPI +
 SQLite service; review flow with immutable audit trail; Streamlit UI;
 benchmark report on the sealed test split.
 
-**Implemented, verified by mocks/mechanics only (no pretrained run):**
-`vlm_json` backend (34 mocked unit tests + a random-weight `--tiny-random`
-smoke test of the transformers glue). Pretrained weights have not been
-downloaded or executed anywhere in this project, so there are no VLM
-accuracy or latency numbers; commands are ready in `docs/models.md`.
+**Implemented and executed with real pretrained weights, but not yet a
+benchmark:** `vlm_json` backend. SmolVLM-500M-Instruct (Apache-2.0) runs on the
+laptop's Intel Arc XPU through Docket's backend, parsing and validation. On the
+five synthetic dev receipts it gets **0/5 documents exact, field accuracy
+0.862**, versus **3/5 and 1.000** for the OCR baseline — the VLM fills fields
+that are not printed. Real-receipt accuracy is unknown; no same-split run
+exists. Evidence and exact numbers: `reports/vlm_smoke_v1/`, `docs/models.md`.
 
 **Optional / experimental / deferred:** LoRA fine-tuning (M7 — plan of
 record in `docs/colab.md`, blocked on GPU, non-blocking by design);
@@ -132,7 +134,7 @@ docket/
     select_thresholds.py  # routing thresholds from calibration split only
     evaluate_routing.py   # routing vs baselines on a held-out split
     make_sample_receipt.py# synthetic example receipt generator (reportlab)
-    smoke_vlm.py          # VLM mechanics check (--tiny-random needs no weights)
+    smoke_vlm.py          # VLM run + JSON evidence (pretrained or --tiny-random)
   configs/splits/         # example split configs (seed, proportions)
   examples/sample_run/    # SYNTHETIC receipt + REAL pipeline output (documented)
   tests/                  # unit + integration; fixtures are SYNTHETIC
@@ -362,22 +364,28 @@ driven by the suite (its helpers are unit-tested).
 ### VLM backend (Milestone 4)
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU-only torch
+# Intel Arc (XPU) build of torch; use the /whl/cpu index on machines without Arc.
+pip install torch --index-url https://download.pytorch.org/whl/xpu
 pip install -e ".[vlm]"                                              # explicit optional extra
 python scripts/smoke_vlm.py --tiny-random --allow-download           # mechanics check, no weights
 # Real model (weights download is explicit; HF_HOME should be disk-backed):
 export HF_HOME=$PWD/models/hf
-huggingface-cli download HuggingFaceTB/SmolVLM-500M-Instruct --revision a7da5b986cb59b408707209984f360a5f4ad7e47
-python scripts/run_evaluation.py ... --extractor vlm_json --vlm-capture-logprobs   # full commands: docs/models.md
+python scripts/smoke_vlm.py --device auto --allow-download \
+    --image examples/sample_run/sample_receipt.pdf --capture-logprobs
 ```
 
-Model licenses were verified from primary sources: SmolVLM-500M is
-Apache-2.0; **Qwen2.5-VL-3B-Instruct is under the non-commercial Qwen
-RESEARCH license** (fine for this project's research/evaluation scope; never
-bundle it commercially). The current runtime supports CPU and CUDA only.
-Local Qwen2.5-VL-3B on the Intel Arc laptop is unverified and not recommended;
-use a CUDA host or Colab. Details, measured hardware limits, revisions and
-same-split comparison commands: [`docs/models.md`](docs/models.md).
+`--device` accepts `cpu`, `xpu`, `cuda` and `auto` (auto prefers XPU, then
+CUDA, then CPU, and records what it used). The smoke script writes a JSON
+artifact with the raw output, parsed fields, latency and peak memory.
+
+Model licenses were verified from primary sources: SmolVLM-500M and
+SmolVLM2-2.2B are Apache-2.0; **Qwen2.5-VL-3B-Instruct is under the
+non-commercial Qwen RESEARCH license** (fine for this project's
+research/evaluation scope; never bundle it commercially). SmolVLM-500M was
+measured on the Intel Arc 130V: 2.97 GB peak XPU memory, 121.8 s for one
+111-token sample in fp32. Qwen2.5-VL-3B needs about 7.5 GB in bf16 and was not
+run locally. Full comparison, setup and measured evidence:
+[`docs/models.md`](docs/models.md), [`reports/vlm_smoke_v1/`](reports/vlm_smoke_v1/).
 
 ### API + review UI (Milestone 8)
 
@@ -400,9 +408,11 @@ real risk scores → review queue → correction with audit trail → rejections
 Milestone 9 is reported in `reports/benchmark_v1/REPORT.md`; the test split
 was opened once for it and stays sealed. Open work, in order of value:
 
-1. **Pretrained VLM comparison** on the same split — SmolVLM-500M on CPU or
-   Qwen2.5-VL-3B on a CUDA host/Colab. No VLM numbers exist yet; until that
-   run happens the comparison row stays marked pending.
+1. **Pretrained VLM comparison on a real split** — the backend now runs
+   SmolVLM-500M on the Intel Arc XPU, but only synthetic samples have been
+   evaluated. Run it on the SROIE validation split (commands in
+   `docs/models.md`) before any comparison claim; the benchmark row stays
+   *pending*.
 2. **CORD end-to-end evaluation** — the adapter and tests exist; the data is
    not downloaded in this checkout.
 3. **Line-item extraction and an invoice document type** — both out of the

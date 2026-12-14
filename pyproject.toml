@@ -51,7 +51,9 @@ vlm = [
     # Optional image-native backend. Core installs stay light; weights are
     # never downloaded by installing this extra.
     "torch>=2.3",
-    "transformers>=4.49,<5",
+    # Verified with transformers 4.57.6 (random weights) and 5.15.0
+    # (pretrained SmolVLM-500M on Intel XPU, 2026-12-14).
+    "transformers>=4.49,<6",
     "accelerate>=0.30",
 ]
 

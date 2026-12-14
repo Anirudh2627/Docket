@@ -9,7 +9,7 @@ environments**. Nothing is assumed from model names.
 | Backend | Interface | Stage | Status |
 |---|---|---|---|
 | `rule_based` | OCR (tesseract) → deterministic keyword/regex rules | M2 | ✅ fully executed incl. real-data benchmark (docs/evaluation.md) |
-| `vlm_json` | image-native VLM → schema-prompted JSON → defensive parse | M4 | ✅ implemented, 34 mocked unit tests, transformers glue verified via `smoke_vlm.py --tiny-random` (random weights); ⛔ pretrained weights never run anywhere in this project, so no VLM accuracy/latency numbers exist; one-command Colab/16 GB-PC reproduction below |
+| `vlm_json` | image-native VLM → schema-prompted JSON → defensive parse | M4 | ✅ implemented, 40 mocked unit tests, **pretrained SmolVLM-500M executed on the Intel Arc XPU** (one synthetic document + five synthetic dev receipts, 2026-12-14); ⛔ no real-dataset numbers yet |
 
 Both implement `ExtractionBackend`; the VLM sets `requires_ocr=False` so the
 pipeline skips the OCR stage entirely (verified in tests).
@@ -20,13 +20,56 @@ These three levels are different and are never conflated in reports.
 
 | Level | What it exercises | Status |
 |---|---|---|
-| Mocked unit tests (34) | parser, backend→document mapping, pipeline, routing boundary; a fake model, no torch | ✅ runs in the committed suite |
+| Mocked unit tests (40) | parser, device resolution, backend→document mapping, pipeline, routing boundary; a fake model, no torch | ✅ runs in the committed suite |
 | Random-weight smoke (`scripts/smoke_vlm.py --tiny-random`) | processor → chat template → generate → token slicing → logprob capture → parse, on the real transformers API; output is garbage by design | ✅ executed 2026-10-16 in a 1 GB Linux sandbox (setup 10.3 s, 48 tokens, peak RSS 574 MB); recorded, not reproduced here |
-| Pretrained inference (SmolVLM-500M or Qwen2.5-VL-3B) | actual extraction quality | ⛔ never executed; no artifact exists |
+| Pretrained inference (SmolVLM-500M) | actual extraction quality | ✅ executed 2026-12-14 on the Intel Arc 130V **XPU**, one synthetic sample: 121.8 s, 111 tokens, artifact in `reports/vlm_smoke_v1/` |
+| Pretrained inference on SROIE (any model) | dataset-level accuracy | ⛔ not run: the SROIE data is not downloaded in this checkout |
 
-No pretrained weights have been downloaded or run in any checkout of this
-project. That is why the VLM row of `reports/benchmark_v1/REPORT.md` is
-marked *pending* and why milestone 4 is not claimed as complete.
+Pretrained weights (SmolVLM-500M-Instruct) are now downloaded and executed on
+this laptop. That is real inference evidence for one synthetic receipt, not a
+dataset benchmark: the VLM row of `reports/benchmark_v1/REPORT.md` stays
+*pending* until a same-split run exists.
+
+## Model comparison (parameter counts from the HF API, checked 2026-12-14)
+
+| Candidate | Parameters | Weights in fp32 / bf16 | Intel XPU | Quantization | Document extraction fit | Main limits |
+|---|---|---|---|---|---|---|
+| **`HuggingFaceTB/SmolVLM-500M-Instruct`** (primary) | 507 M | ≈ 2.0 GB / 1.0 GB | Yes, verified on Arc 130V below | int8/int4 possible via transformers quantization, not used here | Small Idefics3 model; follows a strict JSON prompt; good for a cheap baseline, weak on dense receipts | Limited reading accuracy on small text; 8-field JSON is near its capacity |
+| `HuggingFaceTB/SmolVLM2-2.2B-Instruct` (fallback) | 2.25 B | ≈ 9.0 GB / 4.5 GB | Expected (same PyTorch path), **not run** | int8/int4 would be needed to fit 8 GB | Better instruction following and OCR-ish reading than the 500M model; Apache-2.0 | 4.5 GB bf16 leaves little room on a 4–8 GB device; CPU fp32 is slow |
+| `Qwen/Qwen2.5-VL-3B-Instruct` | 3.75 B | ≈ 15 GB / 7.5 GB | Not verified; no XPU run | bf16 on CUDA; int4/GGUF for small GPUs | Strongest document understanding and JSON adherence of the three | **Non-commercial Qwen RESEARCH license**; 7.5 GB bf16 does not fit the laptop's 4.29 GB WMI VRAM |
+
+**Selection.** Primary = SmolVLM-500M-Instruct: Apache-2.0, small enough for
+8 GB of shared memory, and the only candidate verified end to end on this
+laptop's Intel Arc XPU. Fallback = SmolVLM2-2.2B-Instruct: same family and
+license, more capacity, needs quantization or a CUDA host. Qwen2.5-VL-3B
+stays the documented accuracy ceiling for a GPU host, not the local default.
+
+### Measured pretrained run (2026-12-14, Intel Arc XPU)
+
+`reports/vlm_smoke_v1/` holds the artifacts. One synthetic receipt, fp32:
+
+| Measure | Value |
+|---|---|
+| Device used | `xpu` (Intel Arc 130V) |
+| Load time | 70.3 s |
+| Generation | 121.8 s, 111 new tokens |
+| Peak process RSS | 7,631 MB |
+| Peak XPU allocation | 2,968 MB |
+| Parse | valid JSON, 8/8 keys |
+| Correct fields | total, subtotal, tax, currency |
+| Wrong fields | supplier name/address, receipt number, date (line-item text copied into them) |
+
+Five synthetic documents (invented receipts, **not a benchmark**):
+
+| Extractor | Device | Doc exact match | Field accuracy | Mean latency |
+|---|---|---|---|---|
+| `vlm_json` SmolVLM-500M | XPU fp32 | 0/5 | 0.862 | 34.99 s |
+| `rule_based` | CPU tesseract | 3/5 | 1.000 | 0.36 s |
+
+Conclusion, stated plainly: the pretrained VLM path works on this laptop, and
+on crisp synthetic receipts the 500M model is currently **less accurate than
+the OCR baseline**, mostly by filling fields that are not printed. Real-receipt
+accuracy is still unknown.
 
 ## Verified model candidates
 
@@ -62,17 +105,20 @@ marked *pending* and why milestone 4 is not claimed as complete.
 
 **Local-hardware verdict (measured 2026-12-14).** The project laptop reports
 16.7 GB RAM, an Intel Arc 130V GPU, and 4.29 GB AdapterRAM through Windows
-WMI (the product name says 8 GB; WMI is the conservative number). No torch or
-transformers package is installed in this checkout, and no Qwen inference was
-run. The current backend supports only `cpu` and `cuda`; it has no Intel XPU
-path. Qwen2.5-VL-3B in bf16 needs about 6 GB for weights alone, before vision
-activations and runtime overhead. That is marginal on an 8 GB device and
-above the 4.29 GB WMI value. CPU float32 needs roughly 12 GB+ for weights and
-is likely too slow or memory-tight with the operating system. Therefore local
-Qwen2.5-VL-3B support is **unverified and not recommended**. Use a CUDA host
-or Colab T4 for Qwen, or SmolVLM-500M on CPU. The default model remains
-SmolVLM; Qwen stays the documented GPU candidate and was not silently
-replaced.
+WMI (the product name says 8 GB; WMI is the conservative number). PyTorch
+2.14.1+xpu reports `torch.xpu.is_available() == True` with one device, so the
+backend now supports `xpu` and `auto` (xpu > cuda > cpu).
+
+SmolVLM-500M-Instruct in float32 was executed on that XPU: **2.90 GB peak
+accelerator allocation, 7.63 GB process peak RSS, 121.8 s for one 111-token
+generation**, model load 70.3 s. It fits and it runs. The timing is slow
+because fp32 is used and the prompt sends the full 2048 px image; lower
+`processor_kwargs={"size": {"longest_edge": 1024}}` cuts visual tokens.
+
+Qwen2.5-VL-3B in bf16 needs about 7.5 GB for weights alone, above the 4.29 GB
+WMI value, and no XPU run was attempted. Local Qwen2.5-VL-3B remains
+**unverified and not recommended**; use a CUDA host or Colab, or quantize it.
+Qwen stays the documented accuracy ceiling, not the default.
 
 Rejected/deferred candidates: PaddleOCR-based pipelines (heavy deps, XPU
 support unverified — spec forbids assuming it), LayoutLMv3-style token-
@@ -96,11 +142,25 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu   # Colab: sk
 pip install -e ".[vlm]"
 ```
 
-The random-weight smoke test ran against transformers 4.57.6 (recorded in
-`experiments/NOTES.md`). This checkout has no torch/transformers install, so
-the exact version combination for a pretrained run has not been re-verified
-here; record it in `run_config.json` when you do run one. CUDA is never
-assumed; `--vlm-device cuda` errors out clearly when CUDA is absent.
+The pretrained run above used transformers 5.15.0 and torch 2.14.1+xpu (both
+recorded in the artifact). The earlier random-weight smoke ran against
+transformers 4.57.6 (`experiments/NOTES.md`), so the `<5` cap in the `vlm`
+extra was too tight and is now `<6`. CUDA and XPU are never assumed;
+`--vlm-device cuda`/`xpu` error out clearly when the device is absent, and
+`--vlm-device auto` records which device it resolved to.
+
+### Intel Arc (XPU) setup, Windows
+
+```powershell
+pip install torch torchvision --index-url https://download.pytorch.org/whl/xpu
+pip install -e ".[vlm]"
+python -c "import torch; print(torch.xpu.is_available(), torch.xpu.get_device_name(0))"
+python scripts/smoke_vlm.py --device xpu --allow-download \
+    --image examples/sample_run/sample_receipt.pdf --capture-logprobs
+```
+
+If XPU is unavailable, `--device cpu` works unchanged (slower), and
+`--device auto` falls back to CPU with the resolved device recorded.
 
 ### Weight downloads are explicit
 

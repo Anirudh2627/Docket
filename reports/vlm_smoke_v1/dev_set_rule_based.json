@@ -1,0 +1,407 @@
+{
+  "schema": "docket.dev_set_eval/1",
+  "generated_at": "2026-12-14T17:38:34.818764+00:00",
+  "dataset": {
+    "name": "docket synthetic dev set",
+    "path": "C:\\Users\\D V Anirudh\\.freebuff\\worktrees\\docket-vlm-sprint\\examples\\dev_set\\cases.json",
+    "documents": 5,
+    "synthetic": true,
+    "warning": "Invented receipts. Development plumbing check, not a benchmark."
+  },
+  "extractor": {
+    "name": "rule_based",
+    "version": "0.1.0"
+  },
+  "documents_exact_match": 3,
+  "documents": 5,
+  "field_level": {
+    "supplier_name": {
+      "compared": 5,
+      "correct": 5,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 0
+    },
+    "supplier_address": {
+      "compared": 4,
+      "correct": 4,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 1
+    },
+    "invoice_or_receipt_number": {
+      "compared": 3,
+      "correct": 3,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 2
+    },
+    "document_date": {
+      "compared": 5,
+      "correct": 5,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 0
+    },
+    "currency": {
+      "compared": 1,
+      "correct": 1,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 2
+    },
+    "subtotal": {
+      "compared": 3,
+      "correct": 3,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 2
+    },
+    "tax": {
+      "compared": 3,
+      "correct": 3,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 2
+    },
+    "total": {
+      "compared": 5,
+      "correct": 5,
+      "accuracy": 1.0,
+      "invalid": 0,
+      "missing": 0
+    }
+  },
+  "field_accuracy_overall": 1.0,
+  "latency_ms": {
+    "mean": 357.7,
+    "max": 916.2
+  },
+  "results": [
+    {
+      "document_id": "dev_clean_market",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 916.2,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SYNTHETIC TEST MART SDN BHD",
+          "predicted": "SYNTHETIC TEST MART SDN BHD",
+          "status": "validated",
+          "raw_value": null,
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "NO.1, JALAN UJIAN 1",
+          "predicted": "NO.1, JALAN UJIAN 1",
+          "status": "validated",
+          "raw_value": "NO.1, JALAN UJIAN 1",
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "ST-2026-000123",
+          "predicted": "ST-2026-000123",
+          "status": "validated",
+          "raw_value": "ST-2026-000123",
+          "match": true
+        },
+        "document_date": {
+          "ground_truth": "2026-03-15",
+          "predicted": "2026-03-15",
+          "status": "validated",
+          "raw_value": "15/03/2026",
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": "MYR",
+          "status": "validated",
+          "raw_value": "RM",
+          "match": "false_positive"
+        },
+        "subtotal": {
+          "ground_truth": "37.70",
+          "predicted": "37.70",
+          "status": "validated",
+          "raw_value": "37.70",
+          "match": true
+        },
+        "tax": {
+          "ground_truth": "2.26",
+          "predicted": "2.26",
+          "status": "validated",
+          "raw_value": "2.26",
+          "match": true
+        },
+        "total": {
+          "ground_truth": "39.96",
+          "predicted": "39.96",
+          "status": "validated",
+          "raw_value": "39.96",
+          "match": true
+        }
+      },
+      "document_exact_match": false
+    },
+    {
+      "document_id": "dev_total_only",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 186.2,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "KEDAI KOPI SENTOSA",
+          "predicted": "KEDAI KOPI SENTOSA",
+          "status": "validated",
+          "raw_value": null,
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "document_date": {
+          "ground_truth": "2026-01-02",
+          "predicted": "2026-01-02",
+          "status": "validated",
+          "raw_value": "02 Jan 2026",
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": "MYR",
+          "status": "validated",
+          "raw_value": "RM",
+          "match": "false_positive"
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "tax": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "total": {
+          "ground_truth": "12.50",
+          "predicted": "12.50",
+          "status": "validated",
+          "raw_value": "12.50",
+          "match": true
+        }
+      },
+      "document_exact_match": false
+    },
+    {
+      "document_id": "dev_invoice_form",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 242.8,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SENTOSA SUPPLIES PTE LTD",
+          "predicted": "SENTOSA SUPPLIES PTE LTD",
+          "status": "validated",
+          "raw_value": null,
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "88 UJIAN ROAD, SINGAPORE",
+          "predicted": "88 UJIAN ROAD, SINGAPORE",
+          "status": "validated",
+          "raw_value": "88 UJIAN ROAD, SINGAPORE",
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "INV-2026-0042",
+          "predicted": "INV-2026-0042",
+          "status": "validated",
+          "raw_value": "INV-2026-0042",
+          "match": true
+        },
+        "document_date": {
+          "ground_truth": "2026-01-31",
+          "predicted": "2026-01-31",
+          "status": "validated",
+          "raw_value": "31/01/2026",
+          "match": true
+        },
+        "currency": {
+          "ground_truth": "USD",
+          "predicted": "USD",
+          "status": "validated",
+          "raw_value": "USD",
+          "match": true
+        },
+        "subtotal": {
+          "ground_truth": "1000.00",
+          "predicted": "1000.00",
+          "status": "validated",
+          "raw_value": "1000.00",
+          "match": true
+        },
+        "tax": {
+          "ground_truth": "50.00",
+          "predicted": "50.00",
+          "status": "validated",
+          "raw_value": "50.00",
+          "match": true
+        },
+        "total": {
+          "ground_truth": "1050.00",
+          "predicted": "1050.00",
+          "status": "validated",
+          "raw_value": "1050.00",
+          "match": true
+        }
+      },
+      "document_exact_match": true
+    },
+    {
+      "document_id": "dev_missing_number",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 205.1,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "HARDWARE SHOP UJIAN",
+          "predicted": "HARDWARE SHOP UJIAN",
+          "status": "validated",
+          "raw_value": null,
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "12 JALAN KEDAI",
+          "predicted": "12 JALAN KEDAI",
+          "status": "validated",
+          "raw_value": "12 JALAN KEDAI",
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "document_date": {
+          "ground_truth": "2026-02-28",
+          "predicted": "2026-02-28",
+          "status": "validated",
+          "raw_value": "28/02/2026",
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "tax": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "total": {
+          "ground_truth": "4.80",
+          "predicted": "4.80",
+          "status": "validated",
+          "raw_value": "4.80",
+          "match": true
+        }
+      },
+      "document_exact_match": true
+    },
+    {
+      "document_id": "dev_thousands",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 238.4,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "BULK TRADING BHD",
+          "predicted": "BULK TRADING BHD",
+          "status": "validated",
+          "raw_value": null,
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "LOT 9, JALAN GUDANG",
+          "predicted": "LOT 9, JALAN GUDANG",
+          "status": "validated",
+          "raw_value": "LOT 9, JALAN GUDANG",
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "BT-2026-777",
+          "predicted": "BT-2026-777",
+          "status": "validated",
+          "raw_value": "BT-2026-777",
+          "match": true
+        },
+        "document_date": {
+          "ground_truth": "2026-12-10",
+          "predicted": "2026-12-10",
+          "status": "validated",
+          "raw_value": "10/12/2026",
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": "1200.00",
+          "predicted": "1200.00",
+          "status": "validated",
+          "raw_value": "1,200.00",
+          "match": true
+        },
+        "tax": {
+          "ground_truth": "34.50",
+          "predicted": "34.50",
+          "status": "validated",
+          "raw_value": "34.50",
+          "match": true
+        },
+        "total": {
+          "ground_truth": "1234.50",
+          "predicted": "1234.50",
+          "status": "validated",
+          "raw_value": "1,234.50",
+          "match": true
+        }
+      },
+      "document_exact_match": true
+    }
+  ]
+}

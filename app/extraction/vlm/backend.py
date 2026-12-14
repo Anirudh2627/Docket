@@ -25,10 +25,11 @@ Qwen2.5-VL-3B-Instruct (Qwen RESEARCH license — non-commercial;
 research/evaluation use only; card path Qwen2_5_VLForConditionalGeneration —
 implemented via the same generic AutoModel path).
 
-Execution status: NO pretrained weights have been run. The suite drives this
-code with a fake model, and ``scripts/smoke_vlm.py --tiny-random`` exercises
-the transformers glue with randomly initialized weights. Any statement about
-extraction quality needs a pretrained run first (docs/models.md).
+Execution status: pretrained SmolVLM-500M-Instruct ran on an Intel Arc 130V
+XPU on 2026-12-14 (``reports/vlm_smoke_v1/``): valid JSON, correct
+subtotal/tax/total, wrong merchant/date fields. The suite still drives this
+code with a fake model so tests never download weights; quality statements
+need dataset runs, and only synthetic samples exist so far (docs/models.md).
 """
 
 from __future__ import annotations
