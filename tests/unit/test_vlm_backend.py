@@ -27,6 +27,8 @@ from app.extraction.vlm import (
 )
 from app.ingestion.documents import IngestedDocument
 from app.pipeline import PipelineConfig, PipelineStatus, process_document
+from app.routing.policy import RoutingPolicy, route
+from app.routing.scoring import view_from_document
 
 GOOD_JSON = (
     '{"supplier_name": "SYNTHETIC MART SDN BHD",'
@@ -307,3 +309,67 @@ class TestBackend:
         assert res.failure_stage == "extract"
         assert "no_json_object" in res.failure_reason
         assert res.document is None  # never fabricated
+
+
+class _FixedScoreModel:
+    """Minimal reliability-model seam: one fixed score for every field."""
+
+    def __init__(self, value: float):
+        self.value = value
+
+    def score(self, features):
+        return self.value
+
+
+def _run_vlm(tmp_path: Path, text: str):
+    from tests.conftest import make_text_image
+
+    img = make_text_image(tmp_path / "r.png", ["anything"])
+    ex = VlmJsonExtractor(VlmConfig(), model=FakeModel(text=text))
+    return process_document(
+        img,
+        tmp_path / "work",
+        config=PipelineConfig(extractor=ex),
+    )
+
+
+class TestVlmRoutingBoundary:
+    def test_high_score_auto_approves_validated_fields(self, tmp_path: Path):
+        result = _run_vlm(tmp_path, GOOD_JSON)
+        assert result.status is PipelineStatus.COMPLETED
+        assert result.document is not None
+        assert result.document.total.status is FieldStatus.VALIDATED
+        view = view_from_document(result.document, _FixedScoreModel(0.95))
+        routed = route(
+            view,
+            RoutingPolicy(field_thresholds={"default": 0.9}, required_fields=("total",)),
+        )
+        assert routed.decision.value == "auto_approve"
+        assert routed.fields["total"].decision == "approve"
+
+    def test_low_score_routes_to_human_review(self, tmp_path: Path):
+        result = _run_vlm(tmp_path, GOOD_JSON)
+        assert result.document is not None
+        view = view_from_document(result.document, _FixedScoreModel(0.2))
+        routed = route(
+            view,
+            RoutingPolicy(field_thresholds={"default": 0.9}, required_fields=("total",)),
+        )
+        assert routed.decision.value == "human_review"
+        assert routed.fields["total"].decision == "review"
+
+    def test_invalid_field_never_auto_approves(self, tmp_path: Path):
+        result = _run_vlm(
+            tmp_path,
+            '{"supplier_name": "SHOP", "total": "39.96", "tax": "not-money"}',
+        )
+        assert result.status is PipelineStatus.COMPLETED
+        assert result.document is not None
+        assert result.document.tax.status is FieldStatus.EXTRACTED_INVALID
+        view = view_from_document(result.document, _FixedScoreModel(0.99))
+        routed = route(
+            view,
+            RoutingPolicy(field_thresholds={"default": 0.9}, required_fields=("total",)),
+        )
+        assert routed.decision.value == "human_review"
+        assert routed.fields["tax"].decision == "invalid_value"
