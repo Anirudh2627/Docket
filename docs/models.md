@@ -46,6 +46,20 @@ pipeline skips the OCR stage entirely (verified in tests).
 - Not GPU-executed in this sandbox (no GPU); the code path is the same
   generic AutoModel path verified via tiny-random
 
+**Local-hardware verdict (measured 2026-12-14).** The project laptop reports
+16.7 GB RAM, an Intel Arc 130V GPU, and 4.29 GB AdapterRAM through Windows
+WMI (the product name says 8 GB; WMI is the conservative number). No torch or
+transformers package is installed in this checkout, and no Qwen inference was
+run. The current backend supports only `cpu` and `cuda`; it has no Intel XPU
+path. Qwen2.5-VL-3B in bf16 needs about 6 GB for weights alone, before vision
+activations and runtime overhead. That is marginal on an 8 GB device and
+above the 4.29 GB WMI value. CPU float32 needs roughly 12 GB+ for weights and
+is likely too slow or memory-tight with the operating system. Therefore local
+Qwen2.5-VL-3B support is **unverified and not recommended**. Use a CUDA host
+or Colab T4 for Qwen, or SmolVLM-500M on CPU. The default model remains
+SmolVLM; Qwen stays the documented GPU candidate and was not silently
+replaced.
+
 Rejected/deferred candidates: PaddleOCR-based pipelines (heavy deps, XPU
 support unverified — spec forbids assuming it), LayoutLMv3-style token-
 classification backend (meaningful future addition, out of M4 scope), GGUF/
