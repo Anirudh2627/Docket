@@ -24,7 +24,7 @@ accuracy target is assumed, and negative results are reported honestly.
 | 1 | Data contracts, dataset adapters (SROIE, CORD), normalization, reproducible splits | ✅ done |
 | 2 | Baseline extraction pipeline: ingest → OCR → rule-based fields → business validation → batch CLI | ✅ done — real end-to-end example in `examples/sample_run/` |
 | 3 | Evaluation harness (metrics, experiment format, CLI) + **first real benchmark on SROIE** | ✅ done — honest numbers in `docs/evaluation.md` |
-| 4 | VLM extraction backend (`vlm_json`): schema prompts, defensive JSON parsing, deterministic decoding, lazy/gated weight loading | 🔶 code + 31 mocked tests done; HF API path smoke-verified (`--tiny-random`); **pretrained comparative run pending** — sandbox has 1.06 GB RAM (measured), Colab/16 GB commands ready in `docs/models.md` |
+| 4 | VLM extraction backend (`vlm_json`): schema prompts, defensive JSON parsing, deterministic decoding, lazy/gated weight loading | 🔶 code + 34 mocked tests done; HF API path smoke-verified (`--tiny-random`); **pretrained comparative run pending** — sandbox has 1.06 GB RAM (measured), Colab/16 GB commands ready in `docs/models.md` |
 | 5 | Field-level reliability estimation | ✅ done — real trained estimator on SROIE runs; beats OCR-confidence baseline ~2× (Brier 0.170 vs 0.348); honestly labeled a **risk score** (ECE10 0.068); `docs/reliability.md` + `reports/reliability_v1/` |
 
 | 6 | Routing engine: 4 outcomes, auditable reasons, calibration-selected thresholds, baseline comparison | ✅ done — real validation-split results in `docs/routing.md`: at a 95% precision bar the baseline automates only the date field (accepted-field precision 0.823 vs 0.48/0.47 baselines); the extractor is the bottleneck |
@@ -40,6 +40,20 @@ while document-level auto-approval stays ~0 — routing recovers precision but
 cannot create it; the extractor is the bottleneck (VLM comparison pending GPU,
 commands ready, nothing fabricated). Architecture:
 [`docs/architecture.svg`](docs/architecture.svg).
+
+```mermaid
+flowchart LR
+  A[Image or PDF] --> B[Ingest and validate]
+  B --> C{Extractor}
+  C -->|rule_based| D[OCR]
+  C -->|vlm_json| E[VLM JSON]
+  D --> F[Business validation]
+  E --> F
+  F --> G[Field reliability score]
+  G --> H[Routing policy]
+  H --> I[Auto approve]
+  H --> J[Human review]
+```
 
 > **Readiness statement.** Docket is a research-grade, locally-run system
 > demonstrated on ONE dataset (SROIE receipts) with ONE executed backend.
@@ -63,7 +77,7 @@ SQLite service; review flow with immutable audit trail; Streamlit UI;
 benchmark report on the sealed test split.
 
 **Implemented, verified by mocks/mechanics only (execution pending
-hardware):** `vlm_json` backend (31 unit tests + tiny-random live-API check;
+hardware):** `vlm_json` backend (34 unit tests + tiny-random live-API check;
 pretrained comparison needs Colab/16 GB — `docs/colab.md`).
 
 **Optional / experimental / deferred:** LoRA fine-tuning (M7 — plan of
@@ -195,9 +209,10 @@ python -m pytest -q
 | `pytest`, `ruff` | tests + lint | dev extra |
 | `reportlab` | synthetic fixture/example receipt generation | dev extra only |
 
-Nothing pulls in torch/transformers/paddle yet — deliberately (constrained
-hardware: no large downloads until Milestone 4 justifies them, and every
-download will be explicit).
+Core installs do not pull in torch or transformers. The explicit `vlm` extra
+adds them for the image-native backend; installing it never downloads model
+weights. Downloads stay opt-in (`--vlm-allow-download`) and `models/` is
+gitignored.
 
 ## Usage
 
@@ -331,8 +346,10 @@ python scripts/run_evaluation.py ... --extractor vlm_json --vlm-capture-logprobs
 Model licenses were verified from primary sources: SmolVLM-500M is
 Apache-2.0; **Qwen2.5-VL-3B-Instruct is under the non-commercial Qwen
 RESEARCH license** (fine for this project's research/evaluation scope; never
-bundle it commercially). Details, revisions, memory numbers and same-split
-comparison commands: [`docs/models.md`](docs/models.md).
+bundle it commercially). The current runtime supports CPU and CUDA only.
+Local Qwen2.5-VL-3B on the Intel Arc laptop is unverified and not recommended;
+use a CUDA host or Colab. Details, measured hardware limits, revisions and
+same-split comparison commands: [`docs/models.md`](docs/models.md).
 
 ### API + review UI (Milestone 8)
 
