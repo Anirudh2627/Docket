@@ -110,7 +110,7 @@ class CordAdapter(DatasetAdapter):
     def load_all(self, root: Path | str) -> list[DatasetRecord]:
         root = self._require_root(root)
         report = ScanReport()
-        images = self._discover_images(root)
+        images = self._discover_images_by_stem(root)
         records: dict[str, DatasetRecord] = {}
 
         for path in sorted(root.rglob("*.json")):
@@ -123,7 +123,9 @@ class CordAdapter(DatasetAdapter):
                 continue
             report.json_gt_files += 1
             meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
-            record = self._build_record(path, gt_parse, meta, images=images)
+            record = self._build_record(
+                path, gt_parse, meta, images=images, root=root, report=report
+            )
             records[record.document_id] = record
 
         report.records = len(records)
@@ -148,11 +150,13 @@ class CordAdapter(DatasetAdapter):
         gt_parse: dict[str, Any],
         meta: dict[str, Any],
         *,
-        images: dict[str, Path],
+        images: dict[str, tuple[Path, ...]],
+        root: Path,
+        report: ScanReport,
     ) -> DatasetRecord:
         stem = gt_path.stem
         document_id = f"cord:{stem}"
-        image_path = images.get(stem.lower())
+        image_path = self._resolve_image(gt_path, images, root=root, report=report)
         issues: list[ValidationIssue] = []
         extra: dict[str, Any] = {}
 

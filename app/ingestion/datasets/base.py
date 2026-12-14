@@ -90,10 +90,57 @@ class DatasetAdapter(ABC):
         return root
 
     @staticmethod
-    def _discover_images(root: Path) -> dict[str, Path]:
-        """Map lower-cased file stem -> image path (deterministic first match)."""
-        images: dict[str, Path] = {}
+    def _discover_images_by_stem(root: Path) -> dict[str, tuple[Path, ...]]:
+        """Map lower-cased image stem -> every matching image path (sorted)."""
+        found: dict[str, list[Path]] = {}
         for path in sorted(root.rglob("*")):
             if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES:
-                images.setdefault(path.stem.lower(), path)
-        return images
+                found.setdefault(path.stem.lower(), []).append(path)
+        return {stem: tuple(paths) for stem, paths in found.items()}
+
+    @staticmethod
+    def _scope(path: Path, root: Path) -> str:
+        """Top-level directory of ``path`` under ``root`` (``""`` at the top)."""
+        try:
+            parts = path.relative_to(root).parts
+        except ValueError:
+            return ""
+        return parts[0] if len(parts) > 1 else ""
+
+    def _resolve_image(
+        self,
+        gt_path: Path,
+        images: dict[str, tuple[Path, ...]],
+        *,
+        root: Path,
+        report: ScanReport,
+    ) -> Path | None:
+        """Resolve one image for ``gt_path``; fail closed on ambiguity.
+
+        Exactly one image in the annotation's top-level scope wins. If there
+        is no same-scope image, exactly one image in the whole root wins. Any
+        other case is ambiguous: no image is attached and the candidates are
+        reported. Path order is never used to break a tie.
+        """
+        candidates = images.get(gt_path.stem.lower(), ())
+        if not candidates:
+            return None
+        scope = self._scope(gt_path, root)
+        same_scope = tuple(p for p in candidates if self._scope(p, root) == scope)
+        if len(same_scope) == 1:
+            return same_scope[0]
+        if len(same_scope) > 1:
+            report.warnings.append(
+                f"ambiguous image stem {gt_path.stem!r}: {len(same_scope)} candidates "
+                f"in scope {scope!r}; no image attached: "
+                f"{', '.join(str(p) for p in same_scope)}"
+            )
+            return None
+        if len(candidates) == 1:
+            return candidates[0]
+        report.warnings.append(
+            f"ambiguous image stem {gt_path.stem!r}: {len(candidates)} candidates "
+            f"with no image in scope {scope!r}; no image attached: "
+            f"{', '.join(str(p) for p in candidates)}"
+        )
+        return None

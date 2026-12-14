@@ -6,6 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from app.common.contracts import FieldStatus, IssueCodes, IssueSeverity
 from app.ingestion.datasets import SroieAdapter, get_adapter
@@ -36,6 +37,11 @@ def _write_txt_annotation(path: Path, *, company: str = "SYNTHETIC STORE") -> No
         "\n".join([company, "01/01/2019", "SYNTHETIC ADDRESS", "1.00"]) + "\n",
         encoding="utf-8",
     )
+
+
+def _write_png(path: Path, color: tuple[int, int, int]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (8, 8), color).save(path, format="PNG")
 
 
 @pytest.fixture()
@@ -237,6 +243,103 @@ class TestDuplicateDocumentIds:
         assert report.txt_gt_files == 1
         assert report.box_files_skipped == 0
         assert report.records == 2
+
+
+class TestAmbiguousImagePairing:
+    def test_unique_same_scope_image_is_used(self, tmp_path: Path):
+        annotation = tmp_path / "train" / "key" / "X51005204001.json"
+        image = tmp_path / "train" / "img" / "X51005204001.png"
+        _write_json_annotation(annotation)
+        _write_png(image, (1, 2, 3))
+        adapter = SroieAdapter()
+        recs = adapter.load_all(tmp_path)
+        record = recs[0]
+        assert record.image_path == image
+        assert record.duplicate_key == file_sha256(image)
+        assert adapter.last_scan_report is not None
+        assert not any(
+            "ambiguous image stem" in w for w in adapter.last_scan_report.warnings
+        )
+
+    def test_two_same_scope_candidates_fail_closed(self, tmp_path: Path):
+        annotation = tmp_path / "train" / "key" / "X51005204001.json"
+        first = tmp_path / "train" / "img" / "X51005204001.png"
+        second = tmp_path / "train" / "archive" / "X51005204001.png"
+        _write_json_annotation(annotation)
+        _write_png(first, (1, 2, 3))
+        _write_png(second, (4, 5, 6))
+        adapter = SroieAdapter()
+        record = adapter.load_all(tmp_path)[0]
+        assert record.image_path is None
+        assert record.duplicate_key is None
+        assert any(
+            i.code == IssueCodes.MISSING_SOURCE_FILE
+            for i in record.ground_truth.validation_issues
+        )
+        assert adapter.last_scan_report is not None
+        assert any(
+            "ambiguous image stem 'X51005204001'" in w
+            and "2 candidates in scope 'train'" in w
+            and "no image attached" in w
+            and str(first) in w
+            and str(second) in w
+            for w in adapter.last_scan_report.warnings
+        )
+
+    def test_cross_scope_candidates_without_same_scope_fail_closed(
+        self, tmp_path: Path
+    ):
+        annotation = tmp_path / "train" / "key" / "X51005204001.json"
+        first = tmp_path / "test" / "img" / "X51005204001.png"
+        second = tmp_path / "archive" / "img" / "X51005204001.png"
+        _write_json_annotation(annotation)
+        _write_png(first, (7, 8, 9))
+        _write_png(second, (10, 11, 12))
+        adapter = SroieAdapter()
+        record = adapter.load_all(tmp_path)[0]
+        assert record.image_path is None
+        assert record.duplicate_key is None
+        assert adapter.last_scan_report is not None
+        assert any(
+            "ambiguous image stem 'X51005204001'" in w
+            and "2 candidates with no image in scope 'train'" in w
+            and "no image attached" in w
+            and str(first) in w
+            and str(second) in w
+            for w in adapter.last_scan_report.warnings
+        )
+
+    def test_same_scope_candidate_wins_over_other_scopes(self, tmp_path: Path):
+        annotation = tmp_path / "train" / "key" / "X51005204001.json"
+        train_image = tmp_path / "train" / "img" / "X51005204001.png"
+        other = tmp_path / "test" / "img" / "X51005204001.png"
+        _write_json_annotation(annotation)
+        _write_png(train_image, (1, 2, 3))
+        _write_png(other, (4, 5, 6))
+        adapter = SroieAdapter()
+        record = adapter.load_all(tmp_path)[0]
+        assert record.image_path == train_image
+        assert record.duplicate_key == file_sha256(train_image)
+        assert adapter.last_scan_report is not None
+        assert not any(
+            "ambiguous image stem" in w for w in adapter.last_scan_report.warnings
+        )
+
+    def test_no_matching_image_is_reported(self, tmp_path: Path):
+        annotation = tmp_path / "train" / "key" / "X51005204001.json"
+        _write_json_annotation(annotation)
+        adapter = SroieAdapter()
+        record = adapter.load_all(tmp_path)[0]
+        assert record.image_path is None
+        assert record.duplicate_key is None
+        assert any(
+            i.code == IssueCodes.MISSING_SOURCE_FILE
+            for i in record.ground_truth.validation_issues
+        )
+        assert adapter.last_scan_report is not None
+        assert not any(
+            "ambiguous image stem" in w for w in adapter.last_scan_report.warnings
+        )
 
 
 class TestDuplicateDetection:

@@ -182,7 +182,7 @@ class SroieAdapter(DatasetAdapter):
     def load_all(self, root: Path | str) -> list[DatasetRecord]:
         root = self._require_root(root)
         report = ScanReport()
-        images = self._discover_images(root)
+        images = self._discover_images_by_stem(root)
         annotations: list[tuple[Path, dict[str, Any], str]] = []
 
         for path in sorted(root.rglob("*")):
@@ -214,7 +214,12 @@ class SroieAdapter(DatasetAdapter):
         records: dict[str, DatasetRecord] = {}
         for path, data, gt_format in annotations:
             record = self._build_record(
-                path, data, gt_format=gt_format, images=images
+                path,
+                data,
+                gt_format=gt_format,
+                images=images,
+                root=root,
+                report=report,
             )
             records[record.document_id] = record
 
@@ -271,11 +276,13 @@ class SroieAdapter(DatasetAdapter):
         data: dict[str, Any],
         *,
         gt_format: str,
-        images: dict[str, Path],
+        images: dict[str, tuple[Path, ...]],
+        root: Path,
+        report: ScanReport,
     ) -> DatasetRecord:
         stem = gt_path.stem
         document_id = f"sroie:{stem}"
-        image_path = images.get(stem.lower())
+        image_path = self._resolve_image(gt_path, images, root=root, report=report)
         issues: list[ValidationIssue] = []
 
         supplier_name = _text_field(_as_text(data.get("company")), "gt.company")
