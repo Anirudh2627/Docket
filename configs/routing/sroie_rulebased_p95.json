@@ -19,10 +19,13 @@
   "selected_on": {
     "split": "calibration",
     "manifest": "experiments/splits/sroie_v1.manifest.json",
+    "manifest_assignment_hash": "613599c19523ba64e4a8cfd60079cb85190ac8cbcbf53705a2f63520abcfadc2",
+    "manifest_candidate_ids_hash": "2fbeb2436013169b08c4e822bd0bfc46ba0ff28410b11f8522d2c8b72a6b9bd6",
     "n_rows": 304,
     "target_precision": 0.95,
     "min_accepted": 5,
     "model": "reports/reliability_v1/model.json",
+    "model_sha256": "3d86c16daa7f3ae37bd8c23635418747f595c4128a5abfb07b1071381cec1e6f",
     "model_meta": {
       "trained_at": "2026-10-18T14:14:25+00:00",
       "n_train": 1258,

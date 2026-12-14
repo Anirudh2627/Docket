@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
 
 from app.routing.policy import (
     Decision,
@@ -192,3 +194,21 @@ def test_payload_json_serializable():
     metrics = routing_metrics([])
     json.dumps(metrics)
     assert metrics["fields"]["accepted_field_precision"] is None
+
+
+def test_committed_policy_has_verified_provenance():
+    root = Path(__file__).resolve().parents[2]
+    policy_file = json.loads(
+        (root / "configs/routing/sroie_rulebased_p95.json").read_text(encoding="utf-8")
+    )
+    manifest = json.loads(
+        (root / "experiments/splits/sroie_v1.manifest.json").read_text(encoding="utf-8")
+    )
+    model_bytes = (root / "reports/reliability_v1/model.json").read_bytes()
+    problems = verify_frozen_policy(
+        policy_file["selected_on"],
+        calib_split="calibration",
+        manifest_hash=manifest["assignment_hash"],
+        model_sha256=hashlib.sha256(model_bytes).hexdigest(),
+    )
+    assert problems == []
