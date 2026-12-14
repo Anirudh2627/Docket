@@ -232,7 +232,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", type=Path, required=True)
     ap.add_argument("--policy", type=Path, required=True)
     ap.add_argument("--previous-policy", type=Path, default=None,
-                    help="earlier committed policy, reported as a reference only")
+                    help="legacy committed policy (e.g. sroie_rulebased_p85.json), "
+                         "reported as a reference only; never provenance-checked "
+                         "and never used as the frozen policy")
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--resamples", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=20261212)
@@ -257,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         calib_split=args.calib_split,
         manifest_hash=manifest.get("assignment_hash"),
         model_sha256=model_sha,
+        policy_status=policy_file.get("policy_status"),
     )
     if problems:
         for problem in problems:

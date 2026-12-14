@@ -161,6 +161,23 @@ def test_frozen_policy_requires_manifest_and_model_provenance():
     assert any("model_sha256" in p for p in problems)
 
 
+def test_frozen_policy_rejects_legacy_status():
+    problems = verify_frozen_policy(
+        {"split": "calibration", "manifest_assignment_hash": "abc", "model_sha256": "m"},
+        calib_split="calibration", manifest_hash="abc", model_sha256="m",
+        policy_status="legacy_reference",
+    )
+    assert any("legacy/reference" in p for p in problems)
+
+
+def test_frozen_policy_accepts_explicit_active_status():
+    assert verify_frozen_policy(
+        {"split": "calibration", "manifest_assignment_hash": "abc", "model_sha256": "m"},
+        calib_split="calibration", manifest_hash="abc", model_sha256="m",
+        policy_status="active",
+    ) == []
+
+
 def test_frozen_policy_rejects_different_manifest_or_model():
     problems = verify_frozen_policy(
         {"split": "calibration", "manifest_assignment_hash": "other",
@@ -194,6 +211,25 @@ def test_payload_json_serializable():
     metrics = routing_metrics([])
     json.dumps(metrics)
     assert metrics["fields"]["accepted_field_precision"] is None
+
+
+def test_legacy_p85_policy_is_marked_and_not_evaluable():
+    root = Path(__file__).resolve().parents[2]
+    policy_file = json.loads(
+        (root / "configs/routing/sroie_rulebased_p85.json").read_text(encoding="utf-8")
+    )
+    assert policy_file["policy_status"] == "legacy_reference"
+    # No hashes were invented for it, so it must fail the frozen-policy check.
+    problems = verify_frozen_policy(
+        policy_file["selected_on"],
+        calib_split="calibration",
+        manifest_hash="any",
+        model_sha256="any",
+        policy_status=policy_file["policy_status"],
+    )
+    assert any("legacy/reference" in p for p in problems)
+    assert any("manifest_assignment_hash" in p for p in problems)
+    assert any("model_sha256" in p for p in problems)
 
 
 def test_committed_policy_has_verified_provenance():

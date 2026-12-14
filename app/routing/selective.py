@@ -313,19 +313,32 @@ def ci_for(ci: dict[str, Any], key: str) -> dict[str, float] | None:
     return ci.get(key)
 
 
+SUPPORTED_POLICY_STATUS = "active"
+
+
 def verify_frozen_policy(
     selected_on: dict[str, Any],
     *,
     calib_split: str,
     manifest_hash: str | None,
     model_sha256: str,
+    policy_status: str | None = None,
 ) -> list[str]:
     """Return the reasons a policy cannot be evaluated as a frozen threshold.
 
-    An empty list means the policy was selected on the expected calibration
-    split, from the same manifest assignment, with the same model file.
+    An empty list means the policy is an active policy selected on the expected
+    calibration split, from the same manifest assignment, with the same model
+    file. ``policy_status`` is the file's top-level status when it declares
+    one (``"active"`` or ``"legacy_reference"``); a missing status means the
+    file predates the marker and is treated as active, which is why provenance
+    hashes stay mandatory.
     """
     errors: list[str] = []
+    if policy_status is not None and policy_status != SUPPORTED_POLICY_STATUS:
+        errors.append(
+            f"policy status is {policy_status!r}, not {SUPPORTED_POLICY_STATUS!r}: "
+            "legacy/reference policies cannot be evaluated as frozen choices"
+        )
     if selected_on.get("split") != calib_split:
         errors.append(
             f"policy was selected on {selected_on.get('split')!r}, not {calib_split!r}"

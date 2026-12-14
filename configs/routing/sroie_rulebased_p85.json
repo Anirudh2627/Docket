@@ -1,4 +1,6 @@
 {
+  "policy_status": "legacy_reference",
+  "policy_status_note": "Historical 85%-target policy kept for the committed routing_v1_p85 and benchmark test-split reports. Its selected_on block predates provenance hashing, so the current evaluator refuses it as a frozen policy. Use it only as a reference via --previous-policy; it is excluded from current evaluation. Hashes were NOT backfilled because the original selection inputs cannot be re-derived from committed artifacts.",
   "policy": {
     "field_thresholds": {
       "document_date": 0.05,
