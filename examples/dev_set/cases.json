@@ -1,0 +1,114 @@
+{
+  "schema": "docket.dev_cases/1",
+  "note": "SYNTHETIC development cases. Every value is invented for testing the pipeline; these are NOT SROIE/CORD documents and NOT a benchmark. Null ground truth means the field is not printed on the receipt.",
+  "cases": [
+    {
+      "id": "dev_clean_market",
+      "document_type": "receipt",
+      "lines": [
+        "SYNTHETIC TEST MART SDN BHD",
+        "NO.1, JALAN UJIAN 1",
+        "RECEIPT NO: ST-2026-000123",
+        "DATE: 15/03/2026",
+        "SUBTOTAL 37.70",
+        "GST 6% 2.26",
+        "TOTAL RM 39.96"
+      ],
+      "ground_truth": {
+        "supplier_name": "SYNTHETIC TEST MART SDN BHD",
+        "supplier_address": "NO.1, JALAN UJIAN 1",
+        "invoice_or_receipt_number": "ST-2026-000123",
+        "document_date": "2026-03-15",
+        "currency": null,
+        "subtotal": "37.70",
+        "tax": "2.26",
+        "total": "39.96"
+      }
+    },
+    {
+      "id": "dev_total_only",
+      "document_type": "receipt",
+      "lines": [
+        "KEDAI KOPI SENTOSA",
+        "DATE: 02 Jan 2026",
+        "TOTAL RM 12.50"
+      ],
+      "ground_truth": {
+        "supplier_name": "KEDAI KOPI SENTOSA",
+        "supplier_address": null,
+        "invoice_or_receipt_number": null,
+        "document_date": "2026-01-02",
+        "currency": null,
+        "subtotal": null,
+        "tax": null,
+        "total": "12.50"
+      }
+    },
+    {
+      "id": "dev_invoice_form",
+      "document_type": "invoice",
+      "lines": [
+        "SENTOSA SUPPLIES PTE LTD",
+        "88 UJIAN ROAD, SINGAPORE",
+        "INVOICE NO: INV-2026-0042",
+        "INVOICE DATE: 31/01/2026",
+        "SUBTOTAL USD 1000.00",
+        "TAX USD 50.00",
+        "TOTAL USD 1050.00"
+      ],
+      "ground_truth": {
+        "supplier_name": "SENTOSA SUPPLIES PTE LTD",
+        "supplier_address": "88 UJIAN ROAD, SINGAPORE",
+        "invoice_or_receipt_number": "INV-2026-0042",
+        "document_date": "2026-01-31",
+        "currency": "USD",
+        "subtotal": "1000.00",
+        "tax": "50.00",
+        "total": "1050.00"
+      }
+    },
+    {
+      "id": "dev_missing_number",
+      "document_type": "receipt",
+      "lines": [
+        "HARDWARE SHOP UJIAN",
+        "12 JALAN KEDAI",
+        "DATE: 28/02/2026",
+        "TOTAL 4.80"
+      ],
+      "ground_truth": {
+        "supplier_name": "HARDWARE SHOP UJIAN",
+        "supplier_address": "12 JALAN KEDAI",
+        "invoice_or_receipt_number": null,
+        "document_date": "2026-02-28",
+        "currency": null,
+        "subtotal": null,
+        "tax": null,
+        "total": "4.80"
+      }
+    },
+    {
+      "id": "dev_thousands",
+      "document_type": "receipt",
+      "lines": [
+        "BULK TRADING BHD",
+        "LOT 9, JALAN GUDANG",
+        "RECEIPT NO: BT-2026-777",
+        "DATE: 10/12/2026",
+        "SUBTOTAL 1,200.00",
+        "TAX 34.50",
+        "TOTAL 1,234.50"
+      ],
+      "ground_truth": {
+        "supplier_name": "BULK TRADING BHD",
+        "supplier_address": "LOT 9, JALAN GUDANG",
+        "invoice_or_receipt_number": "BT-2026-777",
+        "document_date": "2026-12-10",
+        "currency": null,
+        "subtotal": "1200.00",
+        "tax": "34.50",
+        "total": "1234.50"
+      }
+    }
+  ]
+}

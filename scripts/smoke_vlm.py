@@ -46,6 +46,7 @@ from app.extraction.vlm import (  # noqa: E402
     VlmJsonExtractor,
 )
 from app.extraction.vlm.backend import HuggingFaceVlm  # noqa: E402
+from app.extraction.vlm.parsing import VlmOutputParseError  # noqa: E402
 from app.extraction.vlm.prompts import PROMPT_VERSION, prompt_sha256  # noqa: E402
 from app.ingestion.documents import ingest_document  # noqa: E402
 from app.validation.rules import ValidationConfig, validate_extraction  # noqa: E402
@@ -81,14 +82,25 @@ def peak_rss_mb() -> float | None:
 
             counters = PROCESS_MEMORY_COUNTERS()
             counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
-            handle = ctypes.windll.kernel32.GetCurrentProcess()
-            if ctypes.windll.psapi.GetProcessMemoryInfo(
-                handle, ctypes.byref(counters), counters.cb
+            psapi = ctypes.WinDLL("psapi", use_last_error=True)
+            psapi.GetProcessMemoryInfo.argtypes = [
+                wintypes.HANDLE, ctypes.POINTER(PROCESS_MEMORY_COUNTERS), wintypes.DWORD
+            ]
+            psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            if psapi.GetProcessMemoryInfo(
+                kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
             ):
                 return counters.PeakWorkingSetSize / (1024 * 1024)
         except Exception:
+            pass
+        try:
+            import psutil  # optional; not a project dependency
+
+            return psutil.Process().memory_info().rss / (1024 * 1024)
+        except Exception:
             return None
-        return None
     try:
         import resource
 
@@ -245,10 +257,11 @@ def main(argv: list[str] | None = None) -> int:
         print("mode: REAL pretrained weights")
     load_ms = (time.perf_counter() - t0) * 1000
     device_used = vlm._device or cfg.device
+    rss = peak_rss_mb()
     print(
         f"model: {cfg.model_id} | revision: {vlm._resolved_revision} | "
         f"device: {device_used} | dtype: {cfg.dtype} | "
-        f"load: {load_ms / 1000:.1f}s | peak RSS: {peak_rss_mb():.0f} MB"
+        f"load: {load_ms / 1000:.1f}s | peak RSS: {f'{rss:.0f} MB' if rss else 'n/a'}"
     )
 
     extractor = VlmJsonExtractor(cfg, model=vlm)
@@ -259,33 +272,46 @@ def main(argv: list[str] | None = None) -> int:
     ingest_ms = (time.perf_counter() - t0) * 1000
 
     t0 = time.perf_counter()
+    output = None
+    parse_error = None
     try:
         output = extractor.extract(ingested, None)
+    except VlmOutputParseError as e:
+        # A parse failure is a recorded result, not a crash: the artifact keeps
+        # the reason and the raw prefix so the failure is auditable.
+        parse_error = {"type": type(e).__name__, "reason": e.reason,
+                       "raw_prefix": e.raw_prefix}
+        print(f"\nPARSE FAILURE: {e.reason} (raw prefix: {e.raw_prefix!r})")
     except Exception as e:
         print(f"\nEXTRACTION FAILED: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
     extract_ms = (time.perf_counter() - t0) * 1000
 
-    document = validate_extraction(output.document, ValidationConfig())
-    generation = output.document.metadata.extra["generation"]
-    raw_output = output.diagnostics["raw_output"]
-
-    print(
-        f"extract: {extract_ms / 1000:.1f}s | generate: "
-        f"{output.document.metadata.duration_ms / 1000:.1f}s | "
-        f"new_tokens={generation['new_tokens']} | "
-        f"mean_token_logprob={generation['mean_token_logprob']} | "
-        f"peak RSS: {peak_rss_mb():.0f} MB"
-    )
-    print("RAW OUTPUT (first 600 chars):")
-    print(repr(raw_output[:600]))
-    print("\nPARSED + VALIDATED FIELDS:")
-    fields_artifact = {}
-    for name, fv in document.named_fields():
-        data = fv.model_dump(mode="json")
-        print(f"  {name:<26} {data['status']:<18} {data['value']!r}")
-        fields_artifact[name] = data
-    print("\nvalidation issues:", len(document.validation_issues))
+    fields_artifact: dict = {}
+    generation: dict = {}
+    raw_output = ""
+    validation_issues: list = []
+    if output is not None:
+        document = validate_extraction(output.document, ValidationConfig())
+        generation = output.document.metadata.extra["generation"]
+        raw_output = output.diagnostics["raw_output"]
+        validation_issues = [i.model_dump(mode="json") for i in document.validation_issues]
+        rss_now = peak_rss_mb()
+        print(
+            f"extract: {extract_ms / 1000:.1f}s | generate: "
+            f"{output.document.metadata.duration_ms / 1000:.1f}s | "
+            f"new_tokens={generation['new_tokens']} | "
+            f"mean_token_logprob={generation['mean_token_logprob']} | "
+            f"peak RSS: {f'{rss_now:.0f} MB' if rss_now else 'n/a'}"
+        )
+        print("RAW OUTPUT (first 600 chars):")
+        print(repr(raw_output[:600]))
+        print("\nPARSED + VALIDATED FIELDS:")
+        for name, fv in document.named_fields():
+            data = fv.model_dump(mode="json")
+            print(f"  {name:<26} {data['status']:<18} {data['value']!r}")
+            fields_artifact[name] = data
+        print("\nvalidation issues:", len(validation_issues))
 
     artifact = {
         "schema": "docket.vlm_smoke/1",
@@ -319,7 +345,9 @@ def main(argv: list[str] | None = None) -> int:
             "load": round(load_ms, 1),
             "ingest": round(ingest_ms, 1),
             "extract": round(extract_ms, 1),
-            "generate": round(output.document.metadata.duration_ms, 1),
+            "generate": (
+                round(output.document.metadata.duration_ms, 1) if output is not None else None
+            ),
         },
         "memory": {
             "peak_rss_mb": round(peak_rss_mb(), 1) if peak_rss_mb() else None,
@@ -330,13 +358,14 @@ def main(argv: list[str] | None = None) -> int:
             ),
         },
         "generation": {
-            "new_tokens": generation["new_tokens"],
-            "mean_token_logprob": generation["mean_token_logprob"],
-            "generate_kwargs": generation["generate_kwargs"],
+            "new_tokens": generation.get("new_tokens"),
+            "mean_token_logprob": generation.get("mean_token_logprob"),
+            "generate_kwargs": generation.get("generate_kwargs"),
             "raw_output": raw_output,
         },
+        "parse_error": parse_error,
         "fields": fields_artifact,
-        "validation_issues": [i.model_dump(mode="json") for i in document.validation_issues],
+        "validation_issues": validation_issues,
     }
 
     out = args.out or (
@@ -348,7 +377,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\nartifact: {out}")
     if args.tiny_random:
         print("NOTE: random weights — this artifact is mechanics evidence, not quality.")
-    return 0
+        return 0
+    return 0 if parse_error is None else 1
 
 
 if __name__ == "__main__":

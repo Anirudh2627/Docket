@@ -139,6 +139,12 @@ class HuggingFaceVlm:
         self._torch: Any = None
         #: Actual device after resolution (None until weights load).
         self._device: str | None = None
+        if model is not None:
+            # Injected weights never run load(); resolve the device here so
+            # ``.to()`` gets a real device name (never "auto").
+            self._device = self._resolve_device(config.device) if (
+                config.device == "auto"
+            ) else config.device
         self._resolved_revision: str | None = (
             getattr(model.config, "_commit_hash", None) if model is not None
             else config.model_revision
