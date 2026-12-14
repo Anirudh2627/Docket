@@ -24,7 +24,7 @@ accuracy target is assumed, and negative results are reported honestly.
 | 1 | Data contracts, dataset adapters (SROIE, CORD), normalization, reproducible splits | ✅ done |
 | 2 | Baseline extraction pipeline: ingest → OCR → rule-based fields → business validation → batch CLI | ✅ done — real end-to-end example in `examples/sample_run/` |
 | 3 | Evaluation harness (metrics, experiment format, CLI) + **first real benchmark on SROIE** | ✅ done — honest numbers in `docs/evaluation.md` |
-| 4 | VLM extraction backend (`vlm_json`): schema prompts, defensive JSON parsing, deterministic decoding, lazy/gated weight loading | 🔶 code + 34 mocked tests done; HF API path smoke-verified (`--tiny-random`); **pretrained comparative run pending** — sandbox has 1.06 GB RAM (measured), Colab/16 GB commands ready in `docs/models.md` |
+| 4 | VLM extraction backend (`vlm_json`): schema prompts, defensive JSON parsing, deterministic decoding, lazy/gated weight loading | 🔶 code + 34 mocked tests done; transformers glue smoke-verified with **random weights** (`--tiny-random`); **no pretrained inference has ever run** and no VLM benchmark exists — commands ready in `docs/models.md` |
 | 5 | Field-level reliability estimation | ✅ done — real trained estimator on SROIE runs; beats OCR-confidence baseline ~2× (Brier 0.170 vs 0.348); honestly labeled a **risk score** (ECE10 0.068); `docs/reliability.md` + `reports/reliability_v1/` |
 
 | 6 | Routing engine: 4 outcomes, auditable reasons, calibration-selected thresholds, baseline comparison | ✅ done — real validation-split results in `docs/routing.md`: at a 95% precision bar the baseline automates only the date field (accepted-field precision 0.823 vs 0.48/0.47 baselines); the extractor is the bottleneck |
@@ -76,9 +76,11 @@ threshold selection + routing engine (4 outcomes, auditable); FastAPI +
 SQLite service; review flow with immutable audit trail; Streamlit UI;
 benchmark report on the sealed test split.
 
-**Implemented, verified by mocks/mechanics only (execution pending
-hardware):** `vlm_json` backend (34 unit tests + tiny-random live-API check;
-pretrained comparison needs Colab/16 GB — `docs/colab.md`).
+**Implemented, verified by mocks/mechanics only (no pretrained run):**
+`vlm_json` backend (34 mocked unit tests + a random-weight `--tiny-random`
+smoke test of the transformers glue). Pretrained weights have not been
+downloaded or executed anywhere in this project, so there are no VLM
+accuracy or latency numbers; commands are ready in `docs/models.md`.
 
 **Optional / experimental / deferred:** LoRA fine-tuning (M7 — plan of
 record in `docs/colab.md`, blocked on GPU, non-blocking by design);
@@ -156,6 +158,23 @@ Requires **Python 3.11+**. Python deps are CPU-only; no model weights are
 downloaded by anything in Milestones 1–2. The OCR engine is a *system*
 binary, installed separately and only needed when you actually run OCR.
 
+### Optional extras
+
+Core installation stays light. Each extra is declared in `pyproject.toml` and
+adds only packages that part of the project actually imports:
+
+| Extra | Adds | Needed for |
+|---|---|---|
+| `.[api]` | fastapi, uvicorn, python-multipart | FastAPI service (`app.api`) |
+| `.[ui]` | streamlit | review UI (`ui/review_app.py`) |
+| `.[exp]` | scikit-learn, matplotlib | fitting the reliability model; optional plots |
+| `.[vlm]` | torch, transformers, accelerate | VLM backend (installing it downloads no weights) |
+| `.[dev]` | pytest, ruff, httpx, reportlab | tests, lint, synthetic fixtures |
+
+Extras are additive: `pip install -e ".[dev,api,ui,exp]"` installs everything
+the full test suite covers. Without an extra, only that part's tests skip
+(API tests without fastapi, estimator tests without sklearn).
+
 ### Windows 11 (PowerShell)
 
 ```powershell
@@ -207,7 +226,12 @@ python -m pytest -q
 | `pypdfium2` | PDF → page images | Apache/BSD licensed (PyMuPDF is AGPL); no system binaries (unlike pdf2image/poppler) |
 | `pytesseract` | thin wrapper for the tesseract binary | pure python; binary is a documented system install; lazy-imported |
 | `pytest`, `ruff` | tests + lint | dev extra |
+| `httpx` | FastAPI `TestClient` used by the API tests | dev extra |
 | `reportlab` | synthetic fixture/example receipt generation | dev extra only |
+| `fastapi`, `uvicorn`, `python-multipart` | API routes, ASGI server, multipart upload parsing | api extra |
+| `streamlit` | review UI | ui extra |
+| `scikit-learn` | fitting the reliability model (serving uses JSON coefficients) | exp extra |
+| `matplotlib` | coverage/risk plots in experiment scripts (optional at run time) | exp extra |
 
 Core installs do not pull in torch or transformers. The explicit `vlm` extra
 adds them for the image-native backend; installing it never downloads model
@@ -307,10 +331,14 @@ or model selection may touch it.
 ## Testing
 
 ```bash
-python -m pytest -q        # full suite; optional fastapi/tesseract/sklearn tests skip
+pip install -e ".[dev,exp]"   # httpx + sklearn: nothing skips for lack of Python deps
+python -m pytest -q           # full suite; fastapi/tesseract tests skip when absent
 python -m pytest tests/unit -q
-ruff check .               # lint (line-length 100)
+ruff check .                  # lint (line-length 100)
 ```
+
+The API tests also need `.[api]`; the review UI is browser-side and is not
+driven by the suite (its helpers are unit-tested).
 
 - All fixtures are **synthetic** (see `tests/fixtures/datasets/README.md`).
 - OCR-binary-dependent tests self-skip when tesseract is unavailable; the
@@ -369,8 +397,18 @@ real risk scores → review queue → correction with audit trail → rejections
 
 ## Roadmap (next)
 
-Milestone 9: final benchmark report on the sealed test split — rule_based
-(+ VLM comparison if GPU runs happened), baseline+validation vs
-confidence-routing, coverage/error/calibration/latency tables, failure
-cases, limitations. The test split has never been touched by tuning and
-stays sealed until that report.
+Milestone 9 is reported in `reports/benchmark_v1/REPORT.md`; the test split
+was opened once for it and stays sealed. Open work, in order of value:
+
+1. **Pretrained VLM comparison** on the same split — SmolVLM-500M on CPU or
+   Qwen2.5-VL-3B on a CUDA host/Colab. No VLM numbers exist yet; until that
+   run happens the comparison row stays marked pending.
+2. **CORD end-to-end evaluation** — the adapter and tests exist; the data is
+   not downloaded in this checkout.
+3. **Line-item extraction and an invoice document type** — both out of the
+   current baseline.
+4. **LoRA fine-tuning (Milestone 7)** — deferred, plan of record in
+   `docs/colab.md`, blocked on GPU.
+
+Routing and reliability are frozen inputs for all of these; no threshold or
+model selection may touch the test split again.
