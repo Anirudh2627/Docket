@@ -22,9 +22,28 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# HTTP API: FastAPI app + an ASGI server + multipart form parsing (UploadFile).
+api = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+]
+# Review UI: Streamlit shell that reuses the service layer and SQLite file.
+ui = [
+    "streamlit>=1.36",
+]
+# Experiment scripts: sklearn only to FIT the reliability model (inference is
+# a JSON dot product); matplotlib only for optional plots (scripts print a
+# message and continue without it).
+exp = [
+    "scikit-learn>=1.3",
+    "matplotlib>=3.7",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.5",
+    # fastapi.testclient needs an HTTP client; API tests skip without fastapi.
+    "httpx>=0.27",
     # Synthetic fixture generation only (PDF receipts for tests/examples).
     "reportlab>=4.0",
 ]

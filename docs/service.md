@@ -9,7 +9,8 @@ time is both safer and enough for a local demo).
 ## Run it
 
 ```bash
-pip install -e ".[api,ui]"          # fastapi/uvicorn/multipart/httpx + streamlit
+pip install -e ".[api,ui]"          # fastapi + uvicorn + python-multipart + streamlit
+# add ".[dev]" for the test suite (pytest, ruff, httpx)
 # tesseract binary required for processing (see README installation)
 
 export DOCKET_DATA=artifacts/api                 # sqlite + uploads + work dir
