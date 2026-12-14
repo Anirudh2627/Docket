@@ -52,6 +52,7 @@ from app.evaluation.artifacts import (  # noqa: E402
 )
 from app.evaluation.normalizers import ComparisonPolicy  # noqa: E402
 from app.evaluation.runner import PredictionInput, evaluate_pairs  # noqa: E402
+from app.evaluation.selection import select_split_records  # noqa: E402
 from app.evaluation.statistics import (  # noqa: E402
     DEFAULT_BOOTSTRAP_RESAMPLES,
     DEFAULT_BOOTSTRAP_SEED,
@@ -208,18 +209,24 @@ def main(argv: list[str] | None = None) -> int:
 
     adapter = get_adapter(args.dataset)
     records = {r.document_id: r for r in adapter.load_all(args.root)}
-    selected = []
-    missing_records = [did for did in split_ids if did not in records]
-    for did in split_ids:
-        rec = records.get(did)
-        if rec is None:
-            continue
-        if rec.image_path is None:
-            missing_records.append(did)  # counted, recorded per-document below
-            selected.append(rec)
-            continue
-        selected.append(rec)
-    if not selected and not missing_records:
+    selection = select_split_records(split_ids, records, manifest=manifest)
+    if selection.missing_document_ids:
+        print(
+            "ERROR: split manifest documents missing from adapter output: "
+            f"{list(selection.missing_document_ids)}",
+            file=sys.stderr,
+        )
+        return 2
+    if selection.unexpected_document_ids:
+        print(
+            "ERROR: adapter output has image-backed documents absent from the "
+            f"split manifest: {list(selection.unexpected_document_ids)}",
+            file=sys.stderr,
+        )
+        return 2
+    selected = list(selection.selected)
+    missing_image_records = list(selection.missing_image_ids)
+    if not selected:
         print("ERROR: no documents selected", file=sys.stderr)
         return 2
 
@@ -344,7 +351,9 @@ def main(argv: list[str] | None = None) -> int:
         "offset": args.offset,
         "limit": args.limit,
         "n_processed": n_processed,
-        "missing_records": missing_records,
+        "missing_records": list(selection.missing_document_ids),
+        "missing_image_records": missing_image_records,
+        "unexpected_records": list(selection.unexpected_document_ids),
         "backend": {
             "extractor": {"name": extractor.name, "version": extractor.version},
             "ocr_engine": engine.describe() if engine is not None else None,

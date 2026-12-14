@@ -9,6 +9,7 @@ under test. Skipped entirely when no tesseract binary is present.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -94,6 +95,50 @@ class TestGuards:
             "--out-dir", str(tmp_path / "out"),
         )
         assert p.returncode == 2
+
+    def test_missing_adapter_document_fails(
+        self, sroie_fixture_dir, fixture_manifest, tmp_path
+    ):
+        manifest = json.loads(fixture_manifest.read_text(encoding="utf-8"))
+        manifest["splits"]["train"].append("sroie:MISSING")
+        bad_manifest = tmp_path / "missing_document_manifest.json"
+        bad_manifest.write_text(json.dumps(manifest), encoding="utf-8")
+        p = run_cli(
+            "--dataset", "sroie", "--root", str(sroie_fixture_dir),
+            "--split-manifest", str(bad_manifest), "--split", "train",
+            "--out-dir", str(tmp_path / "out"),
+        )
+        assert p.returncode == 2
+        assert "missing from adapter output" in p.stderr
+        assert "sroie:MISSING" in p.stderr
+
+    def test_unexpected_adapter_document_fails(
+        self, sroie_fixture_dir, fixture_manifest, tmp_path
+    ):
+        extra_json = sroie_fixture_dir / "key" / "X_EXTRA.json"
+        extra_json.write_text(
+            json.dumps(
+                {
+                    "company": "EXTRA STORE",
+                    "date": "01/01/2019",
+                    "address": "EXTRA ADDRESS",
+                    "total": "1.00",
+                }
+            ),
+            encoding="utf-8",
+        )
+        shutil.copyfile(
+            sroie_fixture_dir / "img" / "X51005204001.png",
+            sroie_fixture_dir / "img" / "X_EXTRA.png",
+        )
+        p = run_cli(
+            "--dataset", "sroie", "--root", str(sroie_fixture_dir),
+            "--split-manifest", str(fixture_manifest), "--split", "train",
+            "--out-dir", str(tmp_path / "out"),
+        )
+        assert p.returncode == 2
+        assert "absent from the split manifest" in p.stderr
+        assert "sroie:X_EXTRA" in p.stderr
 
 
 @requires_tesseract
