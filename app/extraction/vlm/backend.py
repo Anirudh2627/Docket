@@ -6,8 +6,10 @@ Design rules honored here:
 - Downloads are EXPLICIT: ``allow_download=False`` (default) forces
   ``local_files_only``; a missing cache entry fails with an actionable
   message instead of silently pulling gigabytes.
-- Device is explicit ("cpu" default); ``cuda`` is never assumed and never
-  silently substituted (requesting cuda without it is an error).
+- Device is explicit ("cpu" default); ``xpu``/``cuda`` are never assumed and
+  never silently substituted (requesting an unavailable device is an error).
+  ``auto`` is the opt-in exception: it prefers XPU, then CUDA, then CPU, and
+  records which device it resolved to.
 - Decoding is deterministic (greedy, do_sample=False) and the full generate
   config + prompt hash are recorded per document.
 - Only model-exposed signals are reported: ``mean_token_logprob`` exists only
@@ -60,6 +62,7 @@ __all__ = [
 ]
 
 _DTYPE_MAP = ("float32", "bfloat16", "float16")
+_DEVICE_MAP = ("cpu", "xpu", "cuda", "auto")
 
 
 @dataclass(frozen=True)
@@ -67,6 +70,7 @@ class VlmConfig:
     model_id: str = "HuggingFaceTB/SmolVLM-500M-Instruct"
     #: Pin an exact revision for reproducibility (recorded in metadata).
     model_revision: str | None = None
+    #: "cpu" (default), "xpu" (Intel Arc), "cuda", or "auto" (xpu>cuda>cpu).
     device: str = "cpu"
     dtype: str = "float32"
     max_new_tokens: int = 512
@@ -87,8 +91,10 @@ class VlmConfig:
     document_type: DocumentType = DocumentType.RECEIPT
 
     def validate(self) -> None:
-        if self.device not in ("cpu", "cuda"):
-            raise ValueError(f"device must be 'cpu' or 'cuda' (explicit), got {self.device!r}")
+        if self.device not in _DEVICE_MAP:
+            raise ValueError(
+                f"device must be one of {_DEVICE_MAP} (explicit), got {self.device!r}"
+            )
         if self.dtype not in _DTYPE_MAP:
             raise ValueError(f"dtype must be one of {_DTYPE_MAP}, got {self.dtype!r}")
         if not (1 <= self.max_new_tokens <= 4096):
@@ -131,6 +137,8 @@ class HuggingFaceVlm:
         self._model: Any = model
         self._processor: Any = processor
         self._torch: Any = None
+        #: Actual device after resolution (None until weights load).
+        self._device: str | None = None
         self._resolved_revision: str | None = (
             getattr(model.config, "_commit_hash", None) if model is not None
             else config.model_revision
@@ -168,11 +176,7 @@ class HuggingFaceVlm:
 
         dtype = getattr(torch, cfg.dtype)
         model_cls = self._resolve_model_class()
-        if cfg.device == "cuda" and not torch.cuda.is_available():
-            raise RuntimeError(
-                "device='cuda' requested but CUDA is not available; "
-                "choose 'cpu' explicitly or run on a GPU machine (Colab)"
-            )
+        device = self._resolve_device(cfg.device, torch)
         common_kwargs: dict[str, Any] = {
             "revision": cfg.model_revision,
             "local_files_only": local_only,
@@ -193,15 +197,50 @@ class HuggingFaceVlm:
                 f"(local_files_only={local_only}): {type(e).__name__}: {e}. "
                 "Pre-download the model or pass --vlm-allow-download."
             ) from e
-        model = model.to(cfg.device)
+        model = model.to(device)
         model.eval()
         torch.manual_seed(cfg.seed)
 
         self._torch = torch
         self._processor = processor
         self._model = model
+        self._device = device
         # Record what actually got loaded (revision may resolve server-side).
         self._resolved_revision = getattr(model.config, "_commit_hash", cfg.model_revision)
+
+    @staticmethod
+    def _resolve_device(requested: str = "auto", torch_module: Any = None) -> str:
+        """Resolve a device request; an explicit unavailable request is an error."""
+        torch = torch_module
+        if torch is None:
+            import torch as torch_module  # type: ignore[no-redef]
+
+            torch = torch_module
+
+        def xpu_ok() -> bool:
+            return bool(getattr(torch, "xpu", None) and torch.xpu.is_available())
+
+        def cuda_ok() -> bool:
+            return bool(torch.cuda.is_available())
+
+        if requested == "auto":
+            if xpu_ok():
+                return "xpu"
+            if cuda_ok():
+                return "cuda"
+            return "cpu"
+        if requested == "xpu" and not xpu_ok():
+            raise RuntimeError(
+                "device='xpu' requested but Intel XPU is not available; install the "
+                "PyTorch XPU build (https://download.pytorch.org/whl/xpu) and check "
+                "the Intel GPU driver, or choose 'cpu'/'auto' explicitly"
+            )
+        if requested == "cuda" and not cuda_ok():
+            raise RuntimeError(
+                "device='cuda' requested but CUDA is not available; "
+                "choose 'cpu', 'xpu' or 'auto' explicitly"
+            )
+        return requested
 
     @staticmethod
     def _resolve_model_class():
@@ -223,7 +262,8 @@ class HuggingFaceVlm:
             "model_revision_requested": self.config.model_revision,
             "model_revision_resolved": self._resolved_revision,
             "transformers_version": transformers.__version__,
-            "device": self.config.device,
+            "device_requested": self.config.device,
+            "device": self._device or self.config.device,
             "dtype": self.config.dtype,
             "loaded": self.loaded,
         }
@@ -255,7 +295,7 @@ class HuggingFaceVlm:
             )
             inputs = self._processor(
                 text=[text_prompt], images=images, return_tensors="pt"
-            ).to(self.config.device)
+            ).to(self._device)
 
             gen_kwargs: dict[str, Any] = {
                 "max_new_tokens": self.config.max_new_tokens,
@@ -287,7 +327,7 @@ class HuggingFaceVlm:
             text=text,
             model_id=self.config.model_id,
             model_revision=self._resolved_revision,
-            device=self.config.device,
+            device=self._device or self.config.device,
             dtype=self.config.dtype,
             new_tokens=int(new_ids.shape[-1]),
             mean_token_logprob=mean_lp,

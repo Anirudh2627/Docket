@@ -97,7 +97,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="HF model id (default: SmolVLM-500M-Instruct)",
     )
     ap.add_argument("--vlm-revision", default=None, help="pin exact model revision")
-    ap.add_argument("--vlm-device", default="cpu", choices=["cpu", "cuda"])
+    ap.add_argument(
+        "--vlm-device", default="cpu", choices=["cpu", "xpu", "cuda", "auto"],
+        help="execution device; 'auto' prefers xpu > cuda > cpu",
+    )
     ap.add_argument("--vlm-dtype", default="float32", choices=["float32", "bfloat16", "float16"])
     ap.add_argument("--vlm-max-new-tokens", type=int, default=512)
     ap.add_argument(
@@ -273,7 +276,9 @@ def main(argv: list[str] | None = None) -> int:
             "revision": getattr(vlm_cfg, "model_revision", args.vlm_revision),
             "reason": None,
         }
-        device = args.vlm_device
+        described = getattr(extractor, "model", None)
+        described = described.describe() if described is not None else {}
+        device = described.get("device") or args.vlm_device
     else:
         model_info = {
             "id": None,

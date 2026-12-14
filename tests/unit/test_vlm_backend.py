@@ -17,6 +17,7 @@ from app.common.contracts import FieldStatus, IssueCodes, IssueSeverity
 from app.extraction.base import get_extractor
 from app.extraction.vlm import (
     PROMPT_VERSION,
+    HuggingFaceVlm,
     VlmConfig,
     VlmGeneration,
     VlmJsonExtractor,
@@ -309,6 +310,43 @@ class TestBackend:
         assert res.failure_stage == "extract"
         assert "no_json_object" in res.failure_reason
         assert res.document is None  # never fabricated
+
+
+class _FakeTorch:
+    """Minimal torch stand-in for device-resolution tests (no torch import)."""
+
+    def __init__(self, *, xpu: bool = False, cuda: bool = False, has_xpu_api: bool = True):
+        if has_xpu_api:
+            self.xpu = type("Xpu", (), {"is_available": staticmethod(lambda: xpu)})()
+        self.cuda = type("Cuda", (), {"is_available": staticmethod(lambda: cuda)})()
+
+
+class TestDeviceResolution:
+    def test_config_accepts_xpu_and_auto(self):
+        VlmConfig(device="xpu").validate()
+        VlmConfig(device="auto").validate()
+
+    def test_auto_prefers_xpu_then_cuda_then_cpu(self):
+        assert HuggingFaceVlm._resolve_device("auto", _FakeTorch(xpu=True, cuda=True)) == "xpu"
+        assert HuggingFaceVlm._resolve_device("auto", _FakeTorch(xpu=False, cuda=True)) == "cuda"
+        assert HuggingFaceVlm._resolve_device("auto", _FakeTorch()) == "cpu"
+
+    def test_auto_without_xpu_api_falls_back(self):
+        fake = _FakeTorch(cuda=True, has_xpu_api=False)
+        assert HuggingFaceVlm._resolve_device("auto", fake) == "cuda"
+
+    def test_explicit_devices_are_never_substituted(self):
+        assert HuggingFaceVlm._resolve_device("cpu", _FakeTorch(xpu=True)) == "cpu"
+        assert HuggingFaceVlm._resolve_device("xpu", _FakeTorch(xpu=True)) == "xpu"
+        assert HuggingFaceVlm._resolve_device("cuda", _FakeTorch(cuda=True)) == "cuda"
+
+    def test_explicit_unavailable_xpu_raises_with_actionable_message(self):
+        with pytest.raises(RuntimeError, match="Intel XPU is not available"):
+            HuggingFaceVlm._resolve_device("xpu", _FakeTorch(xpu=False))
+
+    def test_explicit_unavailable_cuda_raises(self):
+        with pytest.raises(RuntimeError, match="CUDA is not available"):
+            HuggingFaceVlm._resolve_device("cuda", _FakeTorch(cuda=False))
 
 
 class _FixedScoreModel:
