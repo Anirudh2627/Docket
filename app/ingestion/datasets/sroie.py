@@ -30,7 +30,6 @@ from app.common.contracts import (
     ExtractedDocument,
     ExtractionMetadata,
     FieldEvidence,
-    FieldStatus,
     FieldValue,
     IssueCodes,
     IssueSeverity,
@@ -51,7 +50,7 @@ from app.ingestion.datasets.base import (
     file_sha256,
 )
 
-__all__ = ["SroieAdapter"]
+__all__ = ["SroieAdapter", "SroieDuplicateDocumentIdError"]
 
 ANNOTATED_FIELDS = ("supplier_name", "supplier_address", "document_date", "total")
 KNOWN_JSON_KEYS = frozenset({"company", "date", "address", "total"})
@@ -137,8 +136,32 @@ def _is_box_annotation(path: Path) -> bool:
     return False
 
 
+class SroieDuplicateDocumentIdError(ValueError):
+    """Several SROIE annotations resolve to the same document ID.
+
+    SROIE document IDs come from the annotation file stem. A JSON and a TXT
+    annotation, or two copies in different directories, would otherwise
+    silently overwrite each other. The error keeps every colliding path so the
+    caller can inspect and fix the root.
+    """
+
+    def __init__(self, duplicates: dict[str, tuple[Path, ...]]):
+        self.duplicates = {doc_id: tuple(paths) for doc_id, paths in duplicates.items()}
+        details = "; ".join(
+            f"{doc_id} <- {', '.join(str(p) for p in paths)}"
+            for doc_id, paths in sorted(self.duplicates.items())
+        )
+        super().__init__(
+            f"SROIE annotations resolve to duplicate document IDs: {details}"
+        )
+
+
 class SroieAdapter(DatasetAdapter):
-    """Load SROIE ground truth from a local mirror directory."""
+    """Load SROIE ground truth from a local mirror directory.
+
+    Raises :class:`SroieDuplicateDocumentIdError` when two annotation files
+    share a stem; it never keeps the last one silently.
+    """
 
     info = DatasetInfo(
         name="sroie",
@@ -160,7 +183,7 @@ class SroieAdapter(DatasetAdapter):
         root = self._require_root(root)
         report = ScanReport()
         images = self._discover_images(root)
-        records: dict[str, DatasetRecord] = {}
+        annotations: list[tuple[Path, dict[str, Any], str]] = []
 
         for path in sorted(root.rglob("*")):
             if not path.is_file():
@@ -171,7 +194,7 @@ class SroieAdapter(DatasetAdapter):
                 if raw is None:
                     continue
                 report.json_gt_files += 1
-                record = self._build_record(path, raw, gt_format="json", images=images)
+                annotations.append((path, raw, "json"))
             elif suffix == ".txt":
                 if _is_box_annotation(path):
                     report.box_files_skipped += 1
@@ -180,9 +203,19 @@ class SroieAdapter(DatasetAdapter):
                 if fields is None:
                     continue
                 report.txt_gt_files += 1
-                record = self._build_record(path, fields, gt_format="txt4", images=images)
+                annotations.append((path, fields, "txt4"))
             else:
                 continue
+
+        duplicates = self._duplicate_document_ids(annotations)
+        if duplicates:
+            raise SroieDuplicateDocumentIdError(duplicates)
+
+        records: dict[str, DatasetRecord] = {}
+        for path, data, gt_format in annotations:
+            record = self._build_record(
+                path, data, gt_format=gt_format, images=images
+            )
             records[record.document_id] = record
 
         report.records = len(records)
@@ -219,6 +252,17 @@ class SroieAdapter(DatasetAdapter):
             return None
         values = lines[:4]
         return {name: values[i] for i, name in enumerate(self.txt_field_order)}
+
+    @staticmethod
+    def _duplicate_document_ids(
+        annotations: list[tuple[Path, dict[str, Any], str]],
+    ) -> dict[str, tuple[Path, ...]]:
+        by_id: dict[str, list[Path]] = {}
+        for path, _, _ in annotations:
+            by_id.setdefault(f"sroie:{path.stem}", []).append(path)
+        return {
+            doc_id: tuple(paths) for doc_id, paths in by_id.items() if len(paths) > 1
+        }
 
     # -- record building ---------------------------------------------------
     def _build_record(

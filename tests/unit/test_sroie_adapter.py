@@ -1,5 +1,6 @@
 """Unit tests for the SROIE dataset adapter (synthetic fixtures only)."""
 
+import json
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -9,6 +10,32 @@ import pytest
 from app.common.contracts import FieldStatus, IssueCodes, IssueSeverity
 from app.ingestion.datasets import SroieAdapter, get_adapter
 from app.ingestion.datasets.base import file_sha256
+from app.ingestion.datasets.sroie import SroieDuplicateDocumentIdError
+
+
+def _write_json_annotation(
+    path: Path, *, company: str = "SYNTHETIC STORE", total: str = "1.00"
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "company": company,
+                "date": "01/01/2019",
+                "address": "SYNTHETIC ADDRESS",
+                "total": total,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_txt_annotation(path: Path, *, company: str = "SYNTHETIC STORE") -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "\n".join([company, "01/01/2019", "SYNTHETIC ADDRESS", "1.00"]) + "\n",
+        encoding="utf-8",
+    )
 
 
 @pytest.fixture()
@@ -129,6 +156,87 @@ class TestFieldMapping:
         # The unknown key was NOT mapped into any schema field.
         for name, fv in gt.named_fields():
             assert fv.raw_value is None or "03-12345678" not in str(fv.raw_value), name
+
+
+class TestDuplicateDocumentIds:
+    def test_conflicting_json_annotations_raise(self, tmp_path: Path):
+        first = tmp_path / "a" / "X51005204001.json"
+        second = tmp_path / "b" / "X51005204001.json"
+        _write_json_annotation(first, total="1.00")
+        _write_json_annotation(second, total="2.00")
+        with pytest.raises(SroieDuplicateDocumentIdError) as excinfo:
+            SroieAdapter().load_all(tmp_path)
+        error = excinfo.value
+        assert isinstance(error, ValueError)
+        assert set(error.duplicates) == {"sroie:X51005204001"}
+        assert set(error.duplicates["sroie:X51005204001"]) == {first, second}
+        message = str(error)
+        assert "sroie:X51005204001" in message
+        assert str(first) in message and str(second) in message
+
+    def test_identical_json_annotations_raise(self, tmp_path: Path):
+        first = tmp_path / "a" / "X51005204001.json"
+        second = tmp_path / "b" / "X51005204001.json"
+        _write_json_annotation(first)
+        second.parent.mkdir(parents=True, exist_ok=True)
+        second.write_bytes(first.read_bytes())
+        with pytest.raises(SroieDuplicateDocumentIdError) as excinfo:
+            SroieAdapter().load_all(tmp_path)
+        assert set(excinfo.value.duplicates["sroie:X51005204001"]) == {first, second}
+
+    def test_json_and_txt_annotations_raise(self, tmp_path: Path):
+        json_path = tmp_path / "json" / "X51005204002.json"
+        txt_path = tmp_path / "txt" / "X51005204002.txt"
+        _write_json_annotation(json_path)
+        _write_txt_annotation(txt_path)
+        with pytest.raises(SroieDuplicateDocumentIdError) as excinfo:
+            SroieAdapter().load_all(tmp_path)
+        assert set(excinfo.value.duplicates["sroie:X51005204002"]) == {
+            json_path,
+            txt_path,
+        }
+
+    def test_multiple_duplicate_ids_reported_together(self, tmp_path: Path):
+        first_a = tmp_path / "a" / "X51005204001.json"
+        first_b = tmp_path / "b" / "X51005204001.json"
+        second_a = tmp_path / "a" / "X51005204002.json"
+        second_b = tmp_path / "b" / "X51005204002.txt"
+        _write_json_annotation(first_a, total="1.00")
+        _write_json_annotation(first_b, total="2.00")
+        _write_json_annotation(second_a)
+        _write_txt_annotation(second_b)
+        with pytest.raises(SroieDuplicateDocumentIdError) as excinfo:
+            SroieAdapter().load_all(tmp_path)
+        assert set(excinfo.value.duplicates) == {
+            "sroie:X51005204001",
+            "sroie:X51005204002",
+        }
+        assert set(excinfo.value.duplicates["sroie:X51005204001"]) == {
+            first_a,
+            first_b,
+        }
+        assert set(excinfo.value.duplicates["sroie:X51005204002"]) == {
+            second_a,
+            second_b,
+        }
+
+    def test_unique_stems_still_load(self, tmp_path: Path):
+        json_path = tmp_path / "json" / "X51005204001.json"
+        txt_path = tmp_path / "txt" / "X51005204002.txt"
+        _write_json_annotation(json_path)
+        _write_txt_annotation(txt_path)
+        adapter = SroieAdapter()
+        recs = adapter.load_all(tmp_path)
+        assert {r.document_id for r in recs} == {
+            "sroie:X51005204001",
+            "sroie:X51005204002",
+        }
+        report = adapter.last_scan_report
+        assert report is not None
+        assert report.json_gt_files == 1
+        assert report.txt_gt_files == 1
+        assert report.box_files_skipped == 0
+        assert report.records == 2
 
 
 class TestDuplicateDetection:
