@@ -133,6 +133,10 @@ def _field_rates(rows: list[dict[str, Any]], field: str) -> dict[str, float | No
     tp, pden, rden = _precision_tp_fp(rows, field)
     precision = _rate(tp, pden)
     recall = _rate(tp, rden)
+    # Coverage is over GT-present fields only. False positives have no GT
+    # value, so they belong in neither the numerator nor the denominator.
+    produced_gt = sum(1 for o in outcomes if o in ("correct", "incorrect"))
+    gt_present = sum(1 for o in outcomes if o in ("correct", "incorrect", "missed"))
     f1 = (
         2 * precision * recall / (precision + recall)
         if precision is not None and recall is not None and (precision + recall) > 0
@@ -144,7 +148,7 @@ def _field_rates(rows: list[dict[str, Any]], field: str) -> dict[str, float | No
         "precision": precision,
         "recall": recall,
         "f1": f1,
-        "coverage": _rate(pden, rden),
+        "coverage": _rate(produced_gt, gt_present),
     }
 
 

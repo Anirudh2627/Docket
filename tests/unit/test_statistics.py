@@ -142,6 +142,25 @@ class TestBootstrap:
         assert out["document_date"]["accuracy"]["point"] is None
         assert out["document_date"]["accuracy"]["reason"]
 
+    def test_false_positives_do_not_inflate_coverage(self) -> None:
+        rows = [
+            _record("d1", {"total": "correct"}),
+            _record("d2", {"total": "false_positive"}),
+            _record("d3", {"total": "missed"}),
+        ]
+        out = bootstrap_field_metrics(rows, n_resamples=50, seed=3)
+        # One of two GT-present fields produced a value. The FP has no GT.
+        assert out["total"]["coverage"] == pytest.approx(0.5)
+        assert out["total"]["coverage"] <= 1.0
+
+    def test_coverage_is_none_without_gt_present_fields(self) -> None:
+        rows = [
+            _record("d1", {"total": "false_positive"}),
+            _record("d2", {"total": "correct_absent"}),
+        ]
+        out = bootstrap_field_metrics(rows, n_resamples=50, seed=3)
+        assert out["total"]["coverage"] is None
+
     def test_empty_denominator_is_unavailable(self) -> None:
         out = bootstrap_document_metrics([], n_resamples=10, seed=1)
         assert out["point"] is None
