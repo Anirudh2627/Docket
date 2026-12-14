@@ -28,6 +28,13 @@ dev = [
     # Synthetic fixture generation only (PDF receipts for tests/examples).
     "reportlab>=4.0",
 ]
+vlm = [
+    # Optional image-native backend. Core installs stay light; weights are
+    # never downloaded by installing this extra.
+    "torch>=2.3",
+    "transformers>=4.49,<5",
+    "accelerate>=0.30",
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
