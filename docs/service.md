@@ -26,10 +26,12 @@ runs: routing falls back to the accept-if-validated baseline (no scores).
 
 ### Selecting the extractor (OCR fallback stays available)
 
-`rule_based` (OCR) is the default. To process uploads with the VLM backend:
+`rule_based` (OCR) is the default. Two VLM extractors are available:
+`vlm_json` (image-only) and `vlm_ocr_assisted` (OCR-assisted with field-level
+evidence grounding). To process uploads with a VLM backend:
 
 ```bash
-export DOCKET_EXTRACTOR=vlm_json
+export DOCKET_EXTRACTOR=vlm_ocr_assisted   # or vlm_json
 export DOCKET_VLM_MODEL_ID=HuggingFaceTB/SmolVLM-500M-Instruct
 export DOCKET_VLM_DEVICE=auto          # cpu | xpu | cuda | auto
 export DOCKET_VLM_DTYPE=float32
@@ -41,8 +43,16 @@ uvicorn app.api.app:app --port 8000
 One extractor instance is built per process, so weights load on the first
 job and are reused. Without `DOCKET_VLM_ALLOW_DOWNLOAD=1` the backend uses
 cached weights only and fails clearly when they are missing. Unset
-`DOCKET_EXTRACTOR` to return to OCR; the two backends share ingestion,
+`DOCKET_EXTRACTOR` to return to OCR; extraction backends share ingestion,
 validation, reliability scoring and routing unchanged.
+
+`vlm_ocr_assisted` runs OCR first, passes only field-relevant OCR lines plus
+the image to the VLM, verifies each value's evidence against the real OCR
+text, and marks unsupported or conflicting values `needs_review`. Each field
+carries `evidence.source_type` (`ocr`, `vlm` or `ocr_assisted_vlm`) and
+`evidence.evidence_found` (`true`, `false` or `null` when not checked). To
+make the router reject ungrounded values, set `"require_evidence": true` in
+the routing policy file; `needs_review` values always route to human review.
 
 ## Endpoints
 

@@ -1,0 +1,1435 @@
+{
+  "schema": "docket.dev_set_eval/2",
+  "generated_at": "2026-12-15T16:44:21.769787+00:00",
+  "dataset": {
+    "name": "docket synthetic dev set",
+    "path": "C:\\Users\\D V Anirudh\\.freebuff\\worktrees\\docket-vlm-sprint\\examples\\dev_set\\cases.json",
+    "documents": 5,
+    "synthetic": true,
+    "warning": "Invented receipts. Development plumbing check, not a benchmark."
+  },
+  "extractor": {
+    "name": "vlm_ocr_assisted",
+    "version": "0.1.0",
+    "config": {
+      "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+      "device_requested": "xpu",
+      "device_used": "xpu",
+      "dtype": "float32",
+      "max_new_tokens": 256,
+      "processor_longest_edge": null
+    }
+  },
+  "documents_exact_match": 0,
+  "documents": 5,
+  "schema_valid_documents": 2,
+  "field_level": {
+    "supplier_name": {
+      "compared": 5,
+      "correct": 3,
+      "accuracy": 0.6,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 0,
+      "needs_review": 2,
+      "evidence_found_true": 3,
+      "evidence_found_false": 2,
+      "evidence_not_checked": 0
+    },
+    "supplier_address": {
+      "compared": 4,
+      "correct": 1,
+      "accuracy": 0.25,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 1,
+      "needs_review": 3,
+      "evidence_found_true": 2,
+      "evidence_found_false": 2,
+      "evidence_not_checked": 1
+    },
+    "invoice_or_receipt_number": {
+      "compared": 3,
+      "correct": 1,
+      "accuracy": 0.333,
+      "false_positive_on_unprinted": 1,
+      "invalid": 0,
+      "missing": 1,
+      "needs_review": 3,
+      "evidence_found_true": 2,
+      "evidence_found_false": 2,
+      "evidence_not_checked": 1
+    },
+    "document_date": {
+      "compared": 5,
+      "correct": 2,
+      "accuracy": 0.4,
+      "false_positive_on_unprinted": 0,
+      "invalid": 2,
+      "missing": 1,
+      "needs_review": 0,
+      "evidence_found_true": 2,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 3
+    },
+    "currency": {
+      "compared": 1,
+      "correct": 1,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 3,
+      "missing": 1,
+      "needs_review": 0,
+      "evidence_found_true": 1,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 4
+    },
+    "subtotal": {
+      "compared": 3,
+      "correct": 1,
+      "accuracy": 0.333,
+      "false_positive_on_unprinted": 1,
+      "invalid": 2,
+      "missing": 1,
+      "needs_review": 1,
+      "evidence_found_true": 2,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 3
+    },
+    "tax": {
+      "compared": 3,
+      "correct": 0,
+      "accuracy": 0.0,
+      "false_positive_on_unprinted": 1,
+      "invalid": 2,
+      "missing": 2,
+      "needs_review": 1,
+      "evidence_found_true": 1,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 4
+    },
+    "total": {
+      "compared": 5,
+      "correct": 1,
+      "accuracy": 0.2,
+      "false_positive_on_unprinted": 0,
+      "invalid": 2,
+      "missing": 2,
+      "needs_review": 0,
+      "evidence_found_true": 1,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 4
+    }
+  },
+  "field_accuracy_overall": 0.345,
+  "hallucination": {
+    "false_positive_on_unprinted": 3,
+    "unprinted_gt_slots": 11,
+    "rate": 0.273,
+    "definition": "a predicted value for a field whose ground truth is null, divided by all ground-truth-null field slots"
+  },
+  "missing_fields": {
+    "missing_predictions": 12,
+    "gt_present_slots": 29,
+    "rate": 0.414
+  },
+  "routing": {
+    "policy": {
+      "field_thresholds": {
+        "default": 0.5
+      },
+      "required_fields": [
+        "total"
+      ],
+      "approval_fields": null,
+      "blocking_warning_codes": [],
+      "max_retries": 1,
+      "retry_floor": null,
+      "retry_on_validation_error": false,
+      "honor_validation_gates": true,
+      "require_evidence": true
+    },
+    "documents": {
+      "auto_approve": 1,
+      "human_review": 4,
+      "retry_with_stronger_model": 0,
+      "failed": 0
+    },
+    "accepted_fields": 10,
+    "accepted_correct": 10,
+    "accepted_wrong": 0,
+    "accepted_unprinted": 0,
+    "accepted_field_precision": 1.0,
+    "auto_approved_documents_exact": 0,
+    "note": "No reliability model is applied to VLM outputs (scores absent); the policy accepts validated values only when evidence_found=True."
+  },
+  "latency_ms": {
+    "mean": 119003.6,
+    "max": 234952.2
+  },
+  "memory": {
+    "device_used": "xpu",
+    "peak_process_rss_mb": 5658.2,
+    "accelerator_peak_mb": 2659.5,
+    "note": "Process-wide peak for this evaluation run."
+  },
+  "results": [
+    {
+      "document_id": "dev_clean_market",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 234952.2,
+      "timings_ms": {
+        "ingest": 17.7,
+        "ocr": 535.1,
+        "extract": 234393.9,
+        "validate": 5.4
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SYNTHETIC TEST MART SDN BHD",
+          "predicted": "L0",
+          "status": "needs_review",
+          "raw_value": "L0",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": false,
+            "source_text": "L1",
+            "locator": "json:supplier_name",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "supplier_address": {
+          "ground_truth": "NO.1, JALAN UJIAN 1",
+          "predicted": "L1",
+          "status": "needs_review",
+          "raw_value": "L1",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": false,
+            "source_text": "L1",
+            "locator": "json:supplier_address",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "ST-2026-000123",
+          "predicted": "L2",
+          "status": "needs_review",
+          "raw_value": "L2",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": false,
+            "source_text": "L2",
+            "locator": "json:invoice_or_receipt_number",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "document_date": {
+          "ground_truth": "2026-03-15",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L3",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L3",
+            "locator": "json:document_date",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L6",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L6",
+            "locator": "json:currency",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": "37.70",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L4",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L4",
+            "locator": "json:subtotal",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "tax": {
+          "ground_truth": "2.26",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L5",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L5",
+            "locator": "json:tax",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "total": {
+          "ground_truth": "39.96",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L6",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L6",
+            "locator": "json:total",
+            "ocr_confidence": null
+          },
+          "match": false
+        }
+      },
+      "schema_valid": false,
+      "validation_issue_codes": [
+        "evidence_not_found",
+        "schema_validation",
+        "unparseable_amount",
+        "unparseable_date"
+      ],
+      "needs_review_fields": [
+        "supplier_name",
+        "supplier_address",
+        "invoice_or_receipt_number"
+      ],
+      "unsupported_fields": [
+        "supplier_name",
+        "supplier_address",
+        "invoice_or_receipt_number"
+      ],
+      "document_exact_match": false,
+      "routing": {
+        "decision": "human_review",
+        "reasons": [
+          "validation_errors: ['schema_validation', 'unparseable_amount', 'unparseable_date']"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "supplier_address": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "document_date": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "currency": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "subtotal": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "tax": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "missing_required",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "required field has no value (status=extracted_invalid)"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_total_only",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 141710.1,
+      "timings_ms": {
+        "ingest": 22.1,
+        "ocr": 406.0,
+        "extract": 141281.4,
+        "validate": 0.6
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "KEDAI KOPI SENTOSA",
+          "predicted": "KEDAI KOPI SENTOSA",
+          "status": "validated",
+          "raw_value": "KEDAI KOPI SENTOSA",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "KEDAI KOPI SENTOSA",
+            "locator": "p0:l0",
+            "ocr_confidence": 0.9033333333333333
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:supplier_address",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "predicted": "02 Jan 2026",
+          "status": "needs_review",
+          "raw_value": "02 Jan 2026",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "DATE: 02 Jan 2026",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.9575
+          },
+          "match": "false_positive"
+        },
+        "document_date": {
+          "ground_truth": "2026-01-02",
+          "predicted": "2026-01-02",
+          "status": "validated",
+          "raw_value": "02 Jan 2026",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "DATE: 02 Jan 2026",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.9575
+          },
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "RM 12.50",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "RM 12.50",
+            "locator": "json:currency",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "predicted": "12.50",
+          "status": "needs_review",
+          "raw_value": "RM 12.50",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "TOTAL RM 12.50",
+            "locator": "p0:l2",
+            "ocr_confidence": 0.96
+          },
+          "match": "false_positive"
+        },
+        "tax": {
+          "ground_truth": null,
+          "predicted": "12.50",
+          "status": "needs_review",
+          "raw_value": "RM 12.50",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "TOTAL RM 12.50",
+            "locator": "p0:l2",
+            "ocr_confidence": 0.96
+          },
+          "match": "false_positive"
+        },
+        "total": {
+          "ground_truth": "12.50",
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:total",
+            "ocr_confidence": null
+          },
+          "match": false
+        }
+      },
+      "schema_valid": false,
+      "validation_issue_codes": [
+        "field_assignment_mismatch",
+        "schema_validation"
+      ],
+      "needs_review_fields": [
+        "invoice_or_receipt_number",
+        "subtotal",
+        "tax"
+      ],
+      "unsupported_fields": [],
+      "document_exact_match": false,
+      "routing": {
+        "decision": "human_review",
+        "reasons": [
+          "validation_errors: ['schema_validation']"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "document_date": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "currency": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "subtotal": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "tax": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "missing_required",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "required field has no value (status=missing)"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_invoice_form",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 100290.4,
+      "timings_ms": {
+        "ingest": 15.8,
+        "ocr": 374.3,
+        "extract": 99900.1,
+        "validate": 0.2
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SENTOSA SUPPLIES PTE LTD",
+          "predicted": "SENTOSA SUPPLIES PTE LTD",
+          "status": "validated",
+          "raw_value": "SENTOSA SUPPLIES PTE LTD",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "88 UJIAN ROAD, SINGAPORE",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.94
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "88 UJIAN ROAD, SINGAPORE",
+          "predicted": "SINGAPORE",
+          "status": "needs_review",
+          "raw_value": "SINGAPORE",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "88 UJIAN ROAD, SINGAPORE",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.94
+          },
+          "match": false
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "INV-2026-0042",
+          "predicted": "INV-2026-0042",
+          "status": "validated",
+          "raw_value": "INV-2026-0042",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "INVOICE DATE: 31/01/2026",
+            "locator": "p0:l3",
+            "ocr_confidence": 0.9566666666666667
+          },
+          "match": true
+        },
+        "document_date": {
+          "ground_truth": "2026-01-31",
+          "predicted": "2026-01-31",
+          "status": "validated",
+          "raw_value": "31/01/2026",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "INVOICE DATE: 31/01/2026",
+            "locator": "p0:l3",
+            "ocr_confidence": 0.9566666666666667
+          },
+          "match": true
+        },
+        "currency": {
+          "ground_truth": "USD",
+          "predicted": "USD",
+          "status": "validated",
+          "raw_value": "USD",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "TAX USD 50.00",
+            "locator": "p0:l5",
+            "ocr_confidence": 0.9566666666666667
+          },
+          "match": true
+        },
+        "subtotal": {
+          "ground_truth": "1000.00",
+          "predicted": "1000.00",
+          "status": "validated",
+          "raw_value": "1000.00",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "SUBTOTAL USD 1000.00",
+            "locator": "p0:l4",
+            "ocr_confidence": 0.9533333333333333
+          },
+          "match": true
+        },
+        "tax": {
+          "ground_truth": "50.00",
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:tax",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "total": {
+          "ground_truth": "1050.00",
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:total",
+            "ocr_confidence": null
+          },
+          "match": false
+        }
+      },
+      "schema_valid": true,
+      "validation_issue_codes": [
+        "ocr_vlm_conflict"
+      ],
+      "needs_review_fields": [
+        "supplier_address"
+      ],
+      "unsupported_fields": [],
+      "document_exact_match": false,
+      "routing": {
+        "decision": "human_review",
+        "reasons": [
+          "one or more fields need review"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "document_date": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "currency": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "subtotal": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "tax": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "missing_required",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "required field has no value (status=missing)"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_missing_number",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 82313.6,
+      "timings_ms": {
+        "ingest": 19.6,
+        "ocr": 337.9,
+        "extract": 81955.8,
+        "validate": 0.3
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "HARDWARE SHOP UJIAN",
+          "predicted": "HARDWARE SHOP UJIAN",
+          "status": "validated",
+          "raw_value": "HARDWARE SHOP UJIAN",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "HARDWARE SHOP UJIAN",
+            "locator": "p0:l0",
+            "ocr_confidence": 0.9233333333333333
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "12 JALAN KEDAI",
+          "predicted": "12 JALAN KEDAI",
+          "status": "validated",
+          "raw_value": "12 JALAN KEDAI",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "12 JALAN KEDAI",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.9233333333333333
+          },
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:invoice_or_receipt_number",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "document_date": {
+          "ground_truth": "2026-02-28",
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:document_date",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:currency",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:subtotal",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "tax": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": null,
+            "locator": "json:tax",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "total": {
+          "ground_truth": "4.80",
+          "predicted": "4.80",
+          "status": "validated",
+          "raw_value": "4.80",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": true,
+            "source_text": "TOTAL 4.80",
+            "locator": "p0:l3",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        }
+      },
+      "schema_valid": true,
+      "validation_issue_codes": [],
+      "needs_review_fields": [],
+      "unsupported_fields": [],
+      "document_exact_match": false,
+      "routing": {
+        "decision": "auto_approve",
+        "reasons": [
+          "all required fields present; all produced values accepted"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "document_date": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "currency": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "subtotal": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "tax": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_thousands",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 35751.6,
+      "timings_ms": {
+        "ingest": 17.3,
+        "ocr": 320.5,
+        "extract": 35413.8,
+        "validate": 0.1
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "BULK TRADING BHD",
+          "predicted": "L0",
+          "status": "needs_review",
+          "raw_value": "L0",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": false,
+            "source_text": "L1",
+            "locator": "json:supplier_name",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "supplier_address": {
+          "ground_truth": "LOT 9, JALAN GUDANG",
+          "predicted": "L1",
+          "status": "needs_review",
+          "raw_value": "L1",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": false,
+            "source_text": "L2",
+            "locator": "json:supplier_address",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "BT-2026-777",
+          "predicted": "L3",
+          "status": "needs_review",
+          "raw_value": "L3",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": false,
+            "source_text": "L4",
+            "locator": "json:invoice_or_receipt_number",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "document_date": {
+          "ground_truth": "2026-12-10",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L5",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L6",
+            "locator": "json:document_date",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L7",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L8",
+            "locator": "json:currency",
+            "ocr_confidence": null
+          },
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": "1200.00",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L9",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L10",
+            "locator": "json:subtotal",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "tax": {
+          "ground_truth": "34.50",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L11",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L12",
+            "locator": "json:tax",
+            "ocr_confidence": null
+          },
+          "match": false
+        },
+        "total": {
+          "ground_truth": "1234.50",
+          "predicted": null,
+          "status": "extracted_invalid",
+          "raw_value": "L13",
+          "evidence": {
+            "method": "vlm_ocr_assisted:HuggingFaceTB/SmolVLM-500M-Instruct",
+            "source_type": "ocr_assisted_vlm",
+            "evidence_found": null,
+            "source_text": "L14",
+            "locator": "json:total",
+            "ocr_confidence": null
+          },
+          "match": false
+        }
+      },
+      "schema_valid": false,
+      "validation_issue_codes": [
+        "evidence_not_found",
+        "schema_validation",
+        "unparseable_amount",
+        "unparseable_date"
+      ],
+      "needs_review_fields": [
+        "supplier_name",
+        "supplier_address",
+        "invoice_or_receipt_number"
+      ],
+      "unsupported_fields": [
+        "supplier_name",
+        "supplier_address",
+        "invoice_or_receipt_number"
+      ],
+      "document_exact_match": false,
+      "routing": {
+        "decision": "human_review",
+        "reasons": [
+          "validation_errors: ['schema_validation', 'unparseable_amount', 'unparseable_date']"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "supplier_address": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "review",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "uncertain value (status=needs_review); human review required"
+            ]
+          },
+          "document_date": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "currency": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "subtotal": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "tax": {
+            "decision": "invalid_value",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "value failed parsing/validation; needs human eyes"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "missing_required",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "required field has no value (status=extracted_invalid)"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

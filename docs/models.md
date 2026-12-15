@@ -10,9 +10,12 @@ environments**. Nothing is assumed from model names.
 |---|---|---|---|
 | `rule_based` | OCR (tesseract) → deterministic keyword/regex rules | M2 | ✅ fully executed incl. real-data benchmark (docs/evaluation.md) |
 | `vlm_json` | image-native VLM → schema-prompted JSON → defensive parse | M4 | ✅ implemented, 40 mocked unit tests, **pretrained SmolVLM-500M executed on the Intel Arc XPU** (one synthetic document + five synthetic dev receipts, 2026-12-14); ⛔ no real-dataset numbers yet |
+| `vlm_ocr_assisted` | OCR → field-relevant OCR lines + image → VLM JSON → evidence grounding + field guards + OCR-conflict check | Sprint 4 | ✅ implemented, unit tests with mocked model/OCR, **pretrained SmolVLM-500M executed on XPU** on the 5 synthetic dev receipts (2026-12-15): 1/5 exact, field accuracy 0.862, all 9 unprinted candidate values flagged `needs_review`, 25 grounded fields accepted with precision 1.000; ⛔ synthetic exploratory only, no real-dataset numbers |
 
-Both implement `ExtractionBackend`; the VLM sets `requires_ocr=False` so the
-pipeline skips the OCR stage entirely (verified in tests).
+All three implement `ExtractionBackend`; `vlm_json` sets `requires_ocr=False`
+so the pipeline skips the OCR stage, while `vlm_ocr_assisted` requires OCR.
+Sprint 4 details, evidence schema and the full three-approach comparison are in
+`docs/evidence_grounding.md` and `reports/sprint4_evidence_grounding/`.
 
 ### Execution status: what has actually run
 

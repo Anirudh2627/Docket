@@ -47,8 +47,11 @@ flowchart LR
   B --> C{Extractor}
   C -->|rule_based| D[OCR]
   C -->|vlm_json| E[VLM JSON]
+  C -->|vlm_ocr_assisted| K[OCR lines + image]
+  K --> E2[VLM JSON + evidence grounding]
   D --> F[Business validation]
   E --> F
+  E2 --> F
   F --> G[Field reliability score]
   G --> H[Routing policy]
   H --> I[Auto approve]
@@ -77,12 +80,16 @@ SQLite service; review flow with immutable audit trail; Streamlit UI;
 benchmark report on the sealed test split.
 
 **Implemented and executed with real pretrained weights, but not yet a
-benchmark:** `vlm_json` backend. SmolVLM-500M-Instruct (Apache-2.0) runs on the
-laptop's Intel Arc XPU through Docket's backend, parsing and validation. On the
-five synthetic dev receipts it gets **0/5 documents exact, field accuracy
-0.862**, versus **3/5 and 1.000** for the OCR baseline — the VLM fills fields
-that are not printed. Real-receipt accuracy is unknown; no same-split run
-exists. Evidence and exact numbers: `reports/vlm_smoke_v1/`, `docs/models.md`.
+benchmark:** `vlm_json` and `vlm_ocr_assisted` backends. SmolVLM-500M-Instruct
+(Apache-2.0) runs on the laptop's Intel Arc XPU through Docket's backend,
+parsing and validation. On the five synthetic dev receipts (exploratory,
+invented documents): image-only gets **0/5 documents exact, field accuracy
+0.862**, OCR-assisted gets **1/5 and 0.862** but flags all 9 unprinted candidate
+values as `needs_review` and accepts 25 grounded fields at precision 1.000
+under the evidence-gated routing policy; OCR baseline gets **3/5 and 1.000**.
+Real-receipt accuracy is unknown; no same-split run exists. Evidence and exact
+numbers: `reports/vlm_smoke_v1/`, `reports/sprint4_evidence_grounding/`,
+`docs/evidence_grounding.md`, `docs/models.md`.
 
 **Optional / experimental / deferred:** LoRA fine-tuning (M7 — plan of
 record in `docs/colab.md`, blocked on GPU, non-blocking by design);

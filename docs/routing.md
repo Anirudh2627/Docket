@@ -104,6 +104,31 @@ Caveats, plainly:
   *outcomes* are unmeasured. When a VLM backend runs, retried documents
   re-enter the same router.
 
+## Evidence-gated routing (Sprint 4, 2026-12-15)
+
+Evidence quality is now a routing input. Rules added to `app/routing/policy.py`:
+
+- A field with status `needs_review` (an uncertain candidate value kept for
+  audit) always gets field decision `review`, whatever its score is. A value
+  is not accepted because JSON parsed, because the model sounded confident,
+  or because the type check passed.
+- `RoutingPolicy.require_evidence` (default `false`, so recorded baselines
+  keep their behaviour) makes `evidence_found=True` a gate for acceptance.
+  Values with `evidence_found=false` or `null` (not checked) go to review.
+- Error-severity validation issues still block the whole document as before.
+
+What is NOT claimed:
+- `mean_token_logprob` is a raw generation signal from the VLM. It is not a
+  calibrated correctness probability and is not used as a routing score.
+- The existing reliability model was trained on `rule_based` SROIE calibration
+  features. It is not calibrated for VLM outputs; applying it to VLM fields
+  would be an untested transfer, not a validated probability. The Sprint 4
+  dev-set routing comparison therefore uses no reliability model (scores
+  absent): acceptance requires a validated value with grounded evidence.
+- The 5-document synthetic dev evaluation is exploratory. It shows the
+  mechanism works and how it behaves on invented receipts, not real-world
+  accuracy.
+
 ## Field-level partial automation (2026-12-12)
 
 Task: accept fields individually instead of waiting for a whole document.

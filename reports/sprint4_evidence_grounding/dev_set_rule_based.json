@@ -1,0 +1,1337 @@
+{
+  "schema": "docket.dev_set_eval/2",
+  "generated_at": "2026-12-15T16:30:29.075406+00:00",
+  "dataset": {
+    "name": "docket synthetic dev set",
+    "path": "C:\\Users\\D V Anirudh\\.freebuff\\worktrees\\docket-vlm-sprint\\examples\\dev_set\\cases.json",
+    "documents": 5,
+    "synthetic": true,
+    "warning": "Invented receipts. Development plumbing check, not a benchmark."
+  },
+  "extractor": {
+    "name": "rule_based",
+    "version": "0.1.0",
+    "config": {
+      "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+      "device_requested": "auto",
+      "device_used": "cpu",
+      "dtype": "float32",
+      "max_new_tokens": 256,
+      "processor_longest_edge": null
+    }
+  },
+  "documents_exact_match": 3,
+  "documents": 5,
+  "schema_valid_documents": 5,
+  "field_level": {
+    "supplier_name": {
+      "compared": 5,
+      "correct": 5,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 0,
+      "needs_review": 0,
+      "evidence_found_true": 5,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 0
+    },
+    "supplier_address": {
+      "compared": 4,
+      "correct": 4,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 1,
+      "needs_review": 0,
+      "evidence_found_true": 4,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 1
+    },
+    "invoice_or_receipt_number": {
+      "compared": 3,
+      "correct": 3,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 2,
+      "needs_review": 0,
+      "evidence_found_true": 3,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 2
+    },
+    "document_date": {
+      "compared": 5,
+      "correct": 5,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 0,
+      "needs_review": 0,
+      "evidence_found_true": 5,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 0
+    },
+    "currency": {
+      "compared": 1,
+      "correct": 1,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 2,
+      "invalid": 0,
+      "missing": 2,
+      "needs_review": 0,
+      "evidence_found_true": 3,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 2
+    },
+    "subtotal": {
+      "compared": 3,
+      "correct": 3,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 2,
+      "needs_review": 0,
+      "evidence_found_true": 3,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 2
+    },
+    "tax": {
+      "compared": 3,
+      "correct": 3,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 2,
+      "needs_review": 0,
+      "evidence_found_true": 3,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 2
+    },
+    "total": {
+      "compared": 5,
+      "correct": 5,
+      "accuracy": 1.0,
+      "false_positive_on_unprinted": 0,
+      "invalid": 0,
+      "missing": 0,
+      "needs_review": 0,
+      "evidence_found_true": 5,
+      "evidence_found_false": 0,
+      "evidence_not_checked": 0
+    }
+  },
+  "field_accuracy_overall": 1.0,
+  "hallucination": {
+    "false_positive_on_unprinted": 2,
+    "unprinted_gt_slots": 11,
+    "rate": 0.182,
+    "definition": "a predicted value for a field whose ground truth is null, divided by all ground-truth-null field slots"
+  },
+  "missing_fields": {
+    "missing_predictions": 0,
+    "gt_present_slots": 29,
+    "rate": 0.0
+  },
+  "routing": {
+    "policy": {
+      "field_thresholds": {
+        "default": 0.5
+      },
+      "required_fields": [
+        "total"
+      ],
+      "approval_fields": null,
+      "blocking_warning_codes": [],
+      "max_retries": 1,
+      "retry_floor": null,
+      "retry_on_validation_error": false,
+      "honor_validation_gates": true,
+      "require_evidence": true
+    },
+    "documents": {
+      "auto_approve": 5,
+      "human_review": 0,
+      "retry_with_stronger_model": 0,
+      "failed": 0
+    },
+    "accepted_fields": 31,
+    "accepted_correct": 29,
+    "accepted_wrong": 2,
+    "accepted_unprinted": 2,
+    "accepted_field_precision": 0.935,
+    "auto_approved_documents_exact": 3,
+    "note": "No reliability model is applied to VLM outputs (scores absent); the policy accepts validated values only when evidence_found=True."
+  },
+  "latency_ms": {
+    "mean": 313.0,
+    "max": 773.9
+  },
+  "memory": {
+    "device_used": "cpu",
+    "peak_process_rss_mb": 93.1,
+    "accelerator_peak_mb": null,
+    "note": "Process-wide peak for this evaluation run."
+  },
+  "results": [
+    {
+      "document_id": "dev_clean_market",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 773.9,
+      "timings_ms": {
+        "ingest": 8.6,
+        "ocr": 761.1,
+        "extract": 4.1,
+        "validate": 0.1
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SYNTHETIC TEST MART SDN BHD",
+          "predicted": "SYNTHETIC TEST MART SDN BHD",
+          "status": "validated",
+          "raw_value": null,
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "SYNTHETIC TEST MART SDN BHD",
+            "locator": "p0:l0",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "NO.1, JALAN UJIAN 1",
+          "predicted": "NO.1, JALAN UJIAN 1",
+          "status": "validated",
+          "raw_value": "NO.1, JALAN UJIAN 1",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "NO.1, JALAN UJIAN 1",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.9225
+          },
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "ST-2026-000123",
+          "predicted": "ST-2026-000123",
+          "status": "validated",
+          "raw_value": "ST-2026-000123",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "ST-2026-000123",
+            "locator": "p0:l2",
+            "ocr_confidence": 0.9266666666666667
+          },
+          "match": true
+        },
+        "document_date": {
+          "ground_truth": "2026-03-15",
+          "predicted": "2026-03-15",
+          "status": "validated",
+          "raw_value": "15/03/2026",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "15/03/2026",
+            "locator": "p0:l3",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": "MYR",
+          "status": "validated",
+          "raw_value": "RM",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "RM",
+            "locator": "currency_token_on:total",
+            "ocr_confidence": null
+          },
+          "match": "false_positive"
+        },
+        "subtotal": {
+          "ground_truth": "37.70",
+          "predicted": "37.70",
+          "status": "validated",
+          "raw_value": "37.70",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "37.70",
+            "locator": "p0:l4",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        },
+        "tax": {
+          "ground_truth": "2.26",
+          "predicted": "2.26",
+          "status": "validated",
+          "raw_value": "2.26",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "2.26",
+            "locator": "p0:l5",
+            "ocr_confidence": 0.9533333333333333
+          },
+          "match": true
+        },
+        "total": {
+          "ground_truth": "39.96",
+          "predicted": "39.96",
+          "status": "validated",
+          "raw_value": "39.96",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "39.96",
+            "locator": "p0:l6",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        }
+      },
+      "schema_valid": true,
+      "validation_issue_codes": [],
+      "needs_review_fields": [],
+      "unsupported_fields": [],
+      "document_exact_match": false,
+      "routing": {
+        "decision": "auto_approve",
+        "reasons": [
+          "all required fields present; all produced values accepted"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "document_date": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "currency": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "subtotal": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "tax": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_total_only",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 178.6,
+      "timings_ms": {
+        "ingest": 5.8,
+        "ocr": 172.1,
+        "extract": 0.7,
+        "validate": 0.0
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "KEDAI KOPI SENTOSA",
+          "predicted": "KEDAI KOPI SENTOSA",
+          "status": "validated",
+          "raw_value": null,
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "KEDAI KOPI SENTOSA",
+            "locator": "p0:l0",
+            "ocr_confidence": 0.9033333333333333
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "document_date": {
+          "ground_truth": "2026-01-02",
+          "predicted": "2026-01-02",
+          "status": "validated",
+          "raw_value": "02 Jan 2026",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "02 Jan 2026",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.9575
+          },
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": "MYR",
+          "status": "validated",
+          "raw_value": "RM",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "RM",
+            "locator": "currency_token_on:total",
+            "ocr_confidence": null
+          },
+          "match": "false_positive"
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "tax": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "total": {
+          "ground_truth": "12.50",
+          "predicted": "12.50",
+          "status": "validated",
+          "raw_value": "12.50",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "12.50",
+            "locator": "p0:l2",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        }
+      },
+      "schema_valid": true,
+      "validation_issue_codes": [],
+      "needs_review_fields": [],
+      "unsupported_fields": [],
+      "document_exact_match": false,
+      "routing": {
+        "decision": "auto_approve",
+        "reasons": [
+          "all required fields present; all produced values accepted"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "document_date": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "currency": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "subtotal": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "tax": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_invoice_form",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 221.6,
+      "timings_ms": {
+        "ingest": 5.4,
+        "ocr": 215.3,
+        "extract": 0.8,
+        "validate": 0.1
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SENTOSA SUPPLIES PTE LTD",
+          "predicted": "SENTOSA SUPPLIES PTE LTD",
+          "status": "validated",
+          "raw_value": null,
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "SENTOSA SUPPLIES PTE LTD",
+            "locator": "p0:l0",
+            "ocr_confidence": 0.935
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "88 UJIAN ROAD, SINGAPORE",
+          "predicted": "88 UJIAN ROAD, SINGAPORE",
+          "status": "validated",
+          "raw_value": "88 UJIAN ROAD, SINGAPORE",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "88 UJIAN ROAD, SINGAPORE",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.94
+          },
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "INV-2026-0042",
+          "predicted": "INV-2026-0042",
+          "status": "validated",
+          "raw_value": "INV-2026-0042",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "INV-2026-0042",
+            "locator": "p0:l2",
+            "ocr_confidence": 0.93
+          },
+          "match": true
+        },
+        "document_date": {
+          "ground_truth": "2026-01-31",
+          "predicted": "2026-01-31",
+          "status": "validated",
+          "raw_value": "31/01/2026",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "31/01/2026",
+            "locator": "p0:l3",
+            "ocr_confidence": 0.9566666666666667
+          },
+          "match": true
+        },
+        "currency": {
+          "ground_truth": "USD",
+          "predicted": "USD",
+          "status": "validated",
+          "raw_value": "USD",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "USD",
+            "locator": "currency_token_on:total",
+            "ocr_confidence": null
+          },
+          "match": true
+        },
+        "subtotal": {
+          "ground_truth": "1000.00",
+          "predicted": "1000.00",
+          "status": "validated",
+          "raw_value": "1000.00",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "1000.00",
+            "locator": "p0:l4",
+            "ocr_confidence": 0.9533333333333333
+          },
+          "match": true
+        },
+        "tax": {
+          "ground_truth": "50.00",
+          "predicted": "50.00",
+          "status": "validated",
+          "raw_value": "50.00",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "50.00",
+            "locator": "p0:l5",
+            "ocr_confidence": 0.9566666666666667
+          },
+          "match": true
+        },
+        "total": {
+          "ground_truth": "1050.00",
+          "predicted": "1050.00",
+          "status": "validated",
+          "raw_value": "1050.00",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "1050.00",
+            "locator": "p0:l6",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        }
+      },
+      "schema_valid": true,
+      "validation_issue_codes": [],
+      "needs_review_fields": [],
+      "unsupported_fields": [],
+      "document_exact_match": true,
+      "routing": {
+        "decision": "auto_approve",
+        "reasons": [
+          "all required fields present; all produced values accepted"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "document_date": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "currency": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "subtotal": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "tax": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_missing_number",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 181.5,
+      "timings_ms": {
+        "ingest": 5.6,
+        "ocr": 175.2,
+        "extract": 0.6,
+        "validate": 0.0
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "HARDWARE SHOP UJIAN",
+          "predicted": "HARDWARE SHOP UJIAN",
+          "status": "validated",
+          "raw_value": null,
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "HARDWARE SHOP UJIAN",
+            "locator": "p0:l0",
+            "ocr_confidence": 0.9233333333333333
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "12 JALAN KEDAI",
+          "predicted": "12 JALAN KEDAI",
+          "status": "validated",
+          "raw_value": "12 JALAN KEDAI",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "12 JALAN KEDAI",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.9233333333333333
+          },
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "document_date": {
+          "ground_truth": "2026-02-28",
+          "predicted": "2026-02-28",
+          "status": "validated",
+          "raw_value": "28/02/2026",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "28/02/2026",
+            "locator": "p0:l2",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "tax": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "total": {
+          "ground_truth": "4.80",
+          "predicted": "4.80",
+          "status": "validated",
+          "raw_value": "4.80",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "4.80",
+            "locator": "p0:l3",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        }
+      },
+      "schema_valid": true,
+      "validation_issue_codes": [],
+      "needs_review_fields": [],
+      "unsupported_fields": [],
+      "document_exact_match": true,
+      "routing": {
+        "decision": "auto_approve",
+        "reasons": [
+          "all required fields present; all produced values accepted"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "document_date": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "currency": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "subtotal": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "tax": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "document_id": "dev_thousands",
+      "status": "completed",
+      "failure": null,
+      "latency_ms": 209.2,
+      "timings_ms": {
+        "ingest": 6.0,
+        "ocr": 202.3,
+        "extract": 0.8,
+        "validate": 0.1
+      },
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "BULK TRADING BHD",
+          "predicted": "BULK TRADING BHD",
+          "status": "validated",
+          "raw_value": null,
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "BULK TRADING BHD",
+            "locator": "p0:l0",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        },
+        "supplier_address": {
+          "ground_truth": "LOT 9, JALAN GUDANG",
+          "predicted": "LOT 9, JALAN GUDANG",
+          "status": "validated",
+          "raw_value": "LOT 9, JALAN GUDANG",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "LOT 9, JALAN GUDANG",
+            "locator": "p0:l1",
+            "ocr_confidence": 0.9325
+          },
+          "match": true
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "BT-2026-777",
+          "predicted": "BT-2026-777",
+          "status": "validated",
+          "raw_value": "BT-2026-777",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "BT-2026-777",
+            "locator": "p0:l2",
+            "ocr_confidence": 0.93
+          },
+          "match": true
+        },
+        "document_date": {
+          "ground_truth": "2026-12-10",
+          "predicted": "2026-12-10",
+          "status": "validated",
+          "raw_value": "10/12/2026",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "10/12/2026",
+            "locator": "p0:l3",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        },
+        "currency": {
+          "ground_truth": null,
+          "predicted": null,
+          "status": "missing",
+          "raw_value": null,
+          "evidence": null,
+          "match": "not_printed"
+        },
+        "subtotal": {
+          "ground_truth": "1200.00",
+          "predicted": "1200.00",
+          "status": "validated",
+          "raw_value": "1,200.00",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "1,200.00",
+            "locator": "p0:l4",
+            "ocr_confidence": 0.96
+          },
+          "match": true
+        },
+        "tax": {
+          "ground_truth": "34.50",
+          "predicted": "34.50",
+          "status": "validated",
+          "raw_value": "34.50",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "34.50",
+            "locator": "p0:l5",
+            "ocr_confidence": 0.95
+          },
+          "match": true
+        },
+        "total": {
+          "ground_truth": "1234.50",
+          "predicted": "1234.50",
+          "status": "validated",
+          "raw_value": "1,234.50",
+          "evidence": {
+            "method": "rule_based:v0.1.0",
+            "source_type": "ocr",
+            "evidence_found": true,
+            "source_text": "1,234.50",
+            "locator": "p0:l6",
+            "ocr_confidence": 0.95
+          },
+          "match": true
+        }
+      },
+      "schema_valid": true,
+      "validation_issue_codes": [
+        "ambiguous_date"
+      ],
+      "needs_review_fields": [],
+      "unsupported_fields": [],
+      "document_exact_match": true,
+      "routing": {
+        "decision": "auto_approve",
+        "reasons": [
+          "all required fields present; all produced values accepted"
+        ],
+        "retries_done": 0,
+        "fields": {
+          "supplier_name": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "supplier_address": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "invoice_or_receipt_number": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "document_date": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "currency": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "subtotal": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "tax": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "service_charge": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "discount_total": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "other_adjustments": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          },
+          "total": {
+            "decision": "approve",
+            "score": null,
+            "threshold": 0.5,
+            "reasons": [
+              "score >= threshold"
+            ]
+          },
+          "line_items": {
+            "decision": "not_produced",
+            "score": null,
+            "threshold": null,
+            "reasons": [
+              "status=missing"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
