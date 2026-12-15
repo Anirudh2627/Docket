@@ -1,0 +1,1228 @@
+{
+  "schema": "docket.dev_error_analysis/1",
+  "sources": {
+    "cases": "C:\\Users\\D V Anirudh\\.freebuff\\worktrees\\docket-vlm-sprint\\examples\\dev_set\\cases.json",
+    "ocr": "reports\\vlm_smoke_v1\\dev_set_rule_based.json",
+    "vlm": "reports\\vlm_smoke_v1\\dev_set_smolvlm_xpu.json"
+  },
+  "warning": "SYNTHETIC development documents; exploratory, not a benchmark.",
+  "field_summary": {
+    "supplier_name": {
+      "fields": 5,
+      "ocr_correct": 5,
+      "vlm_correct": 5,
+      "vlm_wrong": 0,
+      "hallucinated": 0,
+      "copied_from_other": 1,
+      "gt_present": 5,
+      "ocr_detected_gt": 5
+    },
+    "supplier_address": {
+      "fields": 5,
+      "ocr_correct": 5,
+      "vlm_correct": 4,
+      "vlm_wrong": 1,
+      "hallucinated": 1,
+      "copied_from_other": 1,
+      "gt_present": 4,
+      "ocr_detected_gt": 4
+    },
+    "invoice_or_receipt_number": {
+      "fields": 5,
+      "ocr_correct": 5,
+      "vlm_correct": 3,
+      "vlm_wrong": 2,
+      "hallucinated": 2,
+      "copied_from_other": 2,
+      "gt_present": 3,
+      "ocr_detected_gt": 3
+    },
+    "document_date": {
+      "fields": 5,
+      "ocr_correct": 5,
+      "vlm_correct": 4,
+      "vlm_wrong": 1,
+      "hallucinated": 1,
+      "copied_from_other": 0,
+      "gt_present": 5,
+      "ocr_detected_gt": 5
+    },
+    "currency": {
+      "fields": 5,
+      "ocr_correct": 3,
+      "vlm_correct": 1,
+      "vlm_wrong": 4,
+      "hallucinated": 4,
+      "copied_from_other": 0,
+      "gt_present": 1,
+      "ocr_detected_gt": 1
+    },
+    "subtotal": {
+      "fields": 5,
+      "ocr_correct": 5,
+      "vlm_correct": 3,
+      "vlm_wrong": 2,
+      "hallucinated": 2,
+      "copied_from_other": 2,
+      "gt_present": 3,
+      "ocr_detected_gt": 3
+    },
+    "tax": {
+      "fields": 5,
+      "ocr_correct": 5,
+      "vlm_correct": 2,
+      "vlm_wrong": 3,
+      "hallucinated": 2,
+      "copied_from_other": 2,
+      "gt_present": 3,
+      "ocr_detected_gt": 3
+    },
+    "total": {
+      "fields": 5,
+      "ocr_correct": 5,
+      "vlm_correct": 4,
+      "vlm_wrong": 1,
+      "hallucinated": 0,
+      "copied_from_other": 2,
+      "gt_present": 5,
+      "ocr_detected_gt": 5
+    }
+  },
+  "failure_patterns": [
+    {
+      "pattern": "currency:vlm_wrong",
+      "count": 4,
+      "documents": [
+        "dev_invoice_form",
+        "dev_missing_number",
+        "dev_thousands",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "currency:unprinted_field_filled",
+      "count": 3,
+      "documents": [
+        "dev_missing_number",
+        "dev_thousands",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "currency:ocr_false_positive_on_unprinted",
+      "count": 2,
+      "documents": [
+        "dev_clean_market",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "invoice_or_receipt_number:unprinted_field_filled",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "invoice_or_receipt_number:copied_from_other_field",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "invoice_or_receipt_number:vlm_wrong",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "subtotal:unprinted_field_filled",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "subtotal:same_value_repeated_across_fields",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "subtotal:copied_from_other_field",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "subtotal:vlm_wrong",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "tax:unprinted_field_filled",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "tax:same_value_repeated_across_fields",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "tax:copied_from_other_field",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "tax:vlm_wrong",
+      "count": 2,
+      "documents": [
+        "dev_missing_number",
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "currency:invalid_value",
+      "count": 1,
+      "documents": [
+        "dev_clean_market"
+      ]
+    },
+    {
+      "pattern": "tax:invalid_value",
+      "count": 1,
+      "documents": [
+        "dev_clean_market"
+      ]
+    },
+    {
+      "pattern": "total:invalid_value",
+      "count": 1,
+      "documents": [
+        "dev_clean_market"
+      ]
+    },
+    {
+      "pattern": "supplier_address:unprinted_field_filled",
+      "count": 1,
+      "documents": [
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "supplier_address:same_value_repeated_across_fields",
+      "count": 1,
+      "documents": [
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "supplier_address:copied_from_other_field",
+      "count": 1,
+      "documents": [
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "supplier_address:vlm_wrong",
+      "count": 1,
+      "documents": [
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "document_date:value_not_in_document",
+      "count": 1,
+      "documents": [
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "document_date:vlm_wrong",
+      "count": 1,
+      "documents": [
+        "dev_total_only"
+      ]
+    },
+    {
+      "pattern": "currency:value_not_in_document",
+      "count": 1,
+      "documents": [
+        "dev_invoice_form"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "dev_clean_market",
+      "document_type": "receipt",
+      "lines": [
+        "SYNTHETIC TEST MART SDN BHD",
+        "NO.1, JALAN UJIAN 1",
+        "RECEIPT NO: ST-2026-000123",
+        "DATE: 15/03/2026",
+        "SUBTOTAL 37.70",
+        "GST 6% 2.26",
+        "TOTAL RM 39.96"
+      ],
+      "ocr_line_count": 7,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SYNTHETIC TEST MART SDN BHD",
+          "ocr_prediction": "SYNTHETIC TEST MART SDN BHD",
+          "vlm_prediction": "SYNTHETIC TEST MART SDN BHD",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "SYNTHETIC TEST MART SDN BHD"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "SYNTHETIC TEST MART SDN BHD",
+          "patterns": []
+        },
+        "supplier_address": {
+          "ground_truth": "NO.1, JALAN UJIAN 1",
+          "ocr_prediction": "NO.1, JALAN UJIAN 1",
+          "vlm_prediction": "NO.1, JALAN UJIAN 1",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "NO.1, JALAN UJIAN 1"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "NO.1, JALAN UJIAN 1",
+          "vlm_status": "validated",
+          "vlm_raw_value": "NO.1, JALAN UJIAN 1",
+          "patterns": []
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "ST-2026-000123",
+          "ocr_prediction": "ST-2026-000123",
+          "vlm_prediction": "ST-2026-000123",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "RECEIPT NO: ST-2026-000123"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "ST-2026-000123",
+          "vlm_status": "validated",
+          "vlm_raw_value": "ST-2026-000123",
+          "patterns": []
+        },
+        "document_date": {
+          "ground_truth": "2026-03-15",
+          "ocr_prediction": "2026-03-15",
+          "vlm_prediction": "2026-03-15",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "DATE: 15/03/2026"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "15/03/2026",
+          "vlm_status": "validated",
+          "vlm_raw_value": "15/03/2026",
+          "patterns": []
+        },
+        "currency": {
+          "ground_truth": null,
+          "ocr_prediction": "MYR",
+          "vlm_prediction": null,
+          "ocr_correct": false,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": null,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": "RM",
+          "vlm_status": "extracted_invalid",
+          "vlm_raw_value": "RM 39.96",
+          "patterns": [
+            "currency:invalid_value",
+            "currency:ocr_false_positive_on_unprinted"
+          ]
+        },
+        "subtotal": {
+          "ground_truth": "37.70",
+          "ocr_prediction": "37.70",
+          "vlm_prediction": "37.70",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "SUBTOTAL 37.70"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "37.70",
+          "vlm_status": "validated",
+          "vlm_raw_value": "37.70",
+          "patterns": []
+        },
+        "tax": {
+          "ground_truth": "2.26",
+          "ocr_prediction": "2.26",
+          "vlm_prediction": null,
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": null,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "2.26",
+          "vlm_status": "extracted_invalid",
+          "vlm_raw_value": "GST 6% 2.26",
+          "patterns": [
+            "tax:invalid_value"
+          ]
+        },
+        "total": {
+          "ground_truth": "39.96",
+          "ocr_prediction": "39.96",
+          "vlm_prediction": null,
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": null,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "39.96",
+          "vlm_status": "extracted_invalid",
+          "vlm_raw_value": "TOTAL RM 39.96",
+          "patterns": [
+            "total:invalid_value"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "dev_total_only",
+      "document_type": "receipt",
+      "lines": [
+        "KEDAI KOPI SENTOSA",
+        "DATE: 02 Jan 2026",
+        "TOTAL RM 12.50"
+      ],
+      "ocr_line_count": 3,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "KEDAI KOPI SENTOSA",
+          "ocr_prediction": "KEDAI KOPI SENTOSA",
+          "vlm_prediction": "KEDAI KOPI SENTOSA",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [
+            "same_as_vlm_field:supplier_address"
+          ],
+          "source_lines": [
+            "KEDAI KOPI SENTOSA"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "KEDAI KOPI SENTOSA",
+          "patterns": []
+        },
+        "supplier_address": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "KEDAI KOPI SENTOSA",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [
+            "field:supplier_name",
+            "same_as_vlm_field:supplier_name"
+          ],
+          "source_lines": [
+            "KEDAI KOPI SENTOSA"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "KEDAI KOPI SENTOSA",
+          "patterns": [
+            "supplier_address:unprinted_field_filled",
+            "supplier_address:same_value_repeated_across_fields",
+            "supplier_address:copied_from_other_field",
+            "supplier_address:vlm_wrong"
+          ]
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "2026",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [
+            "line_of_field:document_date"
+          ],
+          "source_lines": [
+            "DATE: 02 Jan 2026"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "2026",
+          "patterns": [
+            "invoice_or_receipt_number:unprinted_field_filled",
+            "invoice_or_receipt_number:copied_from_other_field",
+            "invoice_or_receipt_number:vlm_wrong"
+          ]
+        },
+        "document_date": {
+          "ground_truth": "2026-01-02",
+          "ocr_prediction": "2026-01-02",
+          "vlm_prediction": "2026-02-01",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": false,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "02 Jan 2026",
+          "vlm_status": "validated",
+          "vlm_raw_value": "2026-02-01",
+          "patterns": [
+            "document_date:value_not_in_document",
+            "document_date:vlm_wrong"
+          ]
+        },
+        "currency": {
+          "ground_truth": null,
+          "ocr_prediction": "MYR",
+          "vlm_prediction": "MYR",
+          "ocr_correct": false,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": false,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": "RM",
+          "vlm_status": "validated",
+          "vlm_raw_value": "MYR",
+          "patterns": [
+            "currency:unprinted_field_filled",
+            "currency:vlm_wrong",
+            "currency:ocr_false_positive_on_unprinted"
+          ]
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "12.50",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [
+            "line_of_field:total",
+            "field:total",
+            "same_as_vlm_field:tax",
+            "same_as_vlm_field:total"
+          ],
+          "source_lines": [
+            "TOTAL RM 12.50"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "extracted",
+          "vlm_raw_value": "12.50",
+          "patterns": [
+            "subtotal:unprinted_field_filled",
+            "subtotal:same_value_repeated_across_fields",
+            "subtotal:copied_from_other_field",
+            "subtotal:vlm_wrong"
+          ]
+        },
+        "tax": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "12.50",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [
+            "line_of_field:total",
+            "field:total",
+            "same_as_vlm_field:subtotal",
+            "same_as_vlm_field:total"
+          ],
+          "source_lines": [
+            "TOTAL RM 12.50"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "extracted",
+          "vlm_raw_value": "12.50",
+          "patterns": [
+            "tax:unprinted_field_filled",
+            "tax:same_value_repeated_across_fields",
+            "tax:copied_from_other_field",
+            "tax:vlm_wrong"
+          ]
+        },
+        "total": {
+          "ground_truth": "12.50",
+          "ocr_prediction": "12.50",
+          "vlm_prediction": "12.50",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [
+            "same_as_vlm_field:subtotal",
+            "same_as_vlm_field:tax"
+          ],
+          "source_lines": [
+            "TOTAL RM 12.50"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "12.50",
+          "vlm_status": "extracted",
+          "vlm_raw_value": "12.50",
+          "patterns": []
+        }
+      }
+    },
+    {
+      "document_id": "dev_invoice_form",
+      "document_type": "invoice",
+      "lines": [
+        "SENTOSA SUPPLIES PTE LTD",
+        "88 UJIAN ROAD, SINGAPORE",
+        "INVOICE NO: INV-2026-0042",
+        "INVOICE DATE: 31/01/2026",
+        "SUBTOTAL USD 1000.00",
+        "TAX USD 50.00",
+        "TOTAL USD 1050.00"
+      ],
+      "ocr_line_count": 7,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "SENTOSA SUPPLIES PTE LTD",
+          "ocr_prediction": "SENTOSA SUPPLIES PTE LTD",
+          "vlm_prediction": "SENTOSA SUPPLIES PTE LTD",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "SENTOSA SUPPLIES PTE LTD"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "SENTOSA SUPPLIES PTE LTD",
+          "patterns": []
+        },
+        "supplier_address": {
+          "ground_truth": "88 UJIAN ROAD, SINGAPORE",
+          "ocr_prediction": "88 UJIAN ROAD, SINGAPORE",
+          "vlm_prediction": "88 UJIAN ROAD, SINGAPORE",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "88 UJIAN ROAD, SINGAPORE"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "88 UJIAN ROAD, SINGAPORE",
+          "vlm_status": "validated",
+          "vlm_raw_value": "88 UJIAN ROAD, SINGAPORE",
+          "patterns": []
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "INV-2026-0042",
+          "ocr_prediction": "INV-2026-0042",
+          "vlm_prediction": "INV-2026-0042",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "INVOICE NO: INV-2026-0042"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "INV-2026-0042",
+          "vlm_status": "validated",
+          "vlm_raw_value": "INV-2026-0042",
+          "patterns": []
+        },
+        "document_date": {
+          "ground_truth": "2026-01-31",
+          "ocr_prediction": "2026-01-31",
+          "vlm_prediction": "2026-01-31",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "INVOICE DATE: 31/01/2026"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "31/01/2026",
+          "vlm_status": "validated",
+          "vlm_raw_value": "31/01/2026",
+          "patterns": []
+        },
+        "currency": {
+          "ground_truth": "USD",
+          "ocr_prediction": "USD",
+          "vlm_prediction": "MYR",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": false,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "USD",
+          "vlm_status": "validated",
+          "vlm_raw_value": "MYR",
+          "patterns": [
+            "currency:value_not_in_document",
+            "currency:vlm_wrong"
+          ]
+        },
+        "subtotal": {
+          "ground_truth": "1000.00",
+          "ocr_prediction": "1000.00",
+          "vlm_prediction": "1000.00",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "SUBTOTAL USD 1000.00"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "1000.00",
+          "vlm_status": "validated",
+          "vlm_raw_value": "1000.00",
+          "patterns": []
+        },
+        "tax": {
+          "ground_truth": "50.00",
+          "ocr_prediction": "50.00",
+          "vlm_prediction": "50.00",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "TAX USD 50.00"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "50.00",
+          "vlm_status": "validated",
+          "vlm_raw_value": "50.00",
+          "patterns": []
+        },
+        "total": {
+          "ground_truth": "1050.00",
+          "ocr_prediction": "1050.00",
+          "vlm_prediction": "1050.00",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "TOTAL USD 1050.00"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "1050.00",
+          "vlm_status": "validated",
+          "vlm_raw_value": "1050.00",
+          "patterns": []
+        }
+      }
+    },
+    {
+      "document_id": "dev_missing_number",
+      "document_type": "receipt",
+      "lines": [
+        "HARDWARE SHOP UJIAN",
+        "12 JALAN KEDAI",
+        "DATE: 28/02/2026",
+        "TOTAL 4.80"
+      ],
+      "ocr_line_count": 4,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "HARDWARE SHOP UJIAN",
+          "ocr_prediction": "HARDWARE SHOP UJIAN",
+          "vlm_prediction": "HARDWARE SHOP UJIAN",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "HARDWARE SHOP UJIAN"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "HARDWARE SHOP UJIAN",
+          "patterns": []
+        },
+        "supplier_address": {
+          "ground_truth": "12 JALAN KEDAI",
+          "ocr_prediction": "12 JALAN KEDAI",
+          "vlm_prediction": "12 JALAN KEDAI",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "12 JALAN KEDAI"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "12 JALAN KEDAI",
+          "vlm_status": "validated",
+          "vlm_raw_value": "12 JALAN KEDAI",
+          "patterns": []
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "28/02/2026",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [
+            "line_of_field:document_date"
+          ],
+          "source_lines": [
+            "DATE: 28/02/2026"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "28/02/2026",
+          "patterns": [
+            "invoice_or_receipt_number:unprinted_field_filled",
+            "invoice_or_receipt_number:copied_from_other_field",
+            "invoice_or_receipt_number:vlm_wrong"
+          ]
+        },
+        "document_date": {
+          "ground_truth": "2026-02-28",
+          "ocr_prediction": "2026-02-28",
+          "vlm_prediction": "2026-02-28",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "DATE: 28/02/2026"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "28/02/2026",
+          "vlm_status": "validated",
+          "vlm_raw_value": "28/02/2026",
+          "patterns": []
+        },
+        "currency": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "MYR",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": false,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "MYR",
+          "patterns": [
+            "currency:unprinted_field_filled",
+            "currency:vlm_wrong"
+          ]
+        },
+        "subtotal": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "4.80",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [
+            "line_of_field:total",
+            "field:total",
+            "same_as_vlm_field:tax",
+            "same_as_vlm_field:total"
+          ],
+          "source_lines": [
+            "TOTAL 4.80"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "extracted",
+          "vlm_raw_value": "4.80",
+          "patterns": [
+            "subtotal:unprinted_field_filled",
+            "subtotal:same_value_repeated_across_fields",
+            "subtotal:copied_from_other_field",
+            "subtotal:vlm_wrong"
+          ]
+        },
+        "tax": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "4.80",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [
+            "line_of_field:total",
+            "field:total",
+            "same_as_vlm_field:subtotal",
+            "same_as_vlm_field:total"
+          ],
+          "source_lines": [
+            "TOTAL 4.80"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "extracted",
+          "vlm_raw_value": "4.80",
+          "patterns": [
+            "tax:unprinted_field_filled",
+            "tax:same_value_repeated_across_fields",
+            "tax:copied_from_other_field",
+            "tax:vlm_wrong"
+          ]
+        },
+        "total": {
+          "ground_truth": "4.80",
+          "ocr_prediction": "4.80",
+          "vlm_prediction": "4.80",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [
+            "same_as_vlm_field:subtotal",
+            "same_as_vlm_field:tax"
+          ],
+          "source_lines": [
+            "TOTAL 4.80"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "4.80",
+          "vlm_status": "extracted",
+          "vlm_raw_value": "4.80",
+          "patterns": []
+        }
+      }
+    },
+    {
+      "document_id": "dev_thousands",
+      "document_type": "receipt",
+      "lines": [
+        "BULK TRADING BHD",
+        "LOT 9, JALAN GUDANG",
+        "RECEIPT NO: BT-2026-777",
+        "DATE: 10/12/2026",
+        "SUBTOTAL 1,200.00",
+        "TAX 34.50",
+        "TOTAL 1,234.50"
+      ],
+      "ocr_line_count": 7,
+      "fields": {
+        "supplier_name": {
+          "ground_truth": "BULK TRADING BHD",
+          "ocr_prediction": "BULK TRADING BHD",
+          "vlm_prediction": "BULK TRADING BHD",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "BULK TRADING BHD"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "BULK TRADING BHD",
+          "patterns": []
+        },
+        "supplier_address": {
+          "ground_truth": "LOT 9, JALAN GUDANG",
+          "ocr_prediction": "LOT 9, JALAN GUDANG",
+          "vlm_prediction": "LOT 9, JALAN GUDANG",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "LOT 9, JALAN GUDANG"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "LOT 9, JALAN GUDANG",
+          "vlm_status": "validated",
+          "vlm_raw_value": "LOT 9, JALAN GUDANG",
+          "patterns": []
+        },
+        "invoice_or_receipt_number": {
+          "ground_truth": "BT-2026-777",
+          "ocr_prediction": "BT-2026-777",
+          "vlm_prediction": "BT-2026-777",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "RECEIPT NO: BT-2026-777"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "BT-2026-777",
+          "vlm_status": "validated",
+          "vlm_raw_value": "BT-2026-777",
+          "patterns": []
+        },
+        "document_date": {
+          "ground_truth": "2026-12-10",
+          "ocr_prediction": "2026-12-10",
+          "vlm_prediction": "2026-12-10",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "DATE: 10/12/2026"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "10/12/2026",
+          "vlm_status": "validated",
+          "vlm_raw_value": "10/12/2026",
+          "patterns": []
+        },
+        "currency": {
+          "ground_truth": null,
+          "ocr_prediction": null,
+          "vlm_prediction": "MYR",
+          "ocr_correct": true,
+          "vlm_correct": false,
+          "hallucinated": true,
+          "false_positive_on_unprinted": true,
+          "copied_from": [],
+          "source_lines": [],
+          "value_present_in_document": false,
+          "ground_truth_present_in_document": null,
+          "ocr_detected_ground_truth_text": null,
+          "ocr_raw_value": null,
+          "vlm_status": "validated",
+          "vlm_raw_value": "MYR",
+          "patterns": [
+            "currency:unprinted_field_filled",
+            "currency:vlm_wrong"
+          ]
+        },
+        "subtotal": {
+          "ground_truth": "1200.00",
+          "ocr_prediction": "1200.00",
+          "vlm_prediction": "1200.00",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "SUBTOTAL 1,200.00"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "1,200.00",
+          "vlm_status": "validated",
+          "vlm_raw_value": "1,200.00",
+          "patterns": []
+        },
+        "tax": {
+          "ground_truth": "34.50",
+          "ocr_prediction": "34.50",
+          "vlm_prediction": "34.50",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "TAX 34.50"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "34.50",
+          "vlm_status": "validated",
+          "vlm_raw_value": "34.50",
+          "patterns": []
+        },
+        "total": {
+          "ground_truth": "1234.50",
+          "ocr_prediction": "1234.50",
+          "vlm_prediction": "1234.50",
+          "ocr_correct": true,
+          "vlm_correct": true,
+          "hallucinated": false,
+          "false_positive_on_unprinted": false,
+          "copied_from": [],
+          "source_lines": [
+            "TOTAL 1,234.50"
+          ],
+          "value_present_in_document": true,
+          "ground_truth_present_in_document": true,
+          "ocr_detected_ground_truth_text": true,
+          "ocr_raw_value": "1,234.50",
+          "vlm_status": "validated",
+          "vlm_raw_value": "1,234.50",
+          "patterns": []
+        }
+      }
+    }
+  ]
+}
