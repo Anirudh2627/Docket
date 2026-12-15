@@ -57,11 +57,13 @@ from app.common.normalization import (
 from app.evaluation.normalizers import values_match
 from app.extraction.base import ExtractionBackend, ExtractionOutput
 from app.extraction.rule_based import (
+    _ADDRESS_HINT_RE,
     _AMOUNT_TOKEN_RE,
     _CURRENCY_LINE_RE,
     _DATE_KEYWORD_RE,
     _DATE_SHAPE_RE,
     _HASH_NO_RE,
+    _POSTCODE_RE,
     _RECEIPT_NO_RE,
     _SUBTOTAL_RE,
     _TAX_RE,
@@ -192,6 +194,12 @@ def check_field_assignment(
                 or _HASH_NO_RE.search(line)
             ):
                 return "non_address_line_matched"
+            has_address_hint = bool(_ADDRESS_HINT_RE.search(line)) or (
+                bool(_POSTCODE_RE.search(ref.text))
+                and ("," in ref.text or len(ref.text) >= 12)
+            )
+            if not has_address_hint:
+                return "text_has_no_address_hint"
         return None
 
     if field == "invoice_or_receipt_number":
@@ -441,7 +449,7 @@ class VlmOcrAssistedExtractor(ExtractionBackend):
         cfg = self.config
         refs = _collect_ocr_refs(ocr)
         evidence_lines, field_hints, selected_refs = _select_evidence_lines(refs)
-        prompt = build_ocr_assisted_prompt(evidence_lines, field_hints)
+        prompt = build_ocr_assisted_prompt([text for _line_id, text in evidence_lines])
         prompt_hash = prompt_sha256(prompt)
 
         page_paths = list(ingested.page_image_paths[: cfg.pages])

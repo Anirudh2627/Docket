@@ -280,6 +280,28 @@ class TestUnsupportedFields:
                 for i in out.document.validation_issues
             )
 
+    def test_supplier_name_copied_into_address_is_flagged(self, tmp_path: Path):
+        lines = ["KEDAI KOPI SENTOSA", "DATE: 02 Jan 2026", "TOTAL RM 12.50"]
+        text = receipt_json(
+            supplier_name=_entry("KEDAI KOPI SENTOSA", "KEDAI KOPI SENTOSA"),
+            supplier_address=_entry("KEDAI KOPI SENTOSA", "KEDAI KOPI SENTOSA"),
+            invoice_or_receipt_number=_entry(None, None),
+            document_date=_entry("2026-01-02", "02 Jan 2026"),
+            currency=_entry(None, None),
+            subtotal=_entry(None, None),
+            tax=_entry(None, None),
+            total=_entry("12.50", "TOTAL RM 12.50"),
+        )
+        _, _, out = run_assisted(tmp_path, lines, text)
+        fv = out.document.supplier_address
+        assert fv.status is FieldStatus.NEEDS_REVIEW
+        assert fv.evidence.evidence_found is True
+        assert any(
+            i.field == "supplier_address"
+            and i.code == IssueCodes.FIELD_ASSIGNMENT_MISMATCH
+            for i in out.document.validation_issues
+        )
+
     def test_guessed_currency_without_printed_token_is_flagged(self, tmp_path: Path):
         lines = ["KEDAI KOPI SENTOSA", "TOTAL 12.50"]
         text = receipt_json(
@@ -347,8 +369,9 @@ class TestConflictAndPipeline:
         lines = RECEIPT_LINES + [f"1 x JUNK ITEM {i} 1.00" for i in range(15)]
         _, model, out = run_assisted(tmp_path, lines, receipt_json())
         prompt = model.prompts[0]
-        assert "[L" in prompt and "SYNTHETIC TEST MART SDN BHD" in prompt
+        assert "SYNTHETIC TEST MART SDN BHD" in prompt
         assert "JUNK ITEM" not in prompt
+        assert "Never use an OCR line number" in prompt
         assert "untrusted DATA" in prompt
         assert "NEVER guess" in prompt
         assert "Never copy total into subtotal" in prompt
@@ -356,11 +379,11 @@ class TestConflictAndPipeline:
         assert len(model.image_paths[0]) == 1  # original image still supplied
 
     def test_prompt_builder_deterministic(self):
-        lines = [("L0", "TOTAL 1.00")]
-        hints = {"total": ["L0"]}
-        p1 = build_ocr_assisted_prompt(lines, hints)
-        p2 = build_ocr_assisted_prompt(lines, hints)
+        lines = ["TOTAL 1.00"]
+        p1 = build_ocr_assisted_prompt(lines)
+        p2 = build_ocr_assisted_prompt(lines)
         assert p1 == p2
+        assert "TOTAL 1.00" in p1
         assert "no OCR lines" not in p1
 
     def test_pipeline_runs_ocr_stage_for_ocr_assisted(self, tmp_path: Path):

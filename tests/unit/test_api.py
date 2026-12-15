@@ -430,3 +430,43 @@ class TestExtractorSelection:
         assert extractor.config.device == "auto"
         # lazy: importing the API must never download or load weights
         assert extractor.model.loaded is False
+
+    def test_ocr_assisted_selected_and_evidence_serialized(
+        self, tmp_path: Path, monkeypatch
+    ):
+        monkeypatch.setenv("DOCKET_EXTRACTOR", "vlm_ocr_assisted")
+        monkeypatch.setenv("DOCKET_VLM_MODEL_ID", "fake/model")
+        monkeypatch.setenv("DOCKET_VLM_DEVICE", "cpu")
+        svc = self._service(tmp_path, monkeypatch)
+        extractor = svc._pipeline.extractor
+        assert extractor.name == "vlm_ocr_assisted"
+        assert extractor.requires_ocr is True
+        assert extractor.config.model_id == "fake/model"
+        assert extractor.model.loaded is False
+
+        # Existing extraction endpoint returns optional evidence keys without a
+        # schema break: an old document (no source_type/evidence_found) loads.
+        svc.config.pipeline.ocr_engine = StubOcrEngine(
+            pages=[[(line, 0.95) for line in RECEIPT_LINES]]
+        )
+        from app.common.contracts import ExtractedDocument
+
+        old_payload = {
+            "document_id": "file:old:1",
+            "metadata": {"backend": "rule_based", "is_ground_truth": False},
+            "total": {
+                "status": "validated",
+                "value": "39.96",
+                "raw_value": "39.96",
+                "evidence": {"method": "rule_based:v0.1.0", "locator": "p0:l12"},
+            },
+        }
+        doc = ExtractedDocument.model_validate(old_payload)
+        svc.store.save_document(
+            doc.document_id, "job-old", doc.model_dump_json(), {}, None
+        )
+        data = svc.get_extraction(doc.document_id)
+        assert data["extraction"]["total"]["value"] == "39.96"
+        ev = data["extraction"]["total"]["evidence"]
+        assert "source_type" in ev and ev["source_type"] is None
+        assert "evidence_found" in ev and ev["evidence_found"] is None
