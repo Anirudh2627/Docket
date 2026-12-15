@@ -197,6 +197,21 @@ class TestMoneyZeroDecimalIDR:
         r = parse_money("29.50", policy=self.IDR)
         assert not r.ok and r.error and "zero_decimal" in r.error
 
+    def test_explicit_zero_minor_units_accepted(self):
+        # Real CORD annotations contain "58000.00" / "70000.00". A zero
+        # fraction is exact, not a guess; non-zero fractions stay rejected.
+        for raw in ("58000.00", "70000.00"):
+            r = parse_money(raw, policy=self.IDR)
+            assert r.ok and r.amount == Decimal(raw.split(".")[0])
+
+    def test_currency_token_period_is_punctuation(self):
+        # Real CORD annotation shape: "Rp. 35.000".
+        r = parse_money("Rp. 35.000", policy=self.IDR)
+        assert r.ok and r.amount == Decimal("35000") and r.currency == "IDR"
+        # A period directly before digits is not stripped as punctuation.
+        usd = parse_money("$0.50")
+        assert usd.ok and usd.amount == Decimal("0.50")
+
     def test_inconsistent_grouping_rejected(self):
         r = parse_money("1.25.000", policy=self.IDR)
         assert not r.ok and r.error == "inconsistent_thousands_grouping"

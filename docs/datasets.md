@@ -7,13 +7,17 @@ Raw datasets are never committed to Git (`data/`, `datasets/` are gitignored).
 | Dataset | Task | Size | License | Adapter | Status |
 |---|---|---|---|---|---|
 | SROIE (ICDAR 2019) | Receipt key-information extraction | 1000 images (600 train / 400 test); the widely used corrected mirror has 973 usable receipts | Competition data, research use; mirror code MIT | `SroieAdapter` | implemented, fixture-tested |
-| CORD v2 | Receipt post-OCR parsing | 1000 receipts (800 train / 100 valid / 100 test) | **CC BY 4.0** (attribution required) | `CordAdapter` | implemented, fixture-tested |
+| CORD v2 | Receipt post-OCR parsing | 1000 receipts (800 train / 100 valid / 100 test) | **CC BY 4.0** (attribution required) | `CordAdapter` | implemented, fixture-tested, audited on 300 real documents |
 | FUNSD | Form understanding | 199 forms | Non-commercial research/educational use only | — | deferred (separate experiment, not receipt extraction) |
+| DocILE | Invoice key-information + line items | 6,680 annotated + 100k synthetic + ~1M unlabeled | Research access request; competition rules | — | deferred (access/token, invoice focus) |
+| MIDD | Multi-layout invoice NER | 630 invoice PDFs | CC BY 4.0 | — | deferred (PDF invoices, not receipts) |
 
 Sources:
 - SROIE: https://rrc.cvc.uab.es/?ch=13 ; mirror: https://github.com/zzzDavid/ICDAR-2019-SROIE ; Kaggle mirror "sroie datasetv2" (973 receipts)
 - CORD: https://github.com/clovaai/cord ; HF mirror `naver-clova-ix/cord-v2`
 - FUNSD: https://guillaumejaume.github.io/FUNSD/
+- DocILE: https://docile.rossum.ai/ (dataset access request; research purposes)
+- MIDD: https://doi.org/10.5281/zenodo.5113009 (CC BY 4.0)
 
 ---
 
@@ -70,14 +74,18 @@ Known limitations:
 
 ## CORD field mapping
 
-Annotated fields: `currency` (dataset-level documentation, see below),
-`subtotal`, `tax`, `service_charge`, `discount_total`, `other_adjustments`,
-`total`, `line_items`.
+Annotated fields: `subtotal`, `tax`, `service_charge`, `discount_total`,
+`other_adjustments`, `total`, `line_items`. CORD does **not** annotate currency
+per document; `currency = "IDR"` is kept as a dataset-level hint with evidence
+`method="dataset_documentation"`, but it is **not** in `annotated_fields` and
+evaluation skips it. Supplier, address, date, and receipt number are also
+unannotated and stay outside the scored fields.
 
 | CORD `gt_parse` path | Docket field | Notes |
 |---|---|---|
+| `menu` (list **or** single object) | `line_items` | Real CORD uses a list for multi-item receipts and a single object for one-item receipts; both are valid. |
 | `menu[].nm` | `line_items[].description` | |
-| `menu[].cnt` | `line_items[].quantity` | `"1 x"` → `1`; unparseable ⇒ None + warning issue |
+| `menu[].cnt` | `line_items[].quantity` | `"1 x"` / `"1x"` → `1`; unparseable ⇒ None + warning issue |
 | `menu[].unitprice` | `line_items[].unit_price` | when present |
 | `menu[].price` | `line_items[].line_total` | falls back to `itemsubtotal` if `price` absent |
 | `sub_total.subtotal_price` | `subtotal` | |
@@ -86,7 +94,7 @@ Annotated fields: `currency` (dataset-level documentation, see below),
 | `sub_total.discount_price` | `discount_total` | |
 | `sub_total.etc` | `other_adjustments` | signed as annotated (e.g. `-45`) |
 | `total.total_price` | `total` | |
-| (dataset documentation) | `currency = "IDR"` | evidence `method="dataset_documentation"`; CORD is defined as Indonesian receipts. This is a documented dataset-level fact, not a per-document guess. |
+| (dataset documentation) | `currency = "IDR"` | evidence `method="dataset_documentation"`; kept as a hint, **not** scored as per-document ground truth. |
 
 Arithmetic identity verified on a real sample during reconnaissance:
 `subtotal + service_price + tax_price + etc == total_price`. The Milestone 2
@@ -95,6 +103,10 @@ arithmetic validator must therefore include `service_charge` and
 
 Preserved-but-unmapped annotations (audit trail in `metadata.extra` +
 warning issues):
+- `menu[].discountprice`, `menu[].num`, `menu[].vatyn`, `menu[].sub` →
+  preserved in `line_items[].raw`; keys are listed in
+  `extra["unmapped_menu_entry_keys"]` with a warning. Submenus are not
+  expanded into separate line items.
 - `void_menu` → `extra["void_menu"]` (cancelled items; excluded from
   `line_items` so they cannot pollute subtotal arithmetic).
 - `sub_total.othersvc_price` → `extra["unmapped_sub_total"]`. It is an
@@ -111,13 +123,20 @@ Known limitations:
   `payment_info` classes were removed from the public release for legal
   reasons. Those fields stay MISSING and outside `annotated_fields`.
 - Amounts are IDR strings with `,` or `.` thousands separators and **no minor
-  unit**; real data contains artifacts like `"40,000."`. The zero-decimal IDR
-  parse policy handles these and *rejects* (rather than guesses) shapes with no
-  valid IDR reading, e.g. `"29.50"`.
+  unit**; real data contains artifacts like `"40,000."`, `"Rp. 35.000"`,
+  `"58000.00"`, and malformed `"Rp 57,0000"`. The zero-decimal IDR parse
+  policy handles the first three (a `.00` fraction is exact zero minor units)
+  and *rejects* rather than guesses non-zero fractions (`"29.50"`) and
+  inconsistent grouping.
+- Some `total_price` annotations are lists (`["55,834", "55,800"]`) or absent
+  while `cashprice`/`changeprice` exist. The adapter marks these GT values
+  invalid or missing; evaluation reports them as GT-unparseable or
+  annotated-absent, never as a guessed total.
 - The original train/valid/test split is recorded in
-  `metadata.extra["original_split"]` for reference. Docket generates its own
-  splits; experiments that fine-tune external models on CORD's original train
-  split must respect it to avoid leakage (flagged in the split manifest).
+  `metadata.extra["original_split"]` for reference. Sprint 5 preserves the
+  official split: official train is development, official validation is
+  held-out evaluation, and the official test split is sealed and not
+  downloaded. See `reports/sprint5_cord/README.md`.
 - Images are PNG; annotation JSONs pair with images by file stem in any
   directory nesting.
 

@@ -5,6 +5,7 @@ official HF mirror during Milestone 0 (amounts like "75,000", "40,000.",
 "-45"; cnt like "1 x"; void_menu; meta block).
 """
 
+import json
 from decimal import Decimal
 from pathlib import Path
 
@@ -63,14 +64,17 @@ class TestCleanRecord:
         s += gt.other_adjustments.value
         assert s == gt.total.value
 
-    def test_currency_from_dataset_documentation(self, records):
+    def test_currency_is_documented_hint_not_scored_ground_truth(self, records):
         _, recs = records
         gt = recs["cord:receipt_9001"].ground_truth
         assert gt.currency.status is FieldStatus.VALIDATED
         assert gt.currency.value == "IDR"
         assert gt.currency.evidence is not None
         assert gt.currency.evidence.method == "dataset_documentation"
-        assert "currency" in gt.metadata.annotated_fields
+        # CORD does not annotate currency per document: keep the dataset-level
+        # hint, but do not score it as ground truth.
+        assert "currency" not in gt.metadata.annotated_fields
+        assert gt.metadata.extra["dataset_level_currency"] == "IDR"
 
     def test_unannotated_fields_missing(self, records):
         _, recs = records
@@ -166,3 +170,59 @@ class TestMessyRecord:
             i for i in r.ground_truth.validation_issues if i.code == IssueCodes.MISSING_SOURCE_FILE
         ]
         assert len(warns) == 1 and warns[0].severity is IssueSeverity.WARNING
+
+
+class TestRealAnnotationShapes:
+    """Shapes observed in the official validation parquet, not the fixture."""
+
+    @staticmethod
+    def _write_record(root: Path, *, menu: object, extra_item: bool = False) -> None:
+        from PIL import Image
+
+        ann = root / "annotations"
+        img = root / "images"
+        ann.mkdir(parents=True)
+        img.mkdir(parents=True)
+        entry = {"nm": "Kopi Susu", "cnt": "1", "price": "23.000"}
+        if extra_item:
+            entry.update({"discountprice": "2.000", "num": "1", "vatyn": "Tax Included"})
+        if isinstance(menu, dict):
+            menu = {**menu, **{k: v for k, v in entry.items() if k not in menu}}
+        payload = {
+            "meta": {"split": "valid", "image_size": {"width": 10, "height": 10}},
+            "gt_parse": {"menu": menu, "total": {"total_price": "23.000"}},
+        }
+        (ann / "cord_valid_s0_00001.json").write_text(
+            json.dumps(payload), encoding="utf-8"
+        )
+        Image.new("RGB", (10, 10), "white").save(img / "cord_valid_s0_00001.png")
+
+    def test_single_object_menu_is_one_line_item(self, tmp_path: Path):
+        self._write_record(
+            tmp_path, menu={"nm": "Kopi Susu", "cnt": "1", "price": "23.000"}
+        )
+        recs = CordAdapter().load_all(tmp_path)
+        gt = recs[0].ground_truth
+        assert gt.line_items.status is FieldStatus.VALIDATED
+        assert len(gt.line_items.value) == 1
+        assert gt.line_items.value[0].description == "Kopi Susu"
+        assert gt.line_items.value[0].line_total == Decimal("23000")
+
+    def test_unmapped_item_keys_preserved_in_raw_and_flagged(self, tmp_path: Path):
+        self._write_record(
+            tmp_path,
+            menu={"nm": "Kopi Susu", "cnt": "1", "price": "23.000"},
+            extra_item=True,
+        )
+        gt = CordAdapter().load_all(tmp_path)[0].ground_truth
+        raw = gt.line_items.value[0].raw
+        assert raw["discountprice"] == "2.000"
+        assert raw["num"] == "1"
+        assert raw["vatyn"] == "Tax Included"
+        assert gt.metadata.extra["unmapped_menu_entry_keys"] == [
+            "discountprice", "num", "vatyn"
+        ]
+        assert any(
+            i.code == IssueCodes.UNMAPPED_ANNOTATION and i.field == "line_items"
+            for i in gt.validation_issues
+        )

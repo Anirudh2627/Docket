@@ -147,7 +147,13 @@ def evaluate_pairs(
             rec["field_issue_codes"] = issues_by_field.get(name, [])
             ev = getattr(pair.prediction, name).evidence if pair.prediction else None
             rec["pred_evidence"] = (
-                {"ocr_confidence": ev.ocr_confidence, "has_source_text": ev.source_text is not None}
+                {
+                    "ocr_confidence": ev.ocr_confidence,
+                    "has_source_text": ev.source_text is not None,
+                    "evidence_found": ev.evidence_found,
+                    "source_type": ev.source_type,
+                    "locator": ev.locator,
+                }
                 if ev is not None
                 else None
             )

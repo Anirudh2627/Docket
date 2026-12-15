@@ -214,6 +214,11 @@ def _detect_leading_currency(s: str) -> tuple[str | None, bool, str, str | None]
     for token in sorted((*_CURRENCY_TOKENS, *_AMBIGUOUS_TOKENS), key=len, reverse=True):
         if t.startswith(token):
             rest = t[len(token) :].strip()
+            # "Rp. 35.000" / "RM. 9.00": a period after the currency token is
+            # punctuation, not a decimal point. Only strip it when whitespace
+            # follows, so "$.50" keeps its decimal meaning.
+            if rest.startswith(". ") or rest.startswith(".\t"):
+                rest = rest[1:].strip()
             if rest and (rest[0].isdigit() or rest[0] in "(.-+"):
                 if token in _AMBIGUOUS_TOKENS:
                     return rest, True, token, None
@@ -222,6 +227,8 @@ def _detect_leading_currency(s: str) -> tuple[str | None, bool, str, str | None]
     for token in sorted((*_CURRENCY_TOKENS, *_AMBIGUOUS_TOKENS), key=len, reverse=True):
         if upper.startswith(token) and token.isalpha():
             rest = t[len(token) :].strip()
+            if rest.startswith(". ") or rest.startswith(".\t"):
+                rest = rest[1:].strip()
             if rest and (rest[0].isdigit() or rest[0] in "(.-+"):
                 if token in _AMBIGUOUS_TOKENS:
                     return rest, True, token, None
@@ -429,9 +436,13 @@ def parse_money(raw: str | None, *, policy: MoneyParsePolicy | None = None) -> M
                     if len(tail) == 3:
                         # IDR-style: separators group thousands; no minor unit.
                         int_part = head + tail
+                    elif tail == "00":
+                        # Explicit zero minor units ("58000.00"): exact, not a
+                        # guess. Non-zero fractions stay rejected below.
+                        int_part = head
                     else:
-                        # A 1-2 digit fraction has no valid reading in a
-                        # zero-decimal currency; refuse instead of guessing.
+                        # A 1-2 digit non-zero fraction has no valid reading in
+                        # a zero-decimal currency; refuse instead of guessing.
                         return MoneyParseResult(
                             amount=None,
                             error=f"zero_decimal_currency_with_fraction:{text!r}",

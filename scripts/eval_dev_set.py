@@ -202,6 +202,101 @@ def _route_record(document: Any) -> dict[str, Any]:
     return result.to_dict()
 
 
+def summarize_fields(results: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Field metrics with one explicit denominator per rate.
+
+    ``accuracy_all_slots`` counts GT-absent slots (correct when no value was
+    predicted, wrong when a value was predicted). This is the same taxonomy
+    as ``app.evaluation.metrics``. ``accuracy_present_only`` is kept for
+    comparison with the Sprint 4 report, but it is not the headline metric:
+    it silently excludes false positives on GT-null fields.
+    """
+    field_stats: dict[str, Any] = {}
+    for field in FIELDS:
+        compared = correct = invalid = missing = false_positive = 0
+        gt_absent = gt_absent_correct = missing_gt_present = 0
+        needs_review = ev_true = ev_false = ev_none = 0
+        for r in results:
+            f = r["fields"].get(field)
+            if not f:
+                continue
+            if f["match"] in (True, False):
+                compared += 1
+                correct += int(f["match"] is True)
+            if f["match"] == "false_positive":
+                false_positive += 1
+                gt_absent += 1
+            elif f["match"] == "not_printed":
+                gt_absent += 1
+                gt_absent_correct += 1
+            if f["ground_truth"] is not None and f["predicted"] is None:
+                missing_gt_present += 1
+            if f["status"] == "extracted_invalid":
+                invalid += 1
+            elif f["status"] == "missing":
+                missing += 1
+            if f["status"] == "needs_review":
+                needs_review += 1
+            ev = f.get("evidence") or {}
+            ef = ev.get("evidence_found")
+            if ef is True:
+                ev_true += 1
+            elif ef is False:
+                ev_false += 1
+            else:
+                ev_none += 1
+        scored = compared + gt_absent
+        precision_den = compared + false_positive
+        field_stats[field] = {
+            "compared_gt_present": compared,
+            "gt_absent_slots": gt_absent,
+            "scored_slots": scored,
+            "correct": correct,
+            "accuracy": round((correct + gt_absent_correct) / scored, 3) if scored else None,
+            "accuracy_present_only": round(correct / compared, 3) if compared else None,
+            "precision": round(correct / precision_den, 3) if precision_den else None,
+            "precision_denominator": precision_den,
+            "recall": round(correct / compared, 3) if compared else None,
+            "recall_denominator": compared,
+            "false_positive_on_unprinted": false_positive,
+            "invalid": invalid,
+            "missing": missing,
+            "missing_gt_present": missing_gt_present,
+            "needs_review": needs_review,
+            "evidence_found_true": ev_true,
+            "evidence_found_false": ev_false,
+            "evidence_not_checked": ev_none,
+        }
+
+    gt_present = sum(s["compared_gt_present"] for s in field_stats.values())
+    gt_absent = sum(s["gt_absent_slots"] for s in field_stats.values())
+    correct = sum(s["correct"] for s in field_stats.values())
+    false_positive = sum(s["false_positive_on_unprinted"] for s in field_stats.values())
+    missing = sum(s["missing_gt_present"] for s in field_stats.values())
+    scored = gt_present + gt_absent
+    overall = {
+        "gt_present_slots": gt_present,
+        "gt_absent_slots": gt_absent,
+        "scored_slots": scored,
+        "correct": correct,
+        "false_positive_on_unprinted": false_positive,
+        "missing_predictions": missing,
+        "accuracy_all_slots": (
+            round((correct + gt_absent - false_positive) / scored, 3) if scored else None
+        ),
+        "accuracy_present_only": round(correct / gt_present, 3) if gt_present else None,
+        "precision": (
+            round(correct / (gt_present + false_positive), 3)
+            if (gt_present + false_positive)
+            else None
+        ),
+        "precision_denominator": gt_present + false_positive,
+        "recall": round(correct / gt_present, 3) if gt_present else None,
+        "recall_denominator": gt_present,
+    }
+    return field_stats, overall
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -306,57 +401,11 @@ def main(argv: list[str] | None = None) -> int:
             f"route={record['routing']['decision']})"
         )
 
-    field_stats = {}
-    for field in FIELDS:
-        compared = correct = invalid = missing = false_positive = 0
-        needs_review = ev_true = ev_false = ev_none = 0
-        for r in results:
-            f = r["fields"].get(field)
-            if not f:
-                continue
-            if f["match"] in (True, False):
-                compared += 1
-                correct += int(f["match"] is True)
-            if f["match"] == "false_positive":
-                false_positive += 1
-            if f["status"] == "extracted_invalid":
-                invalid += 1
-            elif f["status"] == "missing":
-                missing += 1
-            if f["status"] == "needs_review":
-                needs_review += 1
-            ev = f.get("evidence") or {}
-            ef = ev.get("evidence_found")
-            if ef is True:
-                ev_true += 1
-            elif ef is False:
-                ev_false += 1
-            else:
-                ev_none += 1
-        field_stats[field] = {
-            "compared": compared,
-            "correct": correct,
-            "accuracy": round(correct / compared, 3) if compared else None,
-            "false_positive_on_unprinted": false_positive,
-            "invalid": invalid,
-            "missing": missing,
-            "needs_review": needs_review,
-            "evidence_found_true": ev_true,
-            "evidence_found_false": ev_false,
-            "evidence_not_checked": ev_none,
-        }
-
-    gt_null_slots = gt_present_slots = false_positives = missing_predictions = 0
-    for r in results:
-        for f in r["fields"].values():
-            if f["ground_truth"] is None:
-                gt_null_slots += 1
-                if f["predicted"] is not None:
-                    false_positives += 1
-            else:
-                gt_present_slots += 1
-                if f["predicted"] is None:
-                    missing_predictions += 1
+    field_stats, overall = summarize_fields(results)
+    gt_null_slots = overall["gt_absent_slots"]
+    gt_present_slots = overall["gt_present_slots"]
+    false_positives = overall["false_positive_on_unprinted"]
+    missing_predictions = overall["missing_predictions"]
 
     routing_docs = {
         "auto_approve": 0,
@@ -417,13 +466,11 @@ def main(argv: list[str] | None = None) -> int:
         "documents": len(results),
         "schema_valid_documents": sum(bool(r.get("schema_valid")) for r in results),
         "field_level": field_stats,
-        "field_accuracy_overall": (
-            round(
-                sum(s["correct"] for s in field_stats.values())
-                / max(1, sum(s["compared"] for s in field_stats.values())),
-                3,
-            )
-        ),
+        "field_accuracy_overall": overall["accuracy_all_slots"],
+        "field_accuracy_present_only": overall["accuracy_present_only"],
+        "field_precision_overall": overall["precision"],
+        "field_recall_overall": overall["recall"],
+        "field_denominators": overall,
         "hallucination": {
             "false_positive_on_unprinted": false_positives,
             "unprinted_gt_slots": gt_null_slots,
@@ -476,7 +523,10 @@ def main(argv: list[str] | None = None) -> int:
         f"- Extractor: `{extractor.name}` v{extractor.version}",
         f"- Documents: {summary['documents']} (invented receipts, not a benchmark)",
         f"- Document exact match: {summary['documents_exact_match']}/{summary['documents']}",
-        f"- Field accuracy (compared fields only): {summary['field_accuracy_overall']}",
+        f"- Field accuracy (all annotated slots): {summary['field_accuracy_overall']}",
+        f"- Field accuracy (GT-present slots only, Sprint 4 convention): "
+        f"{summary['field_accuracy_present_only']}",
+        f"- Field precision (all produced values): {summary['field_precision_overall']}",
         f"- Schema-valid documents: {summary['schema_valid_documents']}/{summary['documents']}",
         f"- Hallucination rate (unprinted slots): {summary['hallucination']['rate']} "
         f"({false_positives}/{gt_null_slots})",
@@ -486,15 +536,17 @@ def main(argv: list[str] | None = None) -> int:
         f"- Memory: peak RSS {summary['memory']['peak_process_rss_mb']} MB, "
         f"accelerator {summary['memory']['accelerator_peak_mb']} MB ({device})",
         "",
-        "| Field | Compared | Correct | Accuracy | False positive | Invalid "
-        "| Missing | Needs review |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Field | GT present | GT absent | Correct | Accuracy (all) "
+        "| Accuracy (present) | Precision | False positive | Invalid | Missing "
+        "| Needs review |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for name, s in field_stats.items():
         lines.append(
-            f"| {name} | {s['compared']} | {s['correct']} | {s['accuracy']} | "
-            f"{s['false_positive_on_unprinted']} | {s['invalid']} | {s['missing']} | "
-            f"{s['needs_review']} |"
+            f"| {name} | {s['compared_gt_present']} | {s['gt_absent_slots']} | "
+            f"{s['correct']} | {s['accuracy']} | {s['accuracy_present_only']} | "
+            f"{s['precision']} | {s['false_positive_on_unprinted']} | {s['invalid']} | "
+            f"{s['missing']} | {s['needs_review']} |"
         )
     lines += [
         "",

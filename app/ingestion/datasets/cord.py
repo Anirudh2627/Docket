@@ -50,7 +50,6 @@ from app.ingestion.datasets.base import (
 __all__ = ["CordAdapter"]
 
 ANNOTATED_FIELDS = (
-    "currency",
     "subtotal",
     "tax",
     "service_charge",
@@ -221,6 +220,9 @@ class CordAdapter(DatasetAdapter):
         if "image_size" in meta:
             extra["image_size"] = meta.get("image_size")
 
+        # CORD does not annotate currency per document. Keep the documented
+        # dataset-level fact as a hint, but do not score it as ground truth:
+        # it is not in annotated_fields (see docs/datasets.md).
         currency = FieldValue.validated(
             "IDR",
             raw_value="IDR",
@@ -230,6 +232,7 @@ class CordAdapter(DatasetAdapter):
                 source_text="CORD is defined as Indonesian receipts",
             ),
         )
+        extra["dataset_level_currency"] = "IDR"
 
         source_paths = (gt_path, image_path) if image_path else (gt_path,)
         if image_path is None:
@@ -278,23 +281,34 @@ class CordAdapter(DatasetAdapter):
         self, gt_parse: dict[str, Any], *, issues: list[ValidationIssue], extra: dict[str, Any]
     ) -> FieldValue:
         menu = gt_parse.get("menu")
-        if not isinstance(menu, list) or not menu:
+        # Real CORD data uses a list for multi-item receipts and a single
+        # object for one-item receipts (46/100 validation receipts). Both are
+        # valid annotations; never drop the single-object shape.
+        if isinstance(menu, dict):
+            entries = [menu]
+        elif isinstance(menu, list):
+            entries = menu
+        else:
+            entries = []
+        if not entries:
             return FieldValue.missing()
 
         items: list[LineItem] = []
         subitem_entries = 0
-        for entry in menu:
+        unmapped_keys: set[str] = set()
+        for entry in entries:
             if not isinstance(entry, dict):
                 continue
             if any(str(key).startswith("sub_") for key in entry):
                 subitem_entries += 1
+            unmapped_keys.update(
+                str(key) for key in entry if key not in _RAW_ITEM_KEYS
+            )
             description = normalize_whitespace(_as_text(entry.get("nm")) or "") or None
             quantity, unit_price, line_total = self._item_amounts(entry, issues=issues)
-            raw = {
-                key: _as_text(entry[key]) or ""
-                for key in _RAW_ITEM_KEYS
-                if key in entry
-            }
+            # Preserve every annotation key, not only the mapped ones, so the
+            # audit trail is complete (e.g. discountprice, num, vatyn, sub).
+            raw = {str(key): _as_text(value) or "" for key, value in entry.items()}
             items.append(
                 LineItem(
                     description=description,
@@ -314,6 +328,19 @@ class CordAdapter(DatasetAdapter):
                     message=(
                         f"{subitem_entries} menu entr(y/ies) contain sub_* submenu keys; "
                         "submenus are not expanded into separate line items"
+                    ),
+                    severity=IssueSeverity.WARNING,
+                )
+            )
+        if unmapped_keys:
+            extra["unmapped_menu_entry_keys"] = sorted(unmapped_keys)
+            issues.append(
+                ValidationIssue(
+                    field="line_items",
+                    code=IssueCodes.UNMAPPED_ANNOTATION,
+                    message=(
+                        "menu entries contain annotation keys not modeled as fields: "
+                        f"{sorted(unmapped_keys)} (preserved in line_items[].raw)"
                     ),
                     severity=IssueSeverity.WARNING,
                 )
