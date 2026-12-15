@@ -140,6 +140,8 @@ def _field_evidence(field_name: str, model_id: str) -> FieldEvidence:
         method=f"vlm_json:{model_id}",
         locator=f"json:{field_name}",
         source_text=None,  # image-native backend: no OCR span exists
+        source_type="vlm",
+        evidence_found=None,  # no OCR text to check against; not "verified"
         ocr_confidence=None,  # never fabricated from a model lacking it
     )
 

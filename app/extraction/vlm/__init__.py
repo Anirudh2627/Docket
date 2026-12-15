@@ -11,16 +11,23 @@ from app.extraction.vlm.backend import (
     VlmJsonExtractor,
     VlmModel,
 )
+from app.extraction.vlm.ocr_assisted import VlmOcrAssistedExtractor
 from app.extraction.vlm.parsing import VlmOutputParseError, parse_vlm_output
-from app.extraction.vlm.prompts import PROMPT_VERSION, build_extraction_prompt
+from app.extraction.vlm.prompts import (
+    OCR_ASSISTED_PROMPT_VERSION,
+    PROMPT_VERSION,
+    build_extraction_prompt,
+)
 
 __all__ = [
+    "OCR_ASSISTED_PROMPT_VERSION",
     "PROMPT_VERSION",
     "HuggingFaceVlm",
     "VlmConfig",
     "VlmGeneration",
     "VlmJsonExtractor",
     "VlmModel",
+    "VlmOcrAssistedExtractor",
     "VlmOutputParseError",
     "build_extraction_prompt",
     "parse_vlm_output",

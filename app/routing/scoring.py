@@ -41,6 +41,9 @@ def view_from_document(
         fv = getattr(doc, name)
         status = fv.status.value
         has_value = status in VALUE_STATUSES and fv.value is not None
+        if status == "needs_review" and fv.value is not None:
+            # Uncertain candidate value: routing treats it as reviewable.
+            has_value = True
         score = None
         if has_value:
             field_codes = [i.code for i in doc.validation_issues if i.field == name]
@@ -53,7 +56,13 @@ def view_from_document(
                 raw_len=len(fv.raw_value or ""),
             )
             score = _score(model, feats)
-        fields[name] = FieldView(status=status, score=score, has_value=has_value)
+        evidence_found = fv.evidence.evidence_found if fv.evidence else None
+        fields[name] = FieldView(
+            status=status,
+            score=score,
+            has_value=has_value,
+            evidence_found=evidence_found,
+        )
     return DocumentView(
         fields=fields,
         error_issue_codes=error_codes,
@@ -90,7 +99,13 @@ def view_from_record(
                 raw_len=len(f.get("pred_raw") or ""),
             )
             score = _score(model, feats)
-        fields[name] = FieldView(status=status, score=score, has_value=has_value)
+        evidence_found = (f.get("pred_evidence") or {}).get("evidence_found")
+        fields[name] = FieldView(
+            status=status,
+            score=score,
+            has_value=has_value,
+            evidence_found=evidence_found,
+        )
 
     failed = (rec.get("pipeline") or {}).get("status") != "completed"
 

@@ -296,6 +296,8 @@ class RuleBasedExtractor(ExtractionBackend):
             method=f"{self.name}:v{self.version}",
             source_text=source,
             locator=ref.locator,
+            source_type="ocr",
+            evidence_found=True,
             ocr_confidence=ref.line.confidence,
             bounding_boxes=[ref.line.box],
         )
@@ -583,6 +585,8 @@ class RuleBasedExtractor(ExtractionBackend):
                     method=f"{self.name}:v{self.version}",
                     source_text=joined[:120],
                     locator=",".join(r.locator for r in collected),
+                    source_type="ocr",
+                    evidence_found=True,
                     ocr_confidence=(sum(confs) / len(confs)) if confs else None,
                     bounding_boxes=[r.line.box for r in collected],
                 ),
@@ -630,6 +634,8 @@ class RuleBasedExtractor(ExtractionBackend):
                     method=f"{self.name}:v{self.version}",
                     source_text=token,
                     locator=f"currency_token_on:{kind}",
+                    source_type="ocr",
+                    evidence_found=True,
                 ),
             )
         tokens = sorted({info["token"] for info in found.values()})

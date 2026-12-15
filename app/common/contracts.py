@@ -92,6 +92,9 @@ class IssueCodes:
     HUMAN_REVIEW_APPLIED = "human_review_applied"
     NEGATIVE_AMOUNT = "negative_amount"
     FUTURE_DATE = "future_date"
+    EVIDENCE_NOT_FOUND = "evidence_not_found"
+    FIELD_ASSIGNMENT_MISMATCH = "field_assignment_mismatch"
+    OCR_VLM_CONFLICT = "ocr_vlm_conflict"
 
 
 _ISSUE_CODE_PATTERN = r"^[a-z][a-z0-9_]*$"
@@ -142,6 +145,15 @@ class FieldEvidence(BaseModel):
     method: str | None = None  # e.g. "gt_annotation", "regex", "vlm_json"
     source_text: str | None = None  # the OCR/annotation span backing the value
     locator: str | None = None  # e.g. "gt_parse.total.total_price" or "p0:l12"
+    #: Which kind of source produced the value: "ocr", "vlm" or
+    #: "ocr_assisted_vlm". Optional for backward compatibility with older
+    #: documents that did not record it.
+    source_type: Literal["ocr", "vlm", "ocr_assisted_vlm"] | None = None
+    #: True when the evidence was actually found in OCR text (or was read
+    #: directly from an OCR span). False when a VLM value could not be
+    #: grounded in OCR text. None means not checked (image-only VLM output),
+    #: never "verified".
+    evidence_found: bool | None = None
     #: Mean OCR-engine confidence for the supporting line, in [0, 1].
     #: This is *recognition* confidence, NOT a correctness probability
     #: (field-level reliability estimation is Milestone 5).

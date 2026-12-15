@@ -54,6 +54,11 @@ class RoutingPolicy:
     retry_on_validation_error: bool = False
     # baselines can turn the gates off; real policies never should
     honor_validation_gates: bool = True
+    # When True, a produced value is auto-accepted only when its evidence was
+    # grounded in the source document (evidence_found is True). Values with
+    # no evidence check (None) or failed evidence (False) go to review. This
+    # is a policy switch so existing baselines keep their recorded behaviour.
+    require_evidence: bool = False
 
     def threshold_for(self, field_name: str) -> float:
         return self.field_thresholds.get(
@@ -81,6 +86,7 @@ class RoutingPolicy:
             "retry_floor": self.retry_floor,
             "retry_on_validation_error": self.retry_on_validation_error,
             "honor_validation_gates": self.honor_validation_gates,
+            "require_evidence": self.require_evidence,
         }
 
     @classmethod
@@ -108,6 +114,9 @@ class FieldView:
     status: str
     score: float | None = None
     has_value: bool = False
+    #: Grounding status from FieldEvidence: True = evidence found in source,
+    #: False = evidence claimed but not found, None = not checked.
+    evidence_found: bool | None = None
 
 
 @dataclass
@@ -208,6 +217,16 @@ def route(
             wants_review = True
             continue
         is_gating = name in gating
+        if fv.status == "needs_review":
+            field_decisions[name] = FieldDecision(
+                name, "review", fv.score, threshold,
+                ["uncertain value (status=needs_review); human review required"],
+            )
+            if is_gating:
+                wants_review = True
+            else:
+                side_review = True
+            continue
         if not fv.has_value:
             if fv.status == "extracted_invalid":
                 field_decisions[name] = FieldDecision(
@@ -222,6 +241,17 @@ def route(
                 field_decisions[name] = FieldDecision(
                     name, "not_produced", None, None, [f"status={fv.status}"]
                 )
+            continue
+
+        if policy.require_evidence and fv.evidence_found is not True:
+            field_decisions[name] = FieldDecision(
+                name, "review", fv.score, threshold,
+                [f"evidence not grounded in source (evidence_found={fv.evidence_found})"],
+            )
+            if is_gating:
+                wants_review = True
+            else:
+                side_review = True
             continue
 
         if _field_passes(fv, threshold):

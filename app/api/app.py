@@ -5,8 +5,9 @@ Configuration via environment (documented in docs/service.md):
     DOCKET_ROUTING_POLICY       path to a policy JSON from select_thresholds.py
     DOCKET_RELIABILITY_MODEL    path to reports/reliability_v1/model.json
     DOCKET_MAX_UPLOAD_MB        upload cap (default 25)
-    DOCKET_EXTRACTOR            "rule_based" (default) or "vlm_json"
-    DOCKET_VLM_MODEL_ID         HF model id or local path (vlm_json only)
+    DOCKET_EXTRACTOR            "rule_based" (default), "vlm_json" or
+                                "vlm_ocr_assisted"
+    DOCKET_VLM_MODEL_ID         HF model id or local path (VLM extractors)
     DOCKET_VLM_DEVICE           cpu (default), xpu, cuda, or auto
     DOCKET_VLM_DTYPE            float32 (default), bfloat16, float16
     DOCKET_VLM_ALLOW_DOWNLOAD   "1" permits an explicit weight download
@@ -44,7 +45,7 @@ def service_from_env() -> DocketService:
         from app.extraction.base import get_extractor
 
         kwargs = {}
-        if extractor_name == "vlm_json":
+        if extractor_name in ("vlm_json", "vlm_ocr_assisted"):
             from app.extraction.vlm import vlm_config_from_dict
 
             cfg = {
