@@ -58,6 +58,23 @@ test split was not touched.
    code (`evidence_not_found`, `field_assignment_mismatch`, `ocr_vlm_conflict`).
    Missing fields stay `MISSING` (distinct from uncertain values).
 
+## Sprint 6 schema-adherence probe (SmolVLM-500M)
+
+On two development documents (`cord_train_s0_00000`, `00008`), the baseline
+prompt returned CORD-style `menu` JSON and truncated at 256 tokens on 1/2
+docs. A short flat-schema prompt (`prompt_style="strict_flat"`, version
+`docket-vlm-strict-prompt/1.0`) stopped `menu` output on doc 00000 and produced
+parseable `tax`/`total` values, but doc 00008 still returned a full `menu`
+object. Plain text total-only prompts returned the printed total on both docs
+("1,591,600." and "36.000.") in about 4–5 s each; a JSON total-only prompt
+still emitted `menu` on doc 00000. This shows the model has a strong
+CORD-format prior; prompt wording helps but does not guarantee Docket schema.
+The full probe is in `reports/sprint6_vlm/schema_probe_dev.json`.
+
+Regression tests cover CORD-style `menu` output, nested `total_price`,
+truncated menu JSON, missing fields and the strict prompt selection. Invalid
+or CORD-shaped JSON is never silently mapped to Docket values.
+
 ## Field-level evidence in the schema
 
 `FieldEvidence` (in `app/common/contracts.py`) gained two optional fields:

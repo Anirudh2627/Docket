@@ -73,11 +73,17 @@ from app.routing.policy import RoutingPolicy, route  # noqa: E402
 from app.routing.scoring import view_from_document  # noqa: E402
 from app.validation.rules import ValidationConfig  # noqa: E402
 
-ROUTING_POLICY = RoutingPolicy(
-    field_thresholds={"default": 0.5},
-    required_fields=("total",),
-    require_evidence=True,
-)
+
+def make_routing_policy(blocking_warning_codes: tuple[str, ...] = ()) -> RoutingPolicy:
+    return RoutingPolicy(
+        field_thresholds={"default": 0.5},
+        required_fields=("total",),
+        require_evidence=True,
+        blocking_warning_codes=blocking_warning_codes,
+    )
+
+
+ROUTING_POLICY = make_routing_policy()
 _VALUE_STATUSES = frozenset({"extracted", "validated", "needs_review"})
 
 
@@ -211,6 +217,7 @@ def _build_extractor(args: argparse.Namespace, policy: MoneyParsePolicy):
         processor_kwargs=proc_kwargs,
         capture_logprobs=args.vlm_capture_logprobs,
         money_policy=policy,
+        prompt_style=args.vlm_prompt_style,
     )
     if args.extractor == "vlm_json":
         return VlmJsonExtractor(cfg)
@@ -376,6 +383,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ocr-engine", default="tesseract")
     ap.add_argument("--lang", default="eng")
     ap.add_argument("--psm", type=int, default=3)
+    ap.add_argument(
+        "--ocr-preprocess-stages",
+        default="",
+        help="comma-separated stages: grayscale,autocontrast,denoise,upscale,threshold,deskew",
+    )
+    ap.add_argument("--ocr-upscale-factor", type=float, default=1.5)
+    ap.add_argument("--ocr-tessdata-dir", default=None)
+    ap.add_argument(
+        "--block-warning",
+        action="append",
+        default=[],
+        help="warning issue code that blocks auto-approval (repeatable)",
+    )
     ap.add_argument("--dpi", type=int, default=200)
     ap.add_argument("--money-policy", default="idr", choices=["idr", "auto"])
     ap.add_argument("--vlm-model-id", default="HuggingFaceTB/SmolVLM-500M-Instruct")
@@ -392,6 +412,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--vlm-allow-download", action="store_true")
     ap.add_argument("--vlm-capture-logprobs", action="store_true")
+    ap.add_argument(
+        "--vlm-prompt-style",
+        default="baseline",
+        choices=["baseline", "strict_flat"],
+    )
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--experiment-id", default=None)
     args = ap.parse_args(argv)
@@ -456,8 +481,18 @@ def main(argv: list[str] | None = None) -> int:
             if args.ocr_engine == "tesseract":
                 from app.ingestion.ocr.tesseract import TesseractConfig
 
+                stages = tuple(
+                    s.strip() for s in args.ocr_preprocess_stages.split(",") if s.strip()
+                )
                 engine = get_ocr_engine(
-                    "tesseract", config=TesseractConfig(lang=args.lang, psm=args.psm)
+                    "tesseract",
+                    config=TesseractConfig(
+                        lang=args.lang,
+                        psm=args.psm,
+                        tessdata_dir=args.ocr_tessdata_dir,
+                        preprocess_stages=stages,
+                        upscale_factor=args.ocr_upscale_factor,
+                    ),
                 )
             else:
                 engine = get_ocr_engine(args.ocr_engine)
@@ -480,6 +515,7 @@ def main(argv: list[str] | None = None) -> int:
         model_load_s = round(time.perf_counter() - t0, 2)
         _reset_accelerator_peak(_device_of(extractor))
 
+    routing_policy = make_routing_policy(tuple(args.block_warning))
     out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     work_root = out_dir / "work"
@@ -538,7 +574,7 @@ def main(argv: list[str] | None = None) -> int:
             }
             schema_valid_by_id[rec.document_id] = False
         else:
-            routing = route(view_from_document(res.document, None), ROUTING_POLICY)
+            routing = route(view_from_document(res.document, None), routing_policy)
             routing_by_id[rec.document_id] = routing.to_dict()
             schema_valid_by_id[rec.document_id] = not any(
                 issue.code == "schema_validation"
@@ -564,7 +600,7 @@ def main(argv: list[str] | None = None) -> int:
         "extractor": {"name": extractor.name, "version": extractor.version},
         "ocr_engine": engine.describe() if engine is not None else None,
         "money_policy": args.money_policy,
-        "routing_policy": ROUTING_POLICY.to_dict(),
+        "routing_policy": routing_policy.to_dict(),
         "vlm": (
             {
                 "model_id": args.vlm_model_id,

@@ -49,7 +49,9 @@ from app.extraction.base import ExtractionBackend, ExtractionOutput
 from app.extraction.vlm.parsing import VlmOutputParseError, parse_vlm_output
 from app.extraction.vlm.prompts import (
     PROMPT_VERSION,
+    STRICT_PROMPT_VERSION,
     build_extraction_prompt,
+    build_strict_extraction_prompt,
     prompt_sha256,
 )
 from app.ingestion.documents import IngestedDocument
@@ -90,6 +92,8 @@ class VlmConfig:
     money_policy: MoneyParsePolicy = field(default_factory=MoneyParsePolicy)
     date_formats: tuple[str, ...] = DEFAULT_DATE_FORMATS
     document_type: DocumentType = DocumentType.RECEIPT
+    #: "baseline" (long schema prompt) or "strict_flat" (short flat prompt).
+    prompt_style: str = "baseline"
 
     def validate(self) -> None:
         if self.device not in _DEVICE_MAP:
@@ -102,6 +106,8 @@ class VlmConfig:
             raise ValueError("max_new_tokens must be within [1, 4096]")
         if self.pages < 1:
             raise ValueError("pages must be >= 1")
+        if self.prompt_style not in ("baseline", "strict_flat"):
+            raise ValueError("prompt_style must be 'baseline' or 'strict_flat'")
 
 
 @dataclass
@@ -369,12 +375,21 @@ class VlmJsonExtractor(ExtractionBackend):
         #: Injectable seam: tests pass a fake; default constructs the lazy
         #: HuggingFace runtime (no weights load until first extract).
         self.model: VlmModel = model if model is not None else HuggingFaceVlm(self.config)
-        self._prompt = build_extraction_prompt()
+        if self.config.prompt_style == "strict_flat":
+            self._prompt = build_strict_extraction_prompt()
+            self._prompt_version = STRICT_PROMPT_VERSION
+        else:
+            self._prompt = build_extraction_prompt()
+            self._prompt_version = PROMPT_VERSION
         self._prompt_hash = prompt_sha256(self._prompt)
 
     def prompt_info(self) -> dict[str, str]:
         """Prompt identity for run configs (experiments compare only when equal)."""
-        return {"prompt_version": PROMPT_VERSION, "prompt_sha256": self._prompt_hash}
+        return {
+            "prompt_version": self._prompt_version,
+            "prompt_sha256": self._prompt_hash,
+            "prompt_style": self.config.prompt_style,
+        }
 
     def extract(
         self, ingested: IngestedDocument, ocr: Any = None
@@ -407,7 +422,7 @@ class VlmJsonExtractor(ExtractionBackend):
                 source_uris=[str(ingested.source_path), *map(str, page_paths)],
                 duration_ms=generation.duration_ms,
                 extra={
-                    "prompt_version": PROMPT_VERSION,
+                    "prompt_version": self._prompt_version,
                     "prompt_sha256": self._prompt_hash,
                     "model": model_desc,
                     "generation": {

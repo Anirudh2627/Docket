@@ -436,9 +436,10 @@ def parse_money(raw: str | None, *, policy: MoneyParsePolicy | None = None) -> M
                     if len(tail) == 3:
                         # IDR-style: separators group thousands; no minor unit.
                         int_part = head + tail
-                    elif tail == "00":
-                        # Explicit zero minor units ("58000.00"): exact, not a
-                        # guess. Non-zero fractions stay rejected below.
+                    elif sep == "." and tail == "00":
+                        # Explicit zero minor units with a dot ("58000.00"):
+                        # exact, not a guess. A comma followed by "00" is not a
+                        # valid thousands group ("123,00") and stays rejected.
                         int_part = head
                     else:
                         # A 1-2 digit non-zero fraction has no valid reading in

@@ -15,7 +15,12 @@ from app.common.contracts import (
     IssueSeverity,
     ValidationIssue,
 )
-from app.validation.rules import ValidationConfig, validate_extraction
+from app.validation.rules import (
+    NumericValidationResult,
+    ValidationConfig,
+    assess_numeric_validation,
+    validate_extraction,
+)
 
 TODAY = date(2026, 10, 16)
 
@@ -128,8 +133,10 @@ class TestArithmetic:
         assert IssueCodes.ARITHMETIC_UNVERIFIED in codes(out)
         assert severities(out, IssueCodes.ARITHMETIC_UNVERIFIED) == [IssueSeverity.WARNING]
         assert IssueCodes.ARITHMETIC_MISMATCH not in codes(out)
-        # Warning does not block promotion (routing decides on warnings).
-        assert out.total.status is FieldStatus.VALIDATED
+        # Numeric consistency is unverified, so money fields are not promoted
+        # to VALIDATED; routing keeps them in review under baseline rules.
+        assert out.total.status is FieldStatus.EXTRACTED
+        assert out.subtotal.status is FieldStatus.EXTRACTED
 
     def test_subtotal_only_negative_residual_is_error(self):
         # total < subtotal with nothing to explain it: that IS inconsistent.
@@ -152,11 +159,14 @@ class TestArithmetic:
         assert IssueCodes.ARITHMETIC_MISMATCH not in codes(out)
         assert IssueCodes.ARITHMETIC_UNVERIFIED in codes(out)
 
-    def test_total_only_no_check_invented(self):
+    def test_total_only_stays_extracted_without_numeric_support(self):
         doc = make_doc(total=money("39.96"))
         out = validate_extraction(doc, today=TODAY)
-        assert out.total.status is FieldStatus.VALIDATED
+        # No subtotal means arithmetic cannot be checked: explicit
+        # insufficient_evidence, no invented issue, and no VALIDATED status.
+        assert out.total.status is FieldStatus.EXTRACTED
         assert codes(out) == []
+        assert assess_numeric_validation(doc, today=TODAY).overall_status == "insufficient_evidence"
 
 
 class TestWarnings:
@@ -247,6 +257,61 @@ class TestInvariants:
         out = validate_extraction(doc, today=TODAY)
         assert out.total.status is FieldStatus.VALIDATED
         assert out.model_dump() == doc.model_dump()
+
+    def test_explicit_numeric_outcomes(self):
+        valid = make_doc(subtotal=money("10.00"), tax=money("1.00"), total=money("11.00"))
+        res = assess_numeric_validation(valid, today=TODAY)
+        assert isinstance(res, NumericValidationResult)
+        assert res.arithmetic_status == "valid" and res.overall_status == "valid"
+        assert res.residual == Decimal("0.00")
+
+        invalid = make_doc(subtotal=money("10.00"), tax=money("1.00"), total=money("11.05"))
+        res = assess_numeric_validation(invalid, today=TODAY)
+        assert res.arithmetic_status == "invalid" and res.overall_status == "invalid"
+        assert res.residual == Decimal("0.05")
+
+        insufficient = make_doc(total=money("11.00"))
+        res = assess_numeric_validation(insufficient, today=TODAY)
+        assert res.overall_status == "insufficient_evidence"
+
+        uncertain = make_doc(total=money("-5.00"))
+        res = assess_numeric_validation(uncertain, today=TODAY)
+        assert res.overall_status == "uncertain"
+        assert any(f.code == IssueCodes.NEGATIVE_AMOUNT for f in res.findings)
+
+    def test_zero_total_with_positive_subtotal_is_blocked(self):
+        doc = make_doc(subtotal=money("50.00"), total=money("0"))
+        out = validate_extraction(doc, today=TODAY)
+        assert IssueCodes.ZERO_TOTAL in codes(out)
+        assert IssueSeverity.ERROR in severities(out, IssueCodes.ZERO_TOTAL)
+        assert out.total.status is FieldStatus.EXTRACTED  # not promoted
+        assert out.subtotal.status is FieldStatus.EXTRACTED
+
+    def test_zero_total_alone_is_uncertain_warning(self):
+        doc = make_doc(total=money("0"))
+        out = validate_extraction(doc, today=TODAY)
+        assert IssueCodes.ZERO_TOTAL in codes(out)
+        assert severities(out, IssueCodes.ZERO_TOTAL) == [IssueSeverity.WARNING]
+
+    def test_ambiguous_raw_money_warns(self):
+        doc = make_doc(
+            total=FieldValue[Decimal].extracted(Decimal("10.00"), raw_value="10.00 / 12.00")
+        )
+        out = validate_extraction(doc, today=TODAY)
+        assert IssueCodes.AMBIGUOUS_AMOUNT in codes(out)
+        assert assess_numeric_validation(doc, today=TODAY).overall_status == "uncertain"
+
+    def test_implausible_date_warns(self):
+        doc = make_doc(document_date=FieldValue[date].extracted(date(1880, 1, 1)))
+        out = validate_extraction(doc, today=TODAY)
+        assert IssueCodes.DATE_IMPLAUSIBLE in codes(out)
+        assert assess_numeric_validation(doc, today=TODAY).overall_status == "uncertain"
+
+    def test_rounding_tolerance_is_configurable(self):
+        doc = make_doc(subtotal=money("10.00"), tax=money("1.00"), total=money("11.05"))
+        assert assess_numeric_validation(doc, today=TODAY).arithmetic_status == "invalid"
+        loose = ValidationConfig(arithmetic_tolerance_abs=Decimal("0.10"))
+        assert assess_numeric_validation(doc, loose, today=TODAY).arithmetic_status == "valid"
 
     def test_bad_config_rejected(self):
         with pytest.raises(ValueError):

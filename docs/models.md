@@ -34,6 +34,26 @@ this laptop. That is real inference evidence for one synthetic receipt, not a
 dataset benchmark: the VLM row of `reports/benchmark_v1/REPORT.md` stays
 *pending* until a same-split run exists.
 
+## Sprint 6 candidate refresh (HF API metadata checked 2026-12-18)
+
+No new model was downloaded. Only the existing `models/hf` cache for
+SmolVLM-500M-Instruct was used. The table adds two document-capable small
+models to the Sprint 6 decision. Sizes are HF `safetensors` total file sizes;
+mapped memory also needs activations, KV cache and image tokens.
+
+| Candidate | Revision (HF API) | Parameters | License | Weights size | Intel XPU status | Quantization | Decision |
+|---|---|---:|---|---:|---|---|---|
+| `HuggingFaceTB/SmolVLM-500M-Instruct` | `753c1752602b5e739af7a7fa6947a635051897a3` | 507 M | Apache-2.0 | 1.02 GB (BF16) | Verified on Arc 130V XPU (Sprint 5: ~2.97 GB peak XPU, ~7–8 GB RSS) | transformers int8/int4 possible; not used | Keep as baseline |
+| `HuggingFaceTB/SmolVLM2-2.2B-Instruct` | `be92141c8d0ceb98596a923c308ac2bbb4a7c466` | 2.25 B | Apache-2.0 | 8.99 GB | Same generic transformers path; no XPU run | GGUF/int4 community builds; not wired into Docket | Not downloaded: fp32 weights far exceed the observed XPU budget; bf16 (~4.5 GB) plus runtime is tight on this laptop |
+| `Qwen/Qwen3-VL-2B-Instruct` | `89644892e4d85e24eaac8bacfd4f463576704203` | 2.13 B | Apache-2.0 | 4.26 GB (BF16) | Not verified on XPU | GGUF Q4/Q8 available; FP8 repo exists; transformers path not tested here | Best single pilot candidate on license and capability, but not selected: ~4.26 GB bf16 weights are already near the observed 4.29 GB adapter budget, before image tokens/activations |
+| `Qwen/Qwen2.5-VL-3B-Instruct` | `66285546d2b821cf421d4f5eb2576359d3770cd3` | 3.75 B | Qwen RESEARCH (non-commercial) | 7.51 GB (BF16) | Not verified on XPU | bf16 CUDA; int4/GGUF | Rejected: non-commercial license and too large for local XPU |
+| `vikhyatk/moondream2` | `5d6c926f44e26b07957b0dd315bbedcb4c17a5fe` | 1.93 B | Apache-2.0 | 3.85 GB (BF16) | Not verified on XPU; its usual runtime is a custom Photon/Transformers path | int8/int4 supported by vendor runtime; not wired into Docket | Not selected: no XPU verification and would need a new runtime adapter; document-query skills are strong but long-form JSON schema adherence is untested |
+
+**Sprint 6 selection:** no additional model was downloaded for a pilot.
+Qwen3-VL-2B-Instruct is the first candidate to try if a larger XPU budget or
+quantized XPU runtime is verified. Claiming it runs on this Arc GPU without a
+measurement would be wrong.
+
 ## Model comparison (parameter counts from the HF API, checked 2026-12-14)
 
 | Candidate | Parameters | Weights in fp32 / bf16 | Intel XPU | Quantization | Document extraction fit | Main limits |

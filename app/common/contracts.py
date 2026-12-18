@@ -92,6 +92,8 @@ class IssueCodes:
     HUMAN_REVIEW_APPLIED = "human_review_applied"
     NEGATIVE_AMOUNT = "negative_amount"
     FUTURE_DATE = "future_date"
+    DATE_IMPLAUSIBLE = "date_implausible"
+    ZERO_TOTAL = "zero_total"
     EVIDENCE_NOT_FOUND = "evidence_not_found"
     FIELD_ASSIGNMENT_MISMATCH = "field_assignment_mismatch"
     OCR_VLM_CONFLICT = "ocr_vlm_conflict"

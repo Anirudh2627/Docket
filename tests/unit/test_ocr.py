@@ -166,6 +166,63 @@ class TestEngineMockedRun:
         assert page.lines[0].text == "HELLO WORLD"
 
 
+    def test_tessdata_dir_uses_environment_and_restores(self, monkeypatch):
+        import os
+
+        import pytesseract
+
+        captured = {}
+
+        def fake_image_to_data(image, lang=None, config=None, output_type=None):
+            captured["prefix"] = os.environ.get("TESSDATA_PREFIX")
+            captured["lang"] = lang
+            return tsv(["X"], ["90"], [(0, 0, 5, 5)], [(1, 1, 1)])
+
+        monkeypatch.delenv("TESSDATA_PREFIX", raising=False)
+        monkeypatch.setattr(pytesseract, "image_to_data", fake_image_to_data)
+        monkeypatch.setattr(pytesseract, "get_tesseract_version", lambda: "5.3.0")
+        from PIL import Image
+
+        engine = TesseractOcrEngine(
+            TesseractConfig(lang="eng+ind", tessdata_dir="data/tessdata")
+        )
+        engine.ocr_page(Image.new("RGB", (40, 20)), page_number=0)
+        assert captured["prefix"].endswith("data" + os.sep + "tessdata") or captured[
+            "prefix"
+        ].endswith("data/tessdata")
+        assert captured["lang"] == "eng+ind"
+        assert "TESSDATA_PREFIX" not in os.environ
+
+    def test_preprocessing_stage_runs_before_tesseract(self, monkeypatch):
+        import pytesseract
+
+        captured = {}
+
+        def fake_image_to_data(image, lang=None, config=None, output_type=None):
+            captured["mode"] = image.mode
+            captured["size"] = image.size
+            return tsv(
+                ["TOTAL", "10"],
+                ["90", "90"],
+                [(0, 0, 20, 10), (25, 0, 10, 10)],
+                [(1, 1, 1), (1, 1, 1)],
+            )
+
+        monkeypatch.setattr(pytesseract, "image_to_data", fake_image_to_data)
+        monkeypatch.setattr(pytesseract, "get_tesseract_version", lambda: "5.3.0")
+        from PIL import Image
+
+        engine = TesseractOcrEngine(
+            TesseractConfig(
+                preprocess_stages=("grayscale", "upscale"), upscale_factor=2.0
+            )
+        )
+        page = engine.ocr_page(Image.new("RGB", (40, 20)), page_number=0)
+        assert captured == {"mode": "L", "size": (80, 40)}
+        assert page.lines[0].text == "TOTAL 10"
+        assert page.width == 80 and page.height == 40
+
+
 class TestRunOcrAndRegistry:
     def test_registry(self):
         engine = get_ocr_engine("tesseract")

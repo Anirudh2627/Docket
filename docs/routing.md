@@ -38,6 +38,18 @@ says `TARGET UNREACHABLE` in the policy file and keeps the most precise
 operating point — an unreachable target is recorded as a finding, never
 papered over. The `test` split is refused without `--allow-test-split`.
 
+## Numeric validation gate (Sprint 6)
+
+Money fields are promoted to `VALIDATED` only when the arithmetic check
+succeeds and the field has no non-valid numeric finding. A total with no
+subtotal stays `EXTRACTED` (`insufficient_evidence`), so baseline routing does
+not accept it just because OCR detected it and evidence matched. Policies may
+block warnings via `blocking_warning_codes`, e.g. `zero_total`,
+`ambiguous_amount`, `arithmetic_unverified`, `negative_amount`,
+`date_implausible`. See `docs/numeric_validation.md`. Development-only results
+are in `reports/sprint6/README.md`; the Sprint 6 runs used only the 24-document
+development subset.
+
 ## Results on SROIE validation (62 docs, real runs, 2026-10-16)
 
 Two pre-registered operating points (targets fixed before looking at

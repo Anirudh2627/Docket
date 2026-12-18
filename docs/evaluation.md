@@ -4,6 +4,34 @@ How Docket scores extraction results, the exact metric definitions with their
 denominators, the experiment record format, and the first real benchmark of
 the Milestone-2 baseline on SROIE.
 
+## Sprint 6 development-only methodology (CORD v2)
+
+Sprint 6 keeps the Sprint 5 evaluation boundary:
+
+- The 30-document held-out comparison subset (`eval`, official validation
+  stride) was **not used** for Sprint 6 prompt, OCR or routing work.
+- All Sprint 6 iteration used the 24-document development subset (`dev`,
+  official train shard 0). A dev-only adapter root
+  (`data/raw/cord-dev-only`, containing hardlinks/copies of only the 24 dev
+  documents) was created for the new runs so validation annotations were not
+  loaded by the dev-only driver.
+- The official CORD test split remains sealed and was not downloaded or read.
+- Sprint 5 results and run artifacts are unchanged. Sprint 6 artifacts live in
+  `reports/sprint6/` and `reports/sprint6_ocr/`.
+
+New scripts:
+
+- `scripts/eval_ocr_preprocess_dev.py`: OCR sweep with CER/WER vs CORD
+  `valid_line` text, money-field accuracy, total accuracy, latency. No date
+  accuracy because CORD does not annotate dates.
+- `scripts/probe_vlm_schema_dev.py`: raw SmolVLM generations for baseline,
+  strict flat, JSON total-only and plain total-only prompts on two dev docs.
+
+All new runs record `run_config.json`, `environment.json`, `predictions.jsonl`
+and `summary.json` under `reports/sprint6/runs/<run>/`. Metrics are computed by
+`scripts/eval_real_split.py`; denominators are explicit in every summary.
+Development results are not generalization results.
+
 Golden rules:
 
 - **Valid JSON is not evidence of correctness.** Only comparison against

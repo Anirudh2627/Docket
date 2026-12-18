@@ -16,9 +16,11 @@ import os
 import shutil
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, ClassVar
 
 from app.ingestion.ocr.base import OcrEngine, OcrPage, WordRow, assemble_lines
+from app.ingestion.ocr.preprocess import PreprocessConfig, preprocess_image
 
 __all__ = ["TesseractOcrEngine", "find_tesseract_binary"]
 
@@ -69,6 +71,15 @@ class TesseractConfig:
     psm: int = 3
     #: Optional explicit path to the tesseract binary.
     binary: str | None = None
+    #: Optional directory containing <lang>.traineddata files.
+    tessdata_dir: str | None = None
+    #: Ordered OCR preprocessing stages (empty = original image).
+    preprocess_stages: tuple[str, ...] = ()
+    upscale_factor: float = 1.5
+    threshold_block: int = 31
+    threshold_offset: int = 10
+    deskew_limit_deg: float = 6.0
+    deskew_step_deg: float = 2.0
 
 
 class TesseractOcrEngine(OcrEngine):
@@ -112,7 +123,13 @@ class TesseractOcrEngine(OcrEngine):
         return {
             "engine": self.name,
             "engine_version": version,
-            "engine_config": {"lang": self.config.lang, "psm": self.config.psm},
+            "engine_config": {
+                "lang": self.config.lang,
+                "psm": self.config.psm,
+                "tessdata_dir": self.config.tessdata_dir,
+                "preprocess_stages": list(self.config.preprocess_stages),
+                "upscale_factor": self.config.upscale_factor,
+            },
         }
 
     def ocr_page(self, image: Any, page_number: int) -> OcrPage:
@@ -120,12 +137,38 @@ class TesseractOcrEngine(OcrEngine):
         binary = self.config.binary or find_tesseract_binary()
         if binary:
             pytesseract.pytesseract.tesseract_cmd = binary
-        data = pytesseract.image_to_data(
-            image,
-            lang=self.config.lang,
-            config=f"--psm {self.config.psm}",
-            output_type=pytesseract.Output.DICT,
-        )
+        cfg = self.config
+        if cfg.preprocess_stages:
+            image, _meta = preprocess_image(
+                image,
+                PreprocessConfig(
+                    stages=tuple(cfg.preprocess_stages),
+                    upscale_factor=cfg.upscale_factor,
+                    threshold_block=cfg.threshold_block,
+                    threshold_offset=cfg.threshold_offset,
+                    deskew_limit_deg=cfg.deskew_limit_deg,
+                    deskew_step_deg=cfg.deskew_step_deg,
+                ),
+            )
+        # Pass the data directory through TESSDATA_PREFIX instead of a quoted
+        # CLI argument: pytesseract keeps quotes literally on Windows, which
+        # breaks both relative and space-containing paths.
+        previous_prefix = os.environ.get("TESSDATA_PREFIX")
+        if cfg.tessdata_dir:
+            os.environ["TESSDATA_PREFIX"] = str(Path(cfg.tessdata_dir).resolve())
+        try:
+            data = pytesseract.image_to_data(
+                image,
+                lang=cfg.lang,
+                config=f"--psm {cfg.psm}",
+                output_type=pytesseract.Output.DICT,
+            )
+        finally:
+            if cfg.tessdata_dir:
+                if previous_prefix is None:
+                    os.environ.pop("TESSDATA_PREFIX", None)
+                else:
+                    os.environ["TESSDATA_PREFIX"] = previous_prefix
         return self._page_from_tsv(data, page_number, image.width, image.height)
 
     @staticmethod

@@ -197,6 +197,13 @@ class TestMoneyZeroDecimalIDR:
         r = parse_money("29.50", policy=self.IDR)
         assert not r.ok and r.error and "zero_decimal" in r.error
 
+    def test_comma_zero_tail_is_not_explicit_minor_units(self):
+        # "123,00" is a malformed thousands group for IDR; it must not become
+        # 123 or 12300 silently. This exact OCR error was accepted in Sprint 5.
+        r = parse_money("123,00", policy=self.IDR)
+        assert not r.ok and r.amount is None
+        assert "zero_decimal" in (r.error or "")
+
     def test_explicit_zero_minor_units_accepted(self):
         # Real CORD annotations contain "58000.00" / "70000.00". A zero
         # fraction is exact, not a guess; non-zero fractions stay rejected.
