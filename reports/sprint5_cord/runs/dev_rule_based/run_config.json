@@ -1,0 +1,79 @@
+{
+  "created_at": "2026-12-15T17:54:10+00:00",
+  "dataset": "cord",
+  "dataset_license": "CC BY 4.0 (attribution required)",
+  "dataset_root": "data\\raw\\cord-v2-local",
+  "dataset_version": "2.0.0",
+  "document_ids": [
+    "cord:cord_train_s0_00000",
+    "cord:cord_train_s0_00008",
+    "cord:cord_train_s0_00016",
+    "cord:cord_train_s0_00025",
+    "cord:cord_train_s0_00033",
+    "cord:cord_train_s0_00041",
+    "cord:cord_train_s0_00050",
+    "cord:cord_train_s0_00058",
+    "cord:cord_train_s0_00066",
+    "cord:cord_train_s0_00075",
+    "cord:cord_train_s0_00083",
+    "cord:cord_train_s0_00091",
+    "cord:cord_train_s0_00100",
+    "cord:cord_train_s0_00108",
+    "cord:cord_train_s0_00116",
+    "cord:cord_train_s0_00125",
+    "cord:cord_train_s0_00133",
+    "cord:cord_train_s0_00141",
+    "cord:cord_train_s0_00150",
+    "cord:cord_train_s0_00158",
+    "cord:cord_train_s0_00166",
+    "cord:cord_train_s0_00175",
+    "cord:cord_train_s0_00183",
+    "cord:cord_train_s0_00191"
+  ],
+  "extractor": {
+    "name": "rule_based",
+    "version": "0.1.0"
+  },
+  "manifest_assignment_hash": "524ad9aa99e9db6c636f4af253b552e60f4f96b1a16e37e9c669b10750a5fb07",
+  "manifest_candidate_ids_hash": "524ad9aa99e9db6c636f4af253b552e60f4f96b1a16e37e9c669b10750a5fb07",
+  "money_policy": "idr",
+  "n_selected": 24,
+  "ocr_engine": {
+    "engine": "tesseract",
+    "engine_config": {
+      "lang": "eng",
+      "psm": 3
+    },
+    "engine_version": "5.4.0.20240606"
+  },
+  "package_versions": {
+    "pillow": "13.0.0",
+    "pyarrow": "25.0.1",
+    "pydantic": "2.14.0",
+    "pypdfium2": "5.15.2",
+    "pytesseract": "0.3.13",
+    "torch": "2.14.1+xpu",
+    "transformers": "5.15.0"
+  },
+  "python": "3.11.15",
+  "routing_policy": {
+    "approval_fields": null,
+    "blocking_warning_codes": [],
+    "field_thresholds": {
+      "default": 0.5
+    },
+    "honor_validation_gates": true,
+    "max_retries": 1,
+    "require_evidence": true,
+    "required_fields": [
+      "total"
+    ],
+    "retry_floor": null,
+    "retry_on_validation_error": false
+  },
+  "split": "dev",
+  "split_manifest": "reports\\sprint5_cord\\cord_split_manifest.json",
+  "split_manifest_sha256": "9cdfe4d8f124d79da10cc99e9ff3f3b8b5fe91c5d5354ae23d5d534a322a082b",
+  "tool": "docket.eval_real_split",
+  "vlm": null
+}

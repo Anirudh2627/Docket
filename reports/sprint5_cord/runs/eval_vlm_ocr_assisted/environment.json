@@ -1,0 +1,59 @@
+{
+  "dependencies": {
+    "docket": "0.1.0",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "pydantic": "2.14.0",
+    "pypdfium2": "5.15.2",
+    "pytesseract": "0.3.13",
+    "scikit-learn": "1.6.1"
+  },
+  "device": "xpu",
+  "git": {
+    "branch": "main",
+    "commit": "e0afb47840cd2e805e0999798c84942eb4770766",
+    "dirty": true,
+    "reason": null
+  },
+  "hardware": {
+    "cpu_count": 8,
+    "machine": "AMD64",
+    "ram_bytes": 16727465984,
+    "ram_gb": 15.58,
+    "ram_reason": null
+  },
+  "model": {
+    "device": "xpu",
+    "device_requested": "xpu",
+    "dtype": "float32",
+    "loaded": true,
+    "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "model_revision_requested": null,
+    "model_revision_resolved": "753c1752602b5e739af7a7fa6947a635051897a3",
+    "model_type": "idefics3",
+    "n_parameters": 507482304,
+    "runtime": "huggingface-transformers",
+    "torch_version": "2.14.1+xpu",
+    "transformers_version": "5.15.0"
+  },
+  "ocr": {
+    "engine": "tesseract",
+    "engine_config": {
+      "lang": "eng",
+      "psm": 3
+    },
+    "engine_version": "5.4.0.20240606"
+  },
+  "os": {
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "release": "10",
+    "system": "Windows"
+  },
+  "python": {
+    "executable": "C:\\Users\\D V Anirudh\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "implementation": "CPython",
+    "version": "3.11.15"
+  },
+  "schema_version": "docket-experiment/1.0"
+}

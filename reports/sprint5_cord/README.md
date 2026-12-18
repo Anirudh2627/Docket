@@ -1,8 +1,15 @@
 # Sprint 5 — real-world document evaluation (CORD v2)
 
-Status: evaluation in progress. This directory holds the dataset audit,
-provenance, split manifest, ground-truth mapping, commands, machine-readable
-results, and error analysis. Numbers are added only from completed runs.
+Status: completed exploratory evaluation. This directory holds the dataset
+audit, provenance, split manifest, ground-truth mapping, commands,
+machine-readable results (`results.md`, `runs/*/summary.json`), currency audit
+(`currency_metric_audit.md`), and field-level error analysis
+(`error_analysis.md`).
+
+Headline (held-out `eval`, 30 official-validation documents): OCR-only 1/30
+exact; image-only SmolVLM 0/30 exact; OCR-assisted SmolVLM 0/30 exact. Both
+VLM approaches mostly returned CORD-style `menu` JSON instead of Docket's
+schema. See `results.md` for all metrics and denominators.
 
 ## 1. Dataset audit and selection
 
@@ -142,6 +149,7 @@ official test split has no command path: `eval_real_split.py` refuses
 - `line_items` is mapped but skipped by the comparison harness.
 - The official validation set is 100 documents; the held-out comparison uses
   a pre-registered 30-document stride subset. It is not a full-dataset
-  benchmark.
+  benchmark. An OCR-only supplement on the full 100-document validation set is
+  included in `runs/validation_full_rule_based/`.
 - The official test split was not downloaded or accessed.
 - Results are exploratory and must not be presented as production accuracy.
