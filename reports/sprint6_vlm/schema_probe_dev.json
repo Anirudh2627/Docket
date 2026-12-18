@@ -1,0 +1,258 @@
+{
+  "split": "dev",
+  "document_ids": [
+    "cord:cord_train_s0_00000",
+    "cord:cord_train_s0_00008"
+  ],
+  "model": {
+    "runtime": "huggingface-transformers",
+    "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "model_revision_requested": null,
+    "model_revision_resolved": "753c1752602b5e739af7a7fa6947a635051897a3",
+    "transformers_version": "5.15.0",
+    "device_requested": "xpu",
+    "device": "xpu",
+    "dtype": "float32",
+    "loaded": true,
+    "torch_version": "2.14.1+xpu",
+    "model_type": "idefics3",
+    "n_parameters": 507482304
+  },
+  "variants": [
+    "baseline_256",
+    "strict_flat_256",
+    "strict_flat_512",
+    "total_only_256",
+    "plain_total_64"
+  ],
+  "results": [
+    {
+      "document_id": "cord:cord_train_s0_00000",
+      "variant": "baseline_256",
+      "max_new_tokens": 256,
+      "new_tokens": 256,
+      "duration_ms": 55415.8,
+      "text": " {\n    \"menu\": [\n        {\n            \"nm\": \"Nasi Campur Bali\",\n            \"cnt\": \"1x\",\n            \"price\": \"75.000\"\n        },\n        {\n            \"nm\": \"Bbk Bengil Nasi\",\n            \"cnt\": \"1x\",\n            \"price\": \"125.000\"\n        },\n        {\n            \"nm\": \"MilkShake Starwb\",\n            \"cnt\": \"1x\",\n            \"price\": \"37.000\"\n        },\n        {\n            \"nm\": \"Ice Lemon Tea\",\n            \"cnt\": \"1x\",\n            \"price\": \"24.000\"\n        },\n        {\n            \"nm\": \"Nasi Ayam Dewata\",\n            \"cnt\": \"1x\",\n            \"price\": \"70.000\"\n        },\n        {\n            \"nm\": \"Free Ice Tea\",\n            \"cnt\": \"3x\",\n            \"price\": \"0\"\n        },\n        {\n            \"nm\": \"Organic Green Sa\",\n            \"cnt\": \"1x\",\n            \"price\": \"65.000\"\n        },\n        {\n            \"nm\": \"Ice Tea\",\n           ",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"menu\": [\n        {\n            \"nm\": \"Nasi Campur Bali\",\n            \"cnt\": \"1x\",\n            \"price\": \"75.000\"\n        },\n        {\n            \"nm\": \"Bbk Bengil Nasi\",\n            \"cnt\": \"1x\",\n            \"price\": \"125.000\"\n        },\n        {\n            \"nm\": \"MilkShake Starwb\",\n            \"cnt\": \"1x\",\n            \"price\": \"37.000\"\n        },\n        {\n            \"nm\": \"Ice Lemon Te",
+        "length": 853,
+        "parse": "error",
+        "reason": "unbalanced_json_possibly_truncated",
+        "mentions_menu": true,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00000",
+      "variant": "strict_flat_256",
+      "max_new_tokens": 256,
+      "new_tokens": 61,
+      "duration_ms": 11236.9,
+      "text": " {\n    \"sub_total\": \"1,346,000\",\n    \"service\": \"100,950\",\n    \"tax\": \"14,695\",\n    \"total\": \"1,591,600\"\n}",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"sub_total\": \"1,346,000\",\n    \"service\": \"100,950\",\n    \"tax\": \"14,695\",\n    \"total\": \"1,591,600\"\n}",
+        "length": 106,
+        "parse": "ok",
+        "keys": [
+          "currency",
+          "document_date",
+          "invoice_or_receipt_number",
+          "subtotal",
+          "supplier_address",
+          "supplier_name",
+          "tax",
+          "total"
+        ],
+        "produced_fields": {
+          "tax": "14695",
+          "total": "1591600"
+        },
+        "mentions_menu": false,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00000",
+      "variant": "strict_flat_512",
+      "max_new_tokens": 512,
+      "new_tokens": 61,
+      "duration_ms": 10575.8,
+      "text": " {\n    \"sub_total\": \"1,346,000\",\n    \"service\": \"100,950\",\n    \"tax\": \"14,695\",\n    \"total\": \"1,591,600\"\n}",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"sub_total\": \"1,346,000\",\n    \"service\": \"100,950\",\n    \"tax\": \"14,695\",\n    \"total\": \"1,591,600\"\n}",
+        "length": 106,
+        "parse": "ok",
+        "keys": [
+          "currency",
+          "document_date",
+          "invoice_or_receipt_number",
+          "subtotal",
+          "supplier_address",
+          "supplier_name",
+          "tax",
+          "total"
+        ],
+        "produced_fields": {
+          "tax": "14695",
+          "total": "1591600"
+        },
+        "mentions_menu": false,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00000",
+      "variant": "total_only_256",
+      "max_new_tokens": 256,
+      "new_tokens": 256,
+      "duration_ms": 36544.6,
+      "text": " {\n    \"menu\": [\n        {\n            \"nm\": \"Nasi Campur Bali\",\n            \"cnt\": \"1x\",\n            \"price\": \"75,000\"\n        },\n        {\n            \"nm\": \"Bbk Bengil Nasi\",\n            \"cnt\": \"1x\",\n            \"price\": \"125,000\"\n        },\n        {\n            \"nm\": \"MilkShake Starwb\",\n            \"cnt\": \"1x\",\n            \"price\": \"37,000\"\n        },\n        {\n            \"nm\": \"Ice Lemon Tea\",\n            \"cnt\": \"1x\",\n            \"price\": \"24,000\"\n        },\n        {\n            \"nm\": \"Nasi Ayam Dewata\",\n            \"cnt\": \"1x\",\n            \"price\": \"70,000\"\n        },\n        {\n            \"nm\": \"Free Ice Tea\",\n            \"cnt\": \"1x\",\n            \"price\": \"0\"\n        },\n        {\n            \"nm\": \"Organic Green Sa\",\n            \"cnt\": \"1x\",\n            \"price\": \"65,000\"\n        },\n        {\n            \"nm\": \"Ice Tea\",\n           ",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"menu\": [\n        {\n            \"nm\": \"Nasi Campur Bali\",\n            \"cnt\": \"1x\",\n            \"price\": \"75,000\"\n        },\n        {\n            \"nm\": \"Bbk Bengil Nasi\",\n            \"cnt\": \"1x\",\n            \"price\": \"125,000\"\n        },\n        {\n            \"nm\": \"MilkShake Starwb\",\n            \"cnt\": \"1x\",\n            \"price\": \"37,000\"\n        },\n        {\n            \"nm\": \"Ice Lemon Te",
+        "length": 853,
+        "parse": "error",
+        "reason": "unbalanced_json_possibly_truncated",
+        "mentions_menu": true,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00000",
+      "variant": "plain_total_64",
+      "max_new_tokens": 64,
+      "new_tokens": 12,
+      "duration_ms": 4663.0,
+      "text": " 1,591,600.",
+      "diagnostics": {
+        "raw_prefix": " 1,591,600.",
+        "length": 11,
+        "parse": "error",
+        "reason": "no_json_object",
+        "mentions_menu": false,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00008",
+      "variant": "baseline_256",
+      "max_new_tokens": 256,
+      "new_tokens": 169,
+      "duration_ms": 22797.1,
+      "text": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": {\n        \"total_price\": \"36.000\",\n        \"cashprice\": \"Rp 51.000\",\n        \"changeprice\": \"15.000\",\n        \"menuqty_cnt\": \"TOTAL\"\n    }\n}",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": {\n        \"total_price\": \"36.000\",\n        \"cashprice\": \"Rp 51.000\",\n     ",
+        "length": 466,
+        "parse": "ok",
+        "keys": [
+          "currency",
+          "document_date",
+          "invoice_or_receipt_number",
+          "subtotal",
+          "supplier_address",
+          "supplier_name",
+          "tax",
+          "total"
+        ],
+        "produced_fields": {},
+        "mentions_menu": true,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00008",
+      "variant": "strict_flat_256",
+      "max_new_tokens": 256,
+      "new_tokens": 156,
+      "duration_ms": 20995.2,
+      "text": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": {\n        \"total_price\": \"36.000\",\n        \"cashprice\": \"Rp 51.000\",\n        \"changeprice\": \"15.000\"\n    }\n}",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": {\n        \"total_price\": \"36.000\",\n        \"cashprice\": \"Rp 51.000\",\n     ",
+        "length": 434,
+        "parse": "ok",
+        "keys": [
+          "currency",
+          "document_date",
+          "invoice_or_receipt_number",
+          "subtotal",
+          "supplier_address",
+          "supplier_name",
+          "tax",
+          "total"
+        ],
+        "produced_fields": {},
+        "mentions_menu": true,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00008",
+      "variant": "strict_flat_512",
+      "max_new_tokens": 512,
+      "new_tokens": 156,
+      "duration_ms": 21753.3,
+      "text": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": {\n        \"total_price\": \"36.000\",\n        \"cashprice\": \"Rp 51.000\",\n        \"changeprice\": \"15.000\"\n    }\n}",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": {\n        \"total_price\": \"36.000\",\n        \"cashprice\": \"Rp 51.000\",\n     ",
+        "length": 434,
+        "parse": "ok",
+        "keys": [
+          "currency",
+          "document_date",
+          "invoice_or_receipt_number",
+          "subtotal",
+          "supplier_address",
+          "supplier_name",
+          "tax",
+          "total"
+        ],
+        "produced_fields": {},
+        "mentions_menu": true,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00008",
+      "variant": "total_only_256",
+      "max_new_tokens": 256,
+      "new_tokens": 118,
+      "duration_ms": 18774.8,
+      "text": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": \"36.000\"\n}",
+      "diagnostics": {
+        "raw_prefix": " {\n    \"menu\": [\n        {\n            \"nm\": \"Kimchi P\",\n            \"unitprice\": \"36.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"36.000\"\n        },\n        {\n            \"nm\": \"Fre ice grentea\",\n            \"unitprice\": \"0.000\",\n            \"cnt\": \"1x\",\n            \"price\": \"Rp 0.000\"\n        }\n    ],\n    \"total\": \"36.000\"\n}",
+        "length": 336,
+        "parse": "ok",
+        "keys": [
+          "currency",
+          "document_date",
+          "invoice_or_receipt_number",
+          "subtotal",
+          "supplier_address",
+          "supplier_name",
+          "tax",
+          "total"
+        ],
+        "produced_fields": {
+          "total": "36000"
+        },
+        "mentions_menu": true,
+        "mentions_line_items": false
+      }
+    },
+    {
+      "document_id": "cord:cord_train_s0_00008",
+      "variant": "plain_total_64",
+      "max_new_tokens": 64,
+      "new_tokens": 9,
+      "duration_ms": 4211.7,
+      "text": " 36.000.",
+      "diagnostics": {
+        "raw_prefix": " 36.000.",
+        "length": 8,
+        "parse": "error",
+        "reason": "no_json_object",
+        "mentions_menu": false,
+        "mentions_line_items": false
+      }
+    }
+  ]
+}

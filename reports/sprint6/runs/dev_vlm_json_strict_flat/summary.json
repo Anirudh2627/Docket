@@ -1,0 +1,514 @@
+{
+  "dataset": {
+    "license": "CC BY 4.0 (attribution required)",
+    "name": "cord",
+    "provenance": null,
+    "version": "2.0.0"
+  },
+  "environment": {
+    "dependencies": {
+      "docket": "0.1.0",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "pydantic": "2.14.0",
+      "pypdfium2": "5.15.2",
+      "pytesseract": "0.3.13",
+      "scikit-learn": "1.6.1"
+    },
+    "device": "xpu",
+    "git": {
+      "branch": "main",
+      "commit": "9220fcc7c22e5707cf7aac1cfdaa9611e50751a4",
+      "dirty": true,
+      "reason": null
+    },
+    "hardware": {
+      "cpu_count": 8,
+      "machine": "AMD64",
+      "ram_bytes": 16727465984,
+      "ram_gb": 15.58,
+      "ram_reason": null
+    },
+    "model": {
+      "device": "xpu",
+      "device_requested": "xpu",
+      "dtype": "float32",
+      "loaded": true,
+      "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+      "model_revision_requested": null,
+      "model_revision_resolved": "753c1752602b5e739af7a7fa6947a635051897a3",
+      "model_type": "idefics3",
+      "n_parameters": 507482304,
+      "runtime": "huggingface-transformers",
+      "torch_version": "2.14.1+xpu",
+      "transformers_version": "5.15.0"
+    },
+    "ocr": {
+      "engine": null,
+      "reason": "no OCR engine was constructed for this run",
+      "version": null
+    },
+    "os": {
+      "machine": "AMD64",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "release": "10",
+      "system": "Windows"
+    },
+    "python": {
+      "executable": "C:\\Users\\D V Anirudh\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+      "implementation": "CPython",
+      "version": "3.11.15"
+    },
+    "schema_version": "docket-experiment/1.0"
+  },
+  "evidence": {
+    "evidence_checked_fields": 0,
+    "evidence_grounded_fields": 0,
+    "evidence_match_denominator": 0,
+    "evidence_match_rate": null,
+    "evidence_unchecked_fields": 4,
+    "evidence_unsupported_fields": 0,
+    "field_assignment_denominator": 4,
+    "field_assignment_error_fields": 0,
+    "incorrect_field_assignment_rate": 0.0,
+    "note": "evidence_match_rate uses only fields whose evidence was checked; image-only VLM values are unchecked (None), not verified.",
+    "ocr_vlm_conflict_fields": 0,
+    "ocr_vlm_disagreement_denominator": 4,
+    "ocr_vlm_disagreement_rate": 0.0,
+    "produced_fields": 4,
+    "unchecked_evidence_rate": 1.0,
+    "unsupported_prediction_denominator": 4,
+    "unsupported_prediction_rate": 0.0
+  },
+  "extraction": {
+    "documents": {
+      "exact_match_rate": 0.0,
+      "n_docs_with_gt_unparseable": 2,
+      "n_documents": 24,
+      "n_em_scoreable": 24,
+      "n_exact_match": 0,
+      "n_input": 24,
+      "n_pipeline_failures": 10
+    },
+    "false_positive_fields": 1,
+    "fields": {
+      "currency": {
+        "accuracy": null,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 0,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 0,
+          "skipped": 24
+        },
+        "coverage": null,
+        "coverage_denominator": 0,
+        "f1": null,
+        "missed_by_reason": {},
+        "n_scored": 0,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": null,
+        "recall_denominator": 0
+      },
+      "discount_total": {
+        "accuracy": 1.0,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 24,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 0,
+          "skipped": 0
+        },
+        "coverage": null,
+        "coverage_denominator": 0,
+        "f1": null,
+        "missed_by_reason": {},
+        "n_scored": 24,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": null,
+        "recall_denominator": 0
+      },
+      "document_date": {
+        "accuracy": null,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 0,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 0,
+          "skipped": 24
+        },
+        "coverage": null,
+        "coverage_denominator": 0,
+        "f1": null,
+        "missed_by_reason": {},
+        "n_scored": 0,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": null,
+        "recall_denominator": 0
+      },
+      "invoice_or_receipt_number": {
+        "accuracy": null,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 0,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 0,
+          "skipped": 24
+        },
+        "coverage": null,
+        "coverage_denominator": 0,
+        "f1": null,
+        "missed_by_reason": {},
+        "n_scored": 0,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": null,
+        "recall_denominator": 0
+      },
+      "line_items": {
+        "accuracy": null,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 0,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 0,
+          "skipped": 24
+        },
+        "coverage": null,
+        "coverage_denominator": 0,
+        "f1": null,
+        "missed_by_reason": {},
+        "n_scored": 0,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": null,
+        "recall_denominator": 0
+      },
+      "other_adjustments": {
+        "accuracy": 0.9166666666666666,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 22,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 2,
+          "skipped": 0
+        },
+        "coverage": 0.0,
+        "coverage_denominator": 2,
+        "f1": null,
+        "missed_by_reason": {
+          "not_extracted": 1,
+          "pipeline_failure": 1
+        },
+        "n_scored": 24,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": 0.0,
+        "recall_denominator": 2
+      },
+      "service_charge": {
+        "accuracy": 0.9166666666666666,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 22,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 2,
+          "skipped": 0
+        },
+        "coverage": 0.0,
+        "coverage_denominator": 2,
+        "f1": null,
+        "missed_by_reason": {
+          "pipeline_failure": 2
+        },
+        "n_scored": 24,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": 0.0,
+        "recall_denominator": 2
+      },
+      "subtotal": {
+        "accuracy": 0.34782608695652173,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 8,
+          "false_positive": 1,
+          "gt_unparseable": 1,
+          "incorrect": 0,
+          "missed": 14,
+          "skipped": 0
+        },
+        "coverage": 0.0,
+        "coverage_denominator": 14,
+        "f1": null,
+        "missed_by_reason": {
+          "not_extracted": 6,
+          "pipeline_failure": 8
+        },
+        "n_scored": 23,
+        "precision": 0.0,
+        "precision_denominator": 1,
+        "recall": 0.0,
+        "recall_denominator": 14
+      },
+      "supplier_address": {
+        "accuracy": null,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 0,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 0,
+          "skipped": 24
+        },
+        "coverage": null,
+        "coverage_denominator": 0,
+        "f1": null,
+        "missed_by_reason": {},
+        "n_scored": 0,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": null,
+        "recall_denominator": 0
+      },
+      "supplier_name": {
+        "accuracy": null,
+        "counts": {
+          "correct": 0,
+          "correct_absent": 0,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 0,
+          "missed": 0,
+          "skipped": 24
+        },
+        "coverage": null,
+        "coverage_denominator": 0,
+        "f1": null,
+        "missed_by_reason": {},
+        "n_scored": 0,
+        "precision": null,
+        "precision_denominator": 0,
+        "recall": null,
+        "recall_denominator": 0
+      },
+      "tax": {
+        "accuracy": 0.6086956521739131,
+        "counts": {
+          "correct": 1,
+          "correct_absent": 13,
+          "false_positive": 0,
+          "gt_unparseable": 1,
+          "incorrect": 0,
+          "missed": 9,
+          "skipped": 0
+        },
+        "coverage": 0.1,
+        "coverage_denominator": 10,
+        "f1": 0.18181818181818182,
+        "missed_by_reason": {
+          "not_extracted": 3,
+          "pipeline_failure": 6
+        },
+        "n_scored": 23,
+        "precision": 1.0,
+        "precision_denominator": 1,
+        "recall": 0.1,
+        "recall_denominator": 10
+      },
+      "total": {
+        "accuracy": 0.041666666666666664,
+        "counts": {
+          "correct": 1,
+          "correct_absent": 0,
+          "false_positive": 0,
+          "gt_unparseable": 0,
+          "incorrect": 1,
+          "missed": 22,
+          "skipped": 0
+        },
+        "coverage": 0.08333333333333333,
+        "coverage_denominator": 24,
+        "f1": 0.07692307692307693,
+        "missed_by_reason": {
+          "invalid": 12,
+          "pipeline_failure": 10
+        },
+        "n_scored": 24,
+        "precision": 0.5,
+        "precision_denominator": 2,
+        "recall": 0.041666666666666664,
+        "recall_denominator": 24
+      }
+    },
+    "gt_absent_fields": 90,
+    "gt_present_fields": 52,
+    "hallucination_rate": 0.011111111111111112,
+    "macro_field_accuracy": 0.6385869565217391,
+    "micro_field_accuracy": 0.6408450704225352,
+    "missing_field_rate": 0.9423076923076923,
+    "missing_fields": 49,
+    "schema_valid_documents": 1
+  },
+  "extractor": {
+    "config": {
+      "allow_download": false,
+      "device": "xpu",
+      "dtype": "float32",
+      "max_new_tokens": 256,
+      "model_id": "HuggingFaceTB/SmolVLM-500M-Instruct",
+      "processor_kwargs": [],
+      "prompt": {
+        "prompt_sha256": "c73b54880d22a0f67fdaa153be1035e87a0cf6cd78dd6d3168ff4b024b3c5668",
+        "prompt_style": "strict_flat",
+        "prompt_version": "docket-vlm-strict-prompt/1.0"
+      },
+      "revision": null
+    },
+    "name": "vlm_json",
+    "version": "0.1.0"
+  },
+  "limitations": [
+    "Real dataset split, not a production benchmark.",
+    "CORD does not annotate supplier, address, date, or receipt number; those fields are excluded from scoring.",
+    "CORD currency is a dataset-level hint, not per-document ground truth.",
+    "The official CORD test split was not downloaded or accessed."
+  ],
+  "performance": {
+    "accelerator_peak_mb": 2966.7,
+    "device": "xpu",
+    "model_load_s": 24.3,
+    "peak_process_rss_mb": 8598.3,
+    "stage_latency_ms": {
+      "extract": {
+        "mean_ms": 20194.83,
+        "n": 14,
+        "p50_ms": 18955.14,
+        "p95_ms": 28355.8,
+        "total_ms": 282727.56
+      },
+      "ingest": {
+        "mean_ms": 16.31,
+        "n": 24,
+        "p50_ms": 10.42,
+        "p95_ms": 56.38,
+        "total_ms": 391.48
+      },
+      "n": 24,
+      "validate": {
+        "mean_ms": 0.15,
+        "n": 14,
+        "p50_ms": 0.13,
+        "p95_ms": 0.24,
+        "total_ms": 2.05
+      }
+    },
+    "total_latency_ms": {
+      "mean_ms": 11796.71,
+      "n": 24,
+      "p50_ms": 15713.03,
+      "p95_ms": 28363.0
+    },
+    "wall_time_s": 511.33
+  },
+  "risk_coverage": {
+    "note": "Heuristic serving-time ordering; not a calibrated probability.",
+    "ordering": "validated+grounded+no issues < extracted+grounded+no issues < grounded+field issues < unchecked/unsupported evidence < needs_review",
+    "points": [
+      {
+        "accepted_fields": 4,
+        "coverage": 1.0,
+        "risk": 0.5,
+        "tier": 3
+      }
+    ],
+    "produced_fields": 4
+  },
+  "schema": "docket.real_split_eval/1",
+  "selective": {
+    "accepted_correct_fields": 0,
+    "accepted_error_fields": 0,
+    "accepted_false_positive_fields": 0,
+    "accepted_field_error_denominator": 0,
+    "accepted_field_error_rate": null,
+    "accepted_field_precision": null,
+    "accepted_field_precision_denominator": 0,
+    "accepted_fields": 0,
+    "accepted_grounded_fields": 0,
+    "accepted_incorrect_fields": 0,
+    "accepted_unchecked_fields": 0,
+    "accepted_unscoreable_fields": 0,
+    "accepted_unsupported_fields": 0,
+    "auto_approved_document_error_rate": null,
+    "auto_approved_document_exact_rate": null,
+    "auto_approved_documents": 0,
+    "auto_approved_documents_with_error": 0,
+    "auto_approved_exact_documents": 0,
+    "document_auto_approval_rate": 0.0,
+    "document_decisions": {
+      "auto_approve": 0,
+      "failed": 10,
+      "human_review": 14,
+      "retry_with_stronger_model": 0
+    },
+    "documents": 24,
+    "field_automation_coverage_of_gt_present": 0.0,
+    "field_automation_coverage_of_produced": 0.0,
+    "field_coverage_denominator_gt_present": 3,
+    "field_coverage_denominator_produced": 4,
+    "human_review_rate": 0.5833333333333334,
+    "note": "Field approval is counted from per-field routing decisions even when the document goes to review for another field; document auto-approval is reported separately.",
+    "unsupported_accepted_denominator": 0,
+    "unsupported_accepted_field_rate": null
+  },
+  "split": {
+    "document_ids": [
+      "cord:cord_train_s0_00000",
+      "cord:cord_train_s0_00008",
+      "cord:cord_train_s0_00016",
+      "cord:cord_train_s0_00025",
+      "cord:cord_train_s0_00033",
+      "cord:cord_train_s0_00041",
+      "cord:cord_train_s0_00050",
+      "cord:cord_train_s0_00058",
+      "cord:cord_train_s0_00066",
+      "cord:cord_train_s0_00075",
+      "cord:cord_train_s0_00083",
+      "cord:cord_train_s0_00091",
+      "cord:cord_train_s0_00100",
+      "cord:cord_train_s0_00108",
+      "cord:cord_train_s0_00116",
+      "cord:cord_train_s0_00125",
+      "cord:cord_train_s0_00133",
+      "cord:cord_train_s0_00141",
+      "cord:cord_train_s0_00150",
+      "cord:cord_train_s0_00158",
+      "cord:cord_train_s0_00166",
+      "cord:cord_train_s0_00175",
+      "cord:cord_train_s0_00183",
+      "cord:cord_train_s0_00191"
+    ],
+    "manifest": "reports\\sprint5_cord\\cord_split_manifest.json",
+    "manifest_sha256": "9cdfe4d8f124d79da10cc99e9ff3f3b8b5fe91c5d5354ae23d5d534a322a082b",
+    "n_documents": 24,
+    "name": "dev"
+  }
+}

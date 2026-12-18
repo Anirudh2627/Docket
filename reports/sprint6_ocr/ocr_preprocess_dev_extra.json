@@ -1,0 +1,1663 @@
+{
+  "document_ids": [
+    "cord:cord_train_s0_00000",
+    "cord:cord_train_s0_00008",
+    "cord:cord_train_s0_00016",
+    "cord:cord_train_s0_00025",
+    "cord:cord_train_s0_00033",
+    "cord:cord_train_s0_00041",
+    "cord:cord_train_s0_00050",
+    "cord:cord_train_s0_00058",
+    "cord:cord_train_s0_00066",
+    "cord:cord_train_s0_00075",
+    "cord:cord_train_s0_00083",
+    "cord:cord_train_s0_00091",
+    "cord:cord_train_s0_00100",
+    "cord:cord_train_s0_00108",
+    "cord:cord_train_s0_00116",
+    "cord:cord_train_s0_00125",
+    "cord:cord_train_s0_00133",
+    "cord:cord_train_s0_00141",
+    "cord:cord_train_s0_00150",
+    "cord:cord_train_s0_00158",
+    "cord:cord_train_s0_00166",
+    "cord:cord_train_s0_00175",
+    "cord:cord_train_s0_00183",
+    "cord:cord_train_s0_00191"
+  ],
+  "n_documents": 24,
+  "note": "Development-only sweep; held-out eval subset not accessed.",
+  "split": "dev",
+  "variants": [
+    {
+      "date_accuracy": null,
+      "date_produced_docs": 0,
+      "docs_with_text": 24,
+      "docs_with_zero_text": 0,
+      "documents": 24,
+      "lang": "eng+ind",
+      "latency_mean_ms": 1156.94,
+      "latency_median_ms": 739.42,
+      "mean_cer": 1.0708,
+      "mean_lines": 14.17,
+      "mean_wer": 1.916,
+      "money_accuracy": 0.1667,
+      "money_correct": 8,
+      "money_slots": 48,
+      "name": "threshold_eng_ind",
+      "per_document": [
+        {
+          "cer": 0.3413078149920255,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00000",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "1346000",
+              "has_gt": true,
+              "pred": "1546000",
+              "pred_status": "validated"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "144695",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "1591600",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 576,
+          "ocr_lines": 32,
+          "ocr_ms": 851.77,
+          "wer": 0.6296296296296297
+        },
+        {
+          "cer": 1.6923076923076923,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00008",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": true,
+              "gt": "36000",
+              "has_gt": true,
+              "pred": "36000",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 273,
+          "ocr_lines": 18,
+          "ocr_ms": 832.47,
+          "wer": 3.263157894736842
+        },
+        {
+          "cer": 1.382716049382716,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00016",
+          "fields": {
+            "subtotal": {
+              "correct": true,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": "30000",
+              "pred_status": "extracted"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": "0",
+              "pred_status": "extracted"
+            }
+          },
+          "ocr_characters": 171,
+          "ocr_lines": 12,
+          "ocr_ms": 699.72,
+          "wer": 2.3333333333333335
+        },
+        {
+          "cer": 3.76,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00025",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "14000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 238,
+          "ocr_lines": 14,
+          "ocr_ms": 853.44,
+          "wer": 5.888888888888889
+        },
+        {
+          "cer": 0.12935323383084577,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00033",
+          "fields": {
+            "subtotal": {
+              "correct": true,
+              "gt": "10200",
+              "has_gt": true,
+              "pred": "10200",
+              "pred_status": "extracted"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": true,
+              "gt": "10200",
+              "has_gt": true,
+              "pred": "10200",
+              "pred_status": "extracted"
+            }
+          },
+          "ocr_characters": 204,
+          "ocr_lines": 15,
+          "ocr_ms": 538.63,
+          "wer": 0.4411764705882353
+        },
+        {
+          "cer": 1.2470588235294118,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00041",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "40909",
+              "has_gt": true,
+              "pred": "908",
+              "pred_status": "validated"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "4090",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "44999",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 158,
+          "ocr_lines": 12,
+          "ocr_ms": 663.24,
+          "wer": 2.375
+        },
+        {
+          "cer": 0.46938775510204084,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00050",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "3000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "33000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 69,
+          "ocr_lines": 8,
+          "ocr_ms": 539.6,
+          "wer": 0.5294117647058824
+        },
+        {
+          "cer": 0.6370967741935484,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00058",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "35000.00",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 192,
+          "ocr_lines": 25,
+          "ocr_ms": 746.59,
+          "wer": 1.0277777777777777
+        },
+        {
+          "cer": 0.7890625,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00066",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "52636",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "5264",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "57900",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 86,
+          "ocr_lines": 6,
+          "ocr_ms": 2693.41,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.2779220779220779,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00075",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "291975",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "30657",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "337230",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 330,
+          "ocr_lines": 14,
+          "ocr_ms": 635.66,
+          "wer": 0.5230769230769231
+        },
+        {
+          "cer": 0.39603960396039606,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00083",
+          "fields": {
+            "subtotal": {
+              "correct": true,
+              "gt": "101000",
+              "has_gt": true,
+              "pred": "101000",
+              "pred_status": "validated"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "101000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 67,
+          "ocr_lines": 4,
+          "ocr_ms": 556.92,
+          "wer": 0.47058823529411764
+        },
+        {
+          "cer": 0.21978021978021978,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00091",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": true,
+              "gt": "24000",
+              "has_gt": true,
+              "pred": "24000",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 88,
+          "ocr_lines": 4,
+          "ocr_ms": 419.67,
+          "wer": 0.4666666666666667
+        },
+        {
+          "cer": 2.986111111111111,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00100",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": true,
+              "gt": "32000",
+              "has_gt": true,
+              "pred": "32000",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 287,
+          "ocr_lines": 13,
+          "ocr_ms": 6460.56,
+          "wer": 4.769230769230769
+        },
+        {
+          "cer": 0.39344262295081966,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00108",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "0",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 77,
+          "ocr_lines": 7,
+          "ocr_ms": 1761.4,
+          "wer": 0.45454545454545453
+        },
+        {
+          "cer": 1.2564102564102564,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00116",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "27272",
+              "has_gt": true,
+              "pred": "27",
+              "pred_status": "validated"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "2727",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "29999",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 130,
+          "ocr_lines": 10,
+          "ocr_ms": 955.08,
+          "wer": 2.1666666666666665
+        },
+        {
+          "cer": 0.6842105263157895,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00125",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "17000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "17000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 50,
+          "ocr_lines": 9,
+          "ocr_ms": 606.26,
+          "wer": 0.875
+        },
+        {
+          "cer": 1.1983471074380165,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00133",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": true,
+              "gt": "43000",
+              "has_gt": true,
+              "pred": "43000",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 249,
+          "ocr_lines": 13,
+          "ocr_ms": 732.26,
+          "wer": 2.05
+        },
+        {
+          "cer": 0.5083333333333333,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00141",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "130000.00",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 134,
+          "ocr_lines": 20,
+          "ocr_ms": 952.64,
+          "wer": 1.375
+        },
+        {
+          "cer": 0.7583333333333333,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00150",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": "0",
+              "pred_status": "validated"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "2000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "22000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 206,
+          "ocr_lines": 14,
+          "ocr_ms": 1267.02,
+          "wer": 1.5909090909090908
+        },
+        {
+          "cer": 0.811965811965812,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00158",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "35454",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "3546",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "39000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 179,
+          "ocr_lines": 16,
+          "ocr_ms": 651.94,
+          "wer": 1.608695652173913
+        },
+        {
+          "cer": 0.6551724137931034,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00166",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "20000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 20,
+          "ocr_lines": 4,
+          "ocr_ms": 458.15,
+          "wer": 0.6
+        },
+        {
+          "cer": 0.5283018867924528,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00175",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "18000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 131,
+          "ocr_lines": 11,
+          "ocr_ms": 548.41,
+          "wer": 1.3529411764705883
+        },
+        {
+          "cer": 4.043010752688172,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00183",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "13636",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "1364",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "15000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 417,
+          "ocr_lines": 47,
+          "ocr_ms": 2579.66,
+          "wer": 9.4
+        },
+        {
+          "cer": 0.5347222222222222,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00191",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "33500",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "33500",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 261,
+          "ocr_lines": 12,
+          "ocr_ms": 762.18,
+          "wer": 0.7924528301886793
+        }
+      ],
+      "per_field": {
+        "subtotal": {
+          "accuracy_on_gt_present": 0.21428571428571427,
+          "correct": 3,
+          "gt_present": 14,
+          "predicted": 7
+        },
+        "tax": {
+          "accuracy_on_gt_present": 0.0,
+          "correct": 0,
+          "gt_present": 10,
+          "predicted": 0
+        },
+        "total": {
+          "accuracy_on_gt_present": 0.20833333333333334,
+          "correct": 5,
+          "gt_present": 24,
+          "predicted": 6
+        }
+      },
+      "stages": [
+        "grayscale",
+        "threshold"
+      ],
+      "total_accuracy": 0.2083,
+      "total_correct": 5,
+      "total_slots": 24,
+      "upscale_factor": null
+    },
+    {
+      "date_accuracy": null,
+      "date_produced_docs": 0,
+      "docs_with_text": 19,
+      "docs_with_zero_text": 5,
+      "documents": 24,
+      "lang": "eng+ind",
+      "latency_mean_ms": 636.28,
+      "latency_median_ms": 472.11,
+      "mean_cer": 0.7032,
+      "mean_lines": 6.46,
+      "mean_wer": 0.9094,
+      "money_accuracy": 0.0833,
+      "money_correct": 4,
+      "money_slots": 48,
+      "name": "autocontrast_eng_ind",
+      "per_document": [
+        {
+          "cer": 1.0,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00000",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "1346000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "144695",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "1591600",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 0,
+          "ocr_lines": 0,
+          "ocr_ms": 432.19,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.2692307692307692,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00008",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "36000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 104,
+          "ocr_lines": 8,
+          "ocr_ms": 522.36,
+          "wer": 0.6842105263157895
+        },
+        {
+          "cer": 0.5308641975308642,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00016",
+          "fields": {
+            "subtotal": {
+              "correct": true,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": "30000",
+              "pred_status": "validated"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": true,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": "30000",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 54,
+          "ocr_lines": 3,
+          "ocr_ms": 437.16,
+          "wer": 0.7333333333333333
+        },
+        {
+          "cer": 1.0,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00025",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "14000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 0,
+          "ocr_lines": 0,
+          "ocr_ms": 456.07,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.4427860696517413,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00033",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "10200",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "10200",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 164,
+          "ocr_lines": 20,
+          "ocr_ms": 450.03,
+          "wer": 0.6176470588235294
+        },
+        {
+          "cer": 1.0,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00041",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "40909",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "4090",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "44999",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 0,
+          "ocr_lines": 0,
+          "ocr_ms": 338.79,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.6326530612244898,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00050",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "3000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "33000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 51,
+          "ocr_lines": 6,
+          "ocr_ms": 426.04,
+          "wer": 0.9411764705882353
+        },
+        {
+          "cer": 0.782258064516129,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00058",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "35000.00",
+              "has_gt": true,
+              "pred": "4",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 79,
+          "ocr_lines": 7,
+          "ocr_ms": 472.66,
+          "wer": 0.9444444444444444
+        },
+        {
+          "cer": 0.7890625,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00066",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "52636",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "5264",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "57900",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 79,
+          "ocr_lines": 6,
+          "ocr_ms": 1769.84,
+          "wer": 1.0
+        },
+        {
+          "cer": 1.0,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00075",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "291975",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "30657",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "337230",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 0,
+          "ocr_lines": 0,
+          "ocr_ms": 338.95,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.1782178217821782,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00083",
+          "fields": {
+            "subtotal": {
+              "correct": true,
+              "gt": "101000",
+              "has_gt": true,
+              "pred": "101000",
+              "pred_status": "validated"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": true,
+              "gt": "101000",
+              "has_gt": true,
+              "pred": "101000",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 118,
+          "ocr_lines": 8,
+          "ocr_ms": 718.16,
+          "wer": 0.35294117647058826
+        },
+        {
+          "cer": 1.0,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00091",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "24000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 0,
+          "ocr_lines": 0,
+          "ocr_ms": 345.8,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.9444444444444444,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00100",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "32000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 7,
+          "ocr_lines": 3,
+          "ocr_ms": 1147.09,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.32786885245901637,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00108",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "0",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "30000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 86,
+          "ocr_lines": 8,
+          "ocr_ms": 1164.57,
+          "wer": 0.45454545454545453
+        },
+        {
+          "cer": 0.9487179487179487,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00116",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "27272",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "2727",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "29999",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 9,
+          "ocr_lines": 1,
+          "ocr_ms": 564.82,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.7473684210526316,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00125",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "17000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "17000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 50,
+          "ocr_lines": 13,
+          "ocr_ms": 468.5,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.9338842975206612,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00133",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "43000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 12,
+          "ocr_lines": 3,
+          "ocr_ms": 441.31,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.5416666666666666,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00141",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "130000.00",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 58,
+          "ocr_lines": 4,
+          "ocr_ms": 570.91,
+          "wer": 0.875
+        },
+        {
+          "cer": 0.9083333333333333,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00150",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "2000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "22000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 168,
+          "ocr_lines": 17,
+          "ocr_ms": 1008.27,
+          "wer": 1.4090909090909092
+        },
+        {
+          "cer": 0.905982905982906,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00158",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "35454",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "3546",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "39000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 152,
+          "ocr_lines": 23,
+          "ocr_ms": 528.4,
+          "wer": 1.434782608695652
+        },
+        {
+          "cer": 0.29310344827586204,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00166",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "20000",
+              "has_gt": true,
+              "pred": "0",
+              "pred_status": "validated"
+            }
+          },
+          "ocr_characters": 69,
+          "ocr_lines": 6,
+          "ocr_ms": 471.56,
+          "wer": 0.8
+        },
+        {
+          "cer": 0.1792452830188679,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00175",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "18000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 119,
+          "ocr_lines": 8,
+          "ocr_ms": 381.99,
+          "wer": 0.8235294117647058
+        },
+        {
+          "cer": 0.8924731182795699,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00183",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "13636",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": "1364",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "15000",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 16,
+          "ocr_lines": 5,
+          "ocr_ms": 1337.65,
+          "wer": 1.0
+        },
+        {
+          "cer": 0.6284722222222222,
+          "document_date_status": "missing",
+          "document_id": "cord:cord_train_s0_00191",
+          "fields": {
+            "subtotal": {
+              "correct": false,
+              "gt": "33500",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "tax": {
+              "correct": false,
+              "gt": null,
+              "has_gt": false,
+              "pred": null,
+              "pred_status": "missing"
+            },
+            "total": {
+              "correct": false,
+              "gt": "33500",
+              "has_gt": true,
+              "pred": null,
+              "pred_status": "missing"
+            }
+          },
+          "ocr_characters": 118,
+          "ocr_lines": 6,
+          "ocr_ms": 477.71,
+          "wer": 0.7547169811320755
+        }
+      ],
+      "per_field": {
+        "subtotal": {
+          "accuracy_on_gt_present": 0.14285714285714285,
+          "correct": 2,
+          "gt_present": 14,
+          "predicted": 2
+        },
+        "tax": {
+          "accuracy_on_gt_present": 0.0,
+          "correct": 0,
+          "gt_present": 10,
+          "predicted": 0
+        },
+        "total": {
+          "accuracy_on_gt_present": 0.08333333333333333,
+          "correct": 2,
+          "gt_present": 24,
+          "predicted": 4
+        }
+      },
+      "stages": [
+        "grayscale",
+        "autocontrast"
+      ],
+      "total_accuracy": 0.0833,
+      "total_correct": 2,
+      "total_slots": 24,
+      "upscale_factor": null
+    }
+  ]
+}
