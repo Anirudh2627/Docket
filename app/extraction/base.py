@@ -66,6 +66,8 @@ def get_extractor(name: str, **kwargs: Any) -> ExtractionBackend:
         "candidate": ("app.extraction.candidate", "CandidateExtractor"),
         "vlm_json": ("app.extraction.vlm", "VlmJsonExtractor"),
         "vlm_ocr_assisted": ("app.extraction.vlm", "VlmOcrAssistedExtractor"),
+        "deterministic": ("app.extraction.deterministic", "DeterministicFinancialExtractor"),
+        "ocr_vlm_fusion": ("app.extraction.fusion", "OcrVlmFusionExtractor"),
     }
     if key not in specs:
         raise ValueError(f"unknown extractor {name!r}; available: {', '.join(sorted(specs))}")

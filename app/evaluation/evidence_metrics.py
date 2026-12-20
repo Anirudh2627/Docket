@@ -84,12 +84,21 @@ def summarize_evidence(docs: list[DocEval]) -> dict[str, Any]:
         f for f in produced if "field_assignment_mismatch" in f.issue_codes
     ]
     conflicts = [f for f in produced if "ocr_vlm_conflict" in f.issue_codes]
+    unresolved = [
+        f
+        for f in produced
+        if f.pred_status == "needs_review" or f.evidence_found is not True
+    ]
     return {
         "produced_fields": len(produced),
         "evidence_checked_fields": len(checked),
         "evidence_grounded_fields": len(grounded),
         "evidence_unsupported_fields": len(unsupported),
         "evidence_unchecked_fields": len(unchecked),
+        "supported_candidate_count": len(grounded),
+        "unsupported_candidate_count": len(unsupported),
+        "unresolved_candidate_count": len(unresolved),
+        "unresolved_candidate_denominator": len(produced),
         "evidence_match_rate": _rate(len(grounded), len(checked)),
         "evidence_match_denominator": len(checked),
         "unsupported_prediction_rate": _rate(len(unsupported), len(produced)),
@@ -101,17 +110,26 @@ def summarize_evidence(docs: list[DocEval]) -> dict[str, Any]:
         ),
         "field_assignment_denominator": len(produced),
         "ocr_vlm_conflict_fields": len(conflicts),
+        "ocr_vlm_disagreement_count": len(conflicts),
         "ocr_vlm_disagreement_rate": _rate(len(conflicts), len(produced)),
         "ocr_vlm_disagreement_denominator": len(produced),
         "note": (
             "evidence_match_rate uses only fields whose evidence was checked; "
-            "image-only VLM values are unchecked (None), not verified."
+            "image-only VLM values are unchecked (None), not verified. "
+            "Unresolved candidates are produced fields that are needs_review "
+            "or not grounded in source evidence."
         ),
     }
 
 
 def summarize_selective(docs: list[DocEval]) -> dict[str, Any]:
     produced = _produced(docs)
+    all_fields = [
+        f
+        for d in docs
+        for f in d.fields.values()
+        if f.outcome != "skipped"
+    ]
     accepted_all = [f for f in produced if f.accepted]
     # GT-unparseable fields have no correctness label; keep them out of the
     # precision denominator and report them separately.
@@ -125,7 +143,10 @@ def summarize_selective(docs: list[DocEval]) -> dict[str, Any]:
     incorrect = [f for f in accepted if f.outcome == "incorrect"]
     false_positive = [f for f in accepted if f.outcome == "false_positive"]
     errors = incorrect + false_positive
-    gt_present = [f for f in produced if f.gt_present]
+    # GT-present denominator covers every scoreable GT-present field,
+    # including missed fields, so coverage cannot look high when a system
+    # produces nothing.
+    gt_present = [f for f in all_fields if f.gt_present]
     accepted_grounded = [f for f in accepted if f.evidence_found is True]
     accepted_unsupported = [f for f in accepted if f.evidence_found is False]
     accepted_unchecked = [f for f in accepted if f.evidence_found is None]

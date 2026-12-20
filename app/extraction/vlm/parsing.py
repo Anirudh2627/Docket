@@ -53,11 +53,32 @@ _NULLISH = frozenset({"null", "none", "n/a", "na", "nil", "unknown", "-", "--", 
 
 
 class VlmOutputParseError(RuntimeError):
-    """Whole-output parse failure (no JSON object / invalid JSON / not an object)."""
+    """Whole-output parse failure (no JSON object / invalid JSON / not an object).
 
-    def __init__(self, reason: str, raw_prefix: str = ""):
+    ``category`` separates truncation from other schema/parse failures so
+    evaluation can count them separately. ``truncated`` is True only for an
+    unbalanced/partial JSON object; no value is ever repaired or invented.
+    """
+
+    def __init__(
+        self,
+        reason: str,
+        raw_prefix: str = "",
+        *,
+        category: str | None = None,
+        truncated: bool | None = None,
+    ):
         self.reason = reason
         self.raw_prefix = raw_prefix[:200]
+        self.truncated = (
+            reason.startswith("unbalanced_json") if truncated is None else truncated
+        )
+        self.category = category or (
+            "truncation"
+            if self.truncated
+            else ("no_json_object" if reason == "no_json_object" else "invalid_json")
+        )
+        self.schema_errors: list[str] = [reason]
         super().__init__(f"{reason} (raw prefix: {self.raw_prefix!r})")
 
 
@@ -321,5 +342,9 @@ def parse_vlm_output(
         "json_chars": len(json_text),
         "raw_output_chars": len(text),
         "ignored_keys": ignored_keys,
+        "schema_errors": [
+            {"field": issue.field, "code": issue.code, "severity": issue.severity.value}
+            for issue in issues
+        ],
     }
     return ParsedVlmOutput(fields=fields, issues=issues, diagnostics=diagnostics)

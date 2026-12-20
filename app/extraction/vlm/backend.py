@@ -48,8 +48,10 @@ from app.common.normalization import DEFAULT_DATE_FORMATS, MoneyParsePolicy
 from app.extraction.base import ExtractionBackend, ExtractionOutput
 from app.extraction.vlm.parsing import VlmOutputParseError, parse_vlm_output
 from app.extraction.vlm.prompts import (
+    DOCKET_FLAT_PROMPT_VERSION,
     PROMPT_VERSION,
     STRICT_PROMPT_VERSION,
+    build_docket_flat_prompt,
     build_extraction_prompt,
     build_strict_extraction_prompt,
     prompt_sha256,
@@ -92,8 +94,16 @@ class VlmConfig:
     money_policy: MoneyParsePolicy = field(default_factory=MoneyParsePolicy)
     date_formats: tuple[str, ...] = DEFAULT_DATE_FORMATS
     document_type: DocumentType = DocumentType.RECEIPT
-    #: "baseline" (long schema prompt) or "strict_flat" (short flat prompt).
+    #: "baseline", "strict_flat" or "docket_flat" (versioned prompts).
     prompt_style: str = "baseline"
+    #: "auto" (from model id), "smolvlm" or "qwen3_vl".
+    model_family: str = "auto"
+    #: When an explicit xpu/cuda request is unavailable, use cpu and record it.
+    #: False keeps the strict error (default, backward compatible).
+    cpu_fallback: bool = False
+    #: Resize input images so the longest edge is at most this many pixels.
+    #: Lower values reduce visual tokens and memory. None disables resizing.
+    max_image_edge: int | None = 1600
 
     def validate(self) -> None:
         if self.device not in _DEVICE_MAP:
@@ -106,8 +116,14 @@ class VlmConfig:
             raise ValueError("max_new_tokens must be within [1, 4096]")
         if self.pages < 1:
             raise ValueError("pages must be >= 1")
-        if self.prompt_style not in ("baseline", "strict_flat"):
-            raise ValueError("prompt_style must be 'baseline' or 'strict_flat'")
+        if self.prompt_style not in ("baseline", "strict_flat", "docket_flat"):
+            raise ValueError(
+                "prompt_style must be 'baseline', 'strict_flat' or 'docket_flat'"
+            )
+        if self.model_family not in ("auto", "smolvlm", "qwen3_vl"):
+            raise ValueError("model_family must be 'auto', 'smolvlm' or 'qwen3_vl'")
+        if self.max_image_edge is not None and self.max_image_edge < 64:
+            raise ValueError("max_image_edge must be >= 64 or None")
 
 
 @dataclass
@@ -149,11 +165,13 @@ class HuggingFaceVlm:
         if model is not None:
             # Injected weights never run load(); resolve the device here so
             # ``.to()`` gets a real device name (never "auto").
-            self._device = self._resolve_device(config.device) if (
-                config.device == "auto"
-            ) else config.device
+            self._device = self._resolve_device(
+                config.device, cpu_fallback=config.cpu_fallback
+            ) if config.device in ("auto", "xpu", "cuda") else config.device
+        model_config = getattr(model, "config", None) if model is not None else None
         self._resolved_revision: str | None = (
-            getattr(model.config, "_commit_hash", None) if model is not None
+            getattr(model_config, "_commit_hash", None)
+            if model_config is not None
             else config.model_revision
         )
 
@@ -188,8 +206,8 @@ class HuggingFaceVlm:
             ) from e
 
         dtype = getattr(torch, cfg.dtype)
-        model_cls = self._resolve_model_class()
-        device = self._resolve_device(cfg.device, torch)
+        model_cls = self._resolve_model_class(cfg)
+        device = self._resolve_device(cfg.device, torch, cpu_fallback=cfg.cpu_fallback)
         common_kwargs: dict[str, Any] = {
             "revision": cfg.model_revision,
             "local_files_only": local_only,
@@ -205,12 +223,23 @@ class HuggingFaceVlm:
                     cfg.model_id, torch_dtype=dtype, **common_kwargs
                 )
         except Exception as e:
+            if self._is_oom(e):
+                raise RuntimeError(
+                    self._oom_message(cfg.model_id, device, "model load")
+                ) from e
             raise RuntimeError(
                 f"cannot load weights for {cfg.model_id!r} "
                 f"(local_files_only={local_only}): {type(e).__name__}: {e}. "
                 "Pre-download the model or pass --vlm-allow-download."
             ) from e
-        model = model.to(device)
+        try:
+            model = model.to(device)
+        except Exception as e:
+            if self._is_oom(e):
+                raise RuntimeError(
+                    self._oom_message(cfg.model_id, device, "device placement")
+                ) from e
+            raise
         model.eval()
         torch.manual_seed(cfg.seed)
 
@@ -222,8 +251,14 @@ class HuggingFaceVlm:
         self._resolved_revision = getattr(model.config, "_commit_hash", cfg.model_revision)
 
     @staticmethod
-    def _resolve_device(requested: str = "auto", torch_module: Any = None) -> str:
-        """Resolve a device request; an explicit unavailable request is an error."""
+    def _resolve_device(
+        requested: str = "auto",
+        torch_module: Any = None,
+        *,
+        cpu_fallback: bool = False,
+    ) -> str:
+        """Resolve a device request; an explicit unavailable request is an error
+        unless ``cpu_fallback`` is explicitly enabled."""
         torch = torch_module
         if torch is None:
             import torch as torch_module  # type: ignore[no-redef]
@@ -243,12 +278,16 @@ class HuggingFaceVlm:
                 return "cuda"
             return "cpu"
         if requested == "xpu" and not xpu_ok():
+            if cpu_fallback:
+                return "cpu"
             raise RuntimeError(
                 "device='xpu' requested but Intel XPU is not available; install the "
                 "PyTorch XPU build (https://download.pytorch.org/whl/xpu) and check "
                 "the Intel GPU driver, or choose 'cpu'/'auto' explicitly"
             )
         if requested == "cuda" and not cuda_ok():
+            if cpu_fallback:
+                return "cpu"
             raise RuntimeError(
                 "device='cuda' requested but CUDA is not available; "
                 "choose 'cpu', 'xpu' or 'auto' explicitly"
@@ -256,9 +295,23 @@ class HuggingFaceVlm:
         return requested
 
     @staticmethod
-    def _resolve_model_class():
+    def _resolve_model_class(config: VlmConfig | None = None):
         import transformers
 
+        family = config.model_family if config is not None else "auto"
+        model_id = config.model_id.casefold() if config is not None else ""
+        if family == "auto" and "qwen3-vl" in model_id:
+            family = "qwen3_vl"
+        if family == "qwen3_vl":
+            cls = getattr(transformers, "Qwen3VLForConditionalGeneration", None)
+            if cls is None:
+                cls = getattr(transformers, "AutoModelForImageTextToText", None)
+            if cls is None:
+                raise RuntimeError(
+                    "Qwen3-VL requires a transformers version with Qwen3-VL "
+                    "support (>= 4.57; this project was verified on 5.15.0)"
+                )
+            return cls
         # Preferred generic class in modern transformers; Vision2Seq as the
         # documented fallback (SmolVLM card uses it explicitly).
         cls = getattr(transformers, "AutoModelForImageTextToText", None)
@@ -266,18 +319,41 @@ class HuggingFaceVlm:
             cls = transformers.AutoModelForVision2Seq
         return cls
 
+    @staticmethod
+    def _is_oom(error: BaseException) -> bool:
+        name = type(error).__name__.casefold()
+        text = str(error).casefold()
+        return (
+            "outofmemory" in name
+            or "out of memory" in text
+            or "alloc" in text and "memory" in text
+            or "not enough memory" in text
+        )
+
+    @staticmethod
+    def _oom_message(model_id: str, device: str, phase: str) -> str:
+        return (
+            f"VLM {phase} failed with an out-of-memory error for {model_id!r} on "
+            f"device={device!r}. Free memory, close other apps, lower "
+            "--vlm-max-new-tokens or --vlm-image-max-edge, use --vlm-dtype "
+            "bfloat16 on XPU, or run with --vlm-device cpu (slower)."
+        )
+
     def describe(self) -> dict[str, Any]:
         import transformers
 
         info: dict[str, Any] = {
             "runtime": "huggingface-transformers",
             "model_id": self.config.model_id,
+            "model_family": self.config.model_family,
             "model_revision_requested": self.config.model_revision,
             "model_revision_resolved": self._resolved_revision,
             "transformers_version": transformers.__version__,
             "device_requested": self.config.device,
             "device": self._device or self.config.device,
+            "cpu_fallback": self.config.cpu_fallback,
             "dtype": self.config.dtype,
+            "max_image_edge": self.config.max_image_edge,
             "loaded": self.loaded,
         }
         if self.loaded:
@@ -288,6 +364,27 @@ class HuggingFaceVlm:
             info["n_parameters"] = sum(p.numel() for p in self._model.parameters())
         return info
 
+    def unload(self) -> None:
+        """Drop model/processor references and clear accelerator cache."""
+        if self._model is None:
+            return
+        import gc
+
+        device = self._device
+        self._model = None
+        self._processor = None
+        gc.collect()
+        torch = self._torch
+        if torch is not None:
+            try:
+                if device == "xpu" and hasattr(torch, "xpu"):
+                    torch.xpu.empty_cache()
+                elif device == "cuda" and hasattr(torch, "cuda"):
+                    torch.cuda.empty_cache()
+            except Exception:  # pragma: no cover - best effort cleanup
+                pass
+        self._device = None
+
     def generate(self, image_paths: list[Path], prompt: str) -> VlmGeneration:
         self.load()
         from PIL import Image
@@ -295,7 +392,11 @@ class HuggingFaceVlm:
         images = []
         try:
             for p in image_paths:
-                images.append(Image.open(p).convert("RGB"))
+                im = Image.open(p).convert("RGB")
+                edge = self.config.max_image_edge
+                if edge is not None and max(im.size) > edge:
+                    im.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+                images.append(im)
             messages = [
                 {
                     "role": "user",
@@ -306,10 +407,6 @@ class HuggingFaceVlm:
             text_prompt = self._processor.apply_chat_template(
                 messages, tokenize=False, add_generation_prompt=True
             )
-            inputs = self._processor(
-                text=[text_prompt], images=images, return_tensors="pt"
-            ).to(self._device)
-
             gen_kwargs: dict[str, Any] = {
                 "max_new_tokens": self.config.max_new_tokens,
                 "do_sample": self.config.do_sample,
@@ -317,9 +414,23 @@ class HuggingFaceVlm:
             if self.config.capture_logprobs:
                 gen_kwargs.update(output_scores=True, return_dict_in_generate=True)
 
-            t0 = time.perf_counter()
-            out = self._model.generate(**inputs, **gen_kwargs)
-            duration_ms = (time.perf_counter() - t0) * 1000
+            try:
+                inputs = self._processor(
+                    text=[text_prompt], images=images, return_tensors="pt"
+                ).to(self._device)
+                t0 = time.perf_counter()
+                out = self._model.generate(**inputs, **gen_kwargs)
+                duration_ms = (time.perf_counter() - t0) * 1000
+            except Exception as e:
+                if self._is_oom(e):
+                    raise RuntimeError(
+                        self._oom_message(
+                            self.config.model_id,
+                            self._device or self.config.device,
+                            "generation",
+                        )
+                    ) from e
+                raise
 
             if self.config.capture_logprobs:
                 sequences, scores = out.sequences, out.scores
@@ -378,6 +489,9 @@ class VlmJsonExtractor(ExtractionBackend):
         if self.config.prompt_style == "strict_flat":
             self._prompt = build_strict_extraction_prompt()
             self._prompt_version = STRICT_PROMPT_VERSION
+        elif self.config.prompt_style == "docket_flat":
+            self._prompt = build_docket_flat_prompt()
+            self._prompt_version = DOCKET_FLAT_PROMPT_VERSION
         else:
             self._prompt = build_extraction_prompt()
             self._prompt_version = PROMPT_VERSION
@@ -441,7 +555,22 @@ class VlmJsonExtractor(ExtractionBackend):
                 name: fv for name, fv in parsed.fields.items()
             },
         )
+        schema_errors = [
+            {
+                "field": issue.field,
+                "code": issue.code,
+                "severity": issue.severity.value,
+                "message": issue.message,
+            }
+            for issue in parsed.issues
+        ]
         diagnostics = {
+            "parse_status": "ok",
+            "truncated": False,
+            "schema_valid": not any(
+                issue.code == "schema_validation" for issue in parsed.issues
+            ),
+            "schema_errors": schema_errors,
             "parse": parsed.diagnostics,
             "raw_output": generation.text,  # local artifacts only; never in summaries
             "generation_duration_ms": round(generation.duration_ms, 1),

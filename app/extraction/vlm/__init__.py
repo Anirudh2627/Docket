@@ -13,15 +13,31 @@ from app.extraction.vlm.backend import (
 )
 from app.extraction.vlm.ocr_assisted import VlmOcrAssistedExtractor
 from app.extraction.vlm.parsing import VlmOutputParseError, parse_vlm_output
+from app.extraction.vlm.presets import (
+    QWEN3_VL_MODEL_ID,
+    QWEN3_VL_REVISION,
+    SMOLVLM_MODEL_ID,
+    SMOLVLM_REVISION,
+    preset_config,
+)
 from app.extraction.vlm.prompts import (
+    DOCKET_FLAT_PROMPT_VERSION,
     OCR_ASSISTED_PROMPT_VERSION,
     PROMPT_VERSION,
+    STRICT_PROMPT_VERSION,
+    build_docket_flat_prompt,
     build_extraction_prompt,
 )
 
 __all__ = [
+    "DOCKET_FLAT_PROMPT_VERSION",
     "OCR_ASSISTED_PROMPT_VERSION",
     "PROMPT_VERSION",
+    "QWEN3_VL_MODEL_ID",
+    "QWEN3_VL_REVISION",
+    "SMOLVLM_MODEL_ID",
+    "SMOLVLM_REVISION",
+    "STRICT_PROMPT_VERSION",
     "HuggingFaceVlm",
     "VlmConfig",
     "VlmGeneration",
@@ -29,8 +45,10 @@ __all__ = [
     "VlmModel",
     "VlmOcrAssistedExtractor",
     "VlmOutputParseError",
+    "build_docket_flat_prompt",
     "build_extraction_prompt",
     "parse_vlm_output",
+    "preset_config",
     "vlm_config_from_dict",
 ]
 

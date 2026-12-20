@@ -97,6 +97,7 @@ class IssueCodes:
     EVIDENCE_NOT_FOUND = "evidence_not_found"
     FIELD_ASSIGNMENT_MISMATCH = "field_assignment_mismatch"
     OCR_VLM_CONFLICT = "ocr_vlm_conflict"
+    VLM_ONLY_UNVERIFIED = "vlm_only_unverified"
 
 
 _ISSUE_CODE_PATTERN = r"^[a-z][a-z0-9_]*$"
@@ -150,7 +151,7 @@ class FieldEvidence(BaseModel):
     #: Which kind of source produced the value: "ocr", "vlm" or
     #: "ocr_assisted_vlm". Optional for backward compatibility with older
     #: documents that did not record it.
-    source_type: Literal["ocr", "vlm", "ocr_assisted_vlm"] | None = None
+    source_type: Literal["ocr", "deterministic", "vlm", "ocr_assisted_vlm"] | None = None
     #: True when the evidence was actually found in OCR text (or was read
     #: directly from an OCR span). False when a VLM value could not be
     #: grounded in OCR text. None means not checked (image-only VLM output),
@@ -161,6 +162,11 @@ class FieldEvidence(BaseModel):
     #: (field-level reliability estimation is Milestone 5).
     ocr_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     bounding_boxes: list[BoundingBox] = Field(default_factory=list)
+    #: Other plausible candidates preserved for review (value/raw/locator/
+    #: score/source). Never used to silently replace the chosen value.
+    alternatives: list[dict[str, Any]] = Field(default_factory=list)
+    #: Why a field was routed to review by a fusion/validation stage.
+    review_reason: str | None = None
 
 
 class FieldValue(BaseModel, Generic[T]):

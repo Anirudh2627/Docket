@@ -44,10 +44,11 @@ if str(REPO_ROOT) not in sys.path:
 from app.extraction.vlm import (  # noqa: E402
     VlmConfig,
     VlmJsonExtractor,
+    preset_config,
 )
 from app.extraction.vlm.backend import HuggingFaceVlm  # noqa: E402
 from app.extraction.vlm.parsing import VlmOutputParseError  # noqa: E402
-from app.extraction.vlm.prompts import PROMPT_VERSION, prompt_sha256  # noqa: E402
+from app.extraction.vlm.prompts import prompt_sha256  # noqa: E402
 from app.ingestion.documents import ingest_document  # noqa: E402
 from app.validation.rules import ValidationConfig, validate_extraction  # noqa: E402
 
@@ -199,8 +200,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--model-id", default="HuggingFaceTB/SmolVLM-500M-Instruct")
+    ap.add_argument("--preset", default=None, choices=["smolvlm", "qwen3_vl"],
+                    help="model preset (sets model id, revision, dtype, prompt)")
+    ap.add_argument("--model-id", default=None)
     ap.add_argument("--revision", default=None, help="pin an exact model revision")
+    ap.add_argument("--prompt-style", default=None,
+                    choices=["baseline", "strict_flat", "docket_flat"])
     ap.add_argument("--tiny-random", action="store_true")
     ap.add_argument(
         "--device", default="cpu", choices=["cpu", "xpu", "cuda", "auto"],
@@ -215,6 +220,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="document image or PDF (default: generated synthetic receipt)")
     ap.add_argument("--max-new-tokens", type=int, default=256)
     ap.add_argument("--capture-logprobs", action="store_true")
+    ap.add_argument("--cpu-fallback", action="store_true",
+                    help="use CPU when an explicit xpu/cuda request is unavailable")
+    ap.add_argument("--max-image-edge", type=int, default=None,
+                    help="cap the longest image edge in pixels (0 disables)")
     ap.add_argument("--processor-longest-edge", type=int, default=None,
                     help="SmolVLM: cap image size (N*512 px); e.g. 1024")
     ap.add_argument("--out", type=Path, default=None,
@@ -235,20 +244,46 @@ def main(argv: list[str] | None = None) -> int:
     if args.processor_longest_edge:
         processor_kwargs["size"] = {"longest_edge": args.processor_longest_edge}
 
-    cfg = VlmConfig(
-        model_id=args.model_id,
-        model_revision=args.revision,
-        device=args.device,
-        dtype=args.dtype,
-        max_new_tokens=args.max_new_tokens,
-        allow_download=args.allow_download,
-        capture_logprobs=args.capture_logprobs,
-        processor_kwargs=processor_kwargs,
-    )
+    overrides = {
+        "device": args.device,
+        "dtype": args.dtype,
+        "max_new_tokens": args.max_new_tokens,
+        "allow_download": args.allow_download,
+        "capture_logprobs": args.capture_logprobs,
+        "processor_kwargs": processor_kwargs,
+        "cpu_fallback": args.cpu_fallback,
+    }
+    if args.model_id:
+        overrides["model_id"] = args.model_id
+    if args.revision:
+        overrides["model_revision"] = args.revision
+    if args.prompt_style:
+        overrides["prompt_style"] = args.prompt_style
+    if args.max_image_edge is not None:
+        overrides["max_image_edge"] = None if args.max_image_edge == 0 else args.max_image_edge
+    if args.preset:
+        cfg = preset_config(args.preset, **overrides)
+    else:
+        cfg = VlmConfig(
+            model_id=args.model_id or "HuggingFaceTB/SmolVLM-500M-Instruct",
+            model_revision=args.revision,
+            device=args.device,
+            dtype=args.dtype,
+            max_new_tokens=args.max_new_tokens,
+            allow_download=args.allow_download,
+            capture_logprobs=args.capture_logprobs,
+            processor_kwargs=processor_kwargs,
+            cpu_fallback=args.cpu_fallback,
+            **(
+                {"max_image_edge": None if args.max_image_edge == 0 else args.max_image_edge}
+                if args.max_image_edge is not None
+                else {}
+            ),
+        )
 
     t0 = time.perf_counter()
     if args.tiny_random:
-        model, processor = build_tiny_model(args.model_id, args.revision, local_only)
+        model, processor = build_tiny_model(cfg.model_id, cfg.model_revision, local_only)
         vlm = HuggingFaceVlm(cfg, model=model, processor=processor)
         print("mode: TINY-RANDOM (random weights — output text is meaningless by design)")
     else:
@@ -340,7 +375,11 @@ def main(argv: list[str] | None = None) -> int:
             "image_generated_by_script": synthetic_image,
             "page_count": ingested.page_count,
         },
-        "prompt": {"version": PROMPT_VERSION, "sha256": prompt_sha256(extractor._prompt)},
+        "prompt": {
+            "version": extractor.prompt_info().get("prompt_version"),
+            "style": extractor.prompt_info().get("prompt_style"),
+            "sha256": prompt_sha256(extractor._prompt),
+        },
         "timings_ms": {
             "load": round(load_ms, 1),
             "ingest": round(ingest_ms, 1),

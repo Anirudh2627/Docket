@@ -33,7 +33,9 @@ __all__ = [
     "OcrWord",
     "WordRow",
     "assemble_lines",
+    "dedupe_lines",
     "run_ocr",
+    "sort_reading_order",
 ]
 
 
@@ -68,6 +70,10 @@ class OcrPage(BaseModel):
     width: float = Field(gt=0)
     height: float = Field(gt=0)
     lines: list[OcrLine] = Field(default_factory=list)
+    #: Preprocessing metadata actually used for this page (stages, candidate,
+    #: crop box, quality signals). Coordinates are mapped back to the source
+    #: image when the transform supports it.
+    preprocess: dict[str, Any] = Field(default_factory=dict)
 
 
 class OcrDocument(BaseModel):
@@ -159,6 +165,56 @@ def assemble_lines(
         )
     assert width > 0 and height > 0
     return lines
+
+
+def dedupe_lines(lines: list[OcrLine]) -> list[OcrLine]:
+    """Remove obvious duplicate OCR lines (same text, overlapping box).
+
+    Conservative: lines are only dropped when normalized text is identical and
+    boxes overlap substantially or start within a few pixels of each other.
+    Distinct repeated receipt rows (different vertical positions) are kept.
+    """
+    from app.common.normalization import normalize_whitespace
+
+    out: list[OcrLine] = []
+    seen: dict[str, list[OcrLine]] = {}
+    for line in lines:
+        key = normalize_whitespace(line.text).casefold()
+        if not key:
+            continue
+        duplicate = False
+        for prev in seen.get(key, []):
+            y_close = abs(prev.box.top - line.box.top) <= 4.0
+            x_close = abs(prev.box.left - line.box.left) <= 12.0
+            overlap_w = max(
+                0.0,
+                min(prev.box.right, line.box.right) - max(prev.box.left, line.box.left),
+            )
+            width = max(
+                1.0,
+                min(prev.box.right - prev.box.left, line.box.right - line.box.left),
+            )
+            overlap_h = max(
+                0.0,
+                min(prev.box.bottom, line.box.bottom) - max(prev.box.top, line.box.top),
+            )
+            height = max(
+                1.0,
+                min(prev.box.bottom - prev.box.top, line.box.bottom - line.box.top),
+            )
+            if (y_close and x_close) or (overlap_w / width > 0.8 and overlap_h / height > 0.8):
+                duplicate = True
+                break
+        if duplicate:
+            continue
+        seen.setdefault(key, []).append(line)
+        out.append(line)
+    return out
+
+
+def sort_reading_order(lines: list[OcrLine]) -> list[OcrLine]:
+    """Sort lines into top-to-bottom, left-to-right reading order."""
+    return sorted(lines, key=lambda ln: (round(ln.box.top / 6.0), ln.box.left, ln.box.top))
 
 
 class OcrEngine(ABC):
