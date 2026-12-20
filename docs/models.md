@@ -277,3 +277,57 @@ The `test` split stays sealed for all of these (the CLI refuses it without
   A failed generation never becomes an empty "successful" document.
 - `run_evaluation.py` fails fast (exit 2) when weights cannot load, instead
   of silently producing N failed documents.
+
+## Sprint 7: Qwen3-VL-2B pilot backend (implemented, not yet executed)
+
+Sprint 6 selected no new model. Sprint 7 integrates `Qwen/Qwen3-VL-2B-Instruct`
+as an opt-in pilot without downloading weights. The Sprint 6 caution still
+applies: **no Qwen inference was executed, so XPU compatibility and accuracy
+are unverified.**
+
+| Item | Verified value |
+|---|---|
+| Repository | `Qwen/Qwen3-VL-2B-Instruct` |
+| Pinned revision | `89644892e4d85e24eaac8bacfd4f463576704203` |
+| License | Apache-2.0 |
+| Parameters | 2,127,532,032 |
+| BF16 weight size | ~4.26 GB |
+| Architecture / model type | `Qwen3VLForConditionalGeneration` / `qwen3_vl` |
+| Transformers requirement | Qwen3-VL support; model config records `4.57.0.dev0`. Local environment has `5.15.0` and exposes both `Qwen3VLForConditionalGeneration` and `AutoModelForImageTextToText`. |
+| Intel XPU | Not verified for this model. Local torch XPU sees the Arc 130V; that does not prove Qwen runs on it. |
+
+What is implemented:
+
+- `app/extraction/vlm/presets.py`: named presets `smolvlm` and `qwen3_vl`.
+  The Qwen preset pins the model ID and revision, uses `bfloat16`, the
+  `docket_flat` prompt, `max_new_tokens=256` and `max_image_edge=1280`.
+  The SmolVLM preset keeps `model_revision=None` so existing caches keep
+  working, with `float32`, `strict_flat` and longest edge 1024.
+- Prompt `docket-vlm-docket-flat/1.0` (`build_docket_flat_prompt`) asks for
+  Docket's flat receipt schema only, JSON only, `null` for absent values, no
+  currency guesses, no menu/item arrays, and treats OCR text as evidence, not
+  ground truth. Its sha256 is recorded in run metadata.
+- Backend: model class resolution (`Qwen3VLForConditionalGeneration`, with
+  `AutoModelForImageTextToText` fallback), revision pin, device selection
+  (`cpu`/`xpu`/`cuda`/`auto`), explicit `cpu_fallback`, image edge cap,
+  generation cap, OOM error messages, logging of model/device/time/failure,
+  and explicit `unload()` cleanup.
+- Parsing: `VlmOutputParseError` separates truncation from invalid JSON and
+  schema errors; schema diagnostics record `schema_valid`, `schema_errors`
+  and ignored extra keys (for example CORD-style `menu`).
+- API and evaluator: `DOCKET_VLM_PRESET=qwen3_vl` or evaluator backends
+  `qwen3_vl` / `ocr_qwen3_vl` select it without source edits. Weights remain
+  cache-only unless an explicit download flag is passed.
+- Fallback: if Qwen cannot load or fit on this laptop, keep the existing
+  SmolVLM-500M backend (`--backend smolvlm` or `--backend ocr_smolvlm`, or
+  `DOCKET_VLM_PRESET=smolvlm`).
+
+Memory note: ~4.26 GB BF16 weights are close to the laptop's shared GPU
+budget (8 GB product name, 4.29 GB WMI AdapterRAM); image tokens, KV cache and
+activations need additional memory. Lower `--vlm-max-image-edge` or
+`--vlm-max-new-tokens` if memory is tight, or use CPU with `float32`
+(slower).
+
+Exact download, cache check, smoke, one-document and dev commands:
+`docs/sprint7.md`. Real execution status: Qwen not downloaded, not executed
+on XPU or CPU.

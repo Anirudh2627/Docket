@@ -63,3 +63,38 @@ heuristic gates.
   text that passes arithmetic can still be accepted unless another field
   contradicts it.
 - No calibration is claimed for the new heuristic checks.
+
+## Sprint 7: deterministic extraction, fusion and validation
+
+`assess_numeric_validation` is unchanged in behaviour. Sprint 7 adds explicit
+checks and tests around how candidates reach it:
+
+- **Deterministic extractor** (`app/extraction/deterministic.py`) parses
+  amounts with `MoneyParsePolicy` and keeps raw text. Ambiguous comma-only
+  values become `needs_review` with `ambiguous_amount`. Unparseable total
+  lines are recorded as `extracted_invalid`/missing with `unparseable_amount`;
+  no value is invented. Cash and change lines are excluded from total
+  candidates. Conflicting candidates keep alternatives in evidence.
+- **Fusion** (`app/extraction/fusion.py`): when OCR and VLM agree on a value
+  and OCR evidence supports it, the field stays `extracted` and goes through
+  the normal validation step. Disagreement (`ocr_vlm_conflict`), an ambiguous
+  OCR candidate, or a VLM-only value (`evidence_not_found` or
+  `vlm_only_unverified`) becomes `needs_review`. A VLM-only value found in OCR
+  text is still unverified because no OCR field candidate was accepted.
+- **No overwriting:** fusion and validation never change an extracted value to
+  make arithmetic pass. Agreement only makes a value eligible for the
+  existing validation rules; the arithmetic gate still decides promotion to
+  `validated`.
+- **Total-only receipts:** remain `insufficient_evidence`, so their money
+  fields are not promoted and baseline evidence-gated routing sends them to
+  review. This lowers coverage honestly.
+- **Routing:** the evaluator's policy keeps `require_evidence=True` and lists
+  `ocr_vlm_conflict`, `vlm_only_unverified`, `evidence_not_found`,
+  `ambiguous_amount`, `ambiguous_date` and `arithmetic_unverified` as blocking
+  warnings. Heuristic scores are risk-ordering signals, not calibrated
+  probabilities, and syntactically valid VLM JSON is not enough for
+  auto-approval.
+
+Dev evidence (24 docs, CPU): see `reports/sprint7/README.md`. The three OCR
+runs accepted 3-4 fields at precision 1.000 and auto-approved 1-2 documents
+with no error, while accepted coverage stayed below 8% of GT-present fields.

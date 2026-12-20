@@ -470,3 +470,47 @@ class TestExtractorSelection:
         ev = data["extraction"]["total"]["evidence"]
         assert "source_type" in ev and ev["source_type"] is None
         assert "evidence_found" in ev and ev["evidence_found"] is None
+
+    def test_deterministic_selected_without_network(
+        self, tmp_path: Path, monkeypatch
+    ):
+        monkeypatch.setenv("DOCKET_EXTRACTOR", "deterministic")
+        svc = self._service(tmp_path, monkeypatch)
+        assert svc._pipeline.extractor_name == "deterministic"
+        assert svc._pipeline.extractor.name == "deterministic"
+
+    def test_fusion_with_qwen_preset_is_lazy_and_configurable(
+        self, tmp_path: Path, monkeypatch
+    ):
+        from app.extraction.vlm import QWEN3_VL_MODEL_ID, QWEN3_VL_REVISION
+
+        monkeypatch.setenv("DOCKET_EXTRACTOR", "ocr_vlm_fusion")
+        monkeypatch.setenv("DOCKET_VLM_PRESET", "qwen3_vl")
+        monkeypatch.setenv("DOCKET_VLM_DEVICE", "cpu")
+        monkeypatch.setenv("DOCKET_VLM_MAX_NEW_TOKENS", "128")
+        monkeypatch.delenv("DOCKET_VLM_ALLOW_DOWNLOAD", raising=False)
+        monkeypatch.delenv("DOCKET_VLM_MODEL_ID", raising=False)
+        svc = self._service(tmp_path, monkeypatch)
+        extractor = svc._pipeline.extractor
+        assert extractor.name == "ocr_vlm_fusion"
+        vlm = extractor.vlm_extractor
+        assert vlm.config.model_id == QWEN3_VL_MODEL_ID
+        assert vlm.config.model_revision == QWEN3_VL_REVISION
+        assert vlm.config.prompt_style == "docket_flat"
+        assert vlm.config.max_new_tokens == 128
+        assert vlm.config.allow_download is False
+        assert vlm.model.loaded is False
+
+    def test_vlm_extra_env_overrides(self, tmp_path: Path, monkeypatch):
+        monkeypatch.setenv("DOCKET_EXTRACTOR", "vlm_json")
+        monkeypatch.setenv("DOCKET_VLM_PRESET", "qwen3_vl")
+        monkeypatch.setenv("DOCKET_VLM_MODEL_ID", "fake/qwen")
+        monkeypatch.setenv("DOCKET_VLM_REVISION", "rev-env")
+        monkeypatch.setenv("DOCKET_VLM_CPU_FALLBACK", "1")
+        monkeypatch.setenv("DOCKET_VLM_MAX_IMAGE_EDGE", "0")
+        svc = self._service(tmp_path, monkeypatch)
+        cfg = svc._pipeline.extractor.config
+        assert cfg.model_id == "fake/qwen"
+        assert cfg.model_revision == "rev-env"
+        assert cfg.cpu_fallback is True
+        assert cfg.max_image_edge is None

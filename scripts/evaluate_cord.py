@@ -822,6 +822,10 @@ def run_one(
     (out_dir / "report.md").write_text(_report(summary), encoding="utf-8", newline="\n")
     print(_report(summary))
     print(f"outputs: {out_dir}")
+    # Release weights explicitly so an "all --include-models" run never keeps
+    # two large models in memory at the same time.
+    if model is not None and hasattr(model, "unload"):
+        model.unload()
     return summary
 
 
@@ -885,7 +889,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--ocr-candidate-selection",
         action="store_true",
-        help="run runtime-selected preprocessing candidates (enabled by ocr_preprocess)",
+                                help=(
+                            "run runtime-selected preprocessing candidates "
+                            "(enabled by ocr_preprocess and deterministic)"
+                        ),
     )
     ap.add_argument(
         "--block-warning",
@@ -977,6 +984,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.out_dir is None:
         base_out = Path("reports/sprint7/runs")
+        if args.backend != "all":
+            # One default directory per split+backend so runs never collide
+            # and earlier artifacts are not overwritten by accident.
+            base_out = base_out / f"{args.split}_{args.backend}"
     else:
         base_out = args.out_dir
     if args.backend == "all":

@@ -99,3 +99,68 @@ Artifacts: `reports/sprint6_ocr/ocr_preprocess_dev.json` and
 - Coordinates from a preprocessed page refer to the preprocessed image; OCR
   evidence uses text, not pixel boxes, for grounding.
 - Language data must be provisioned locally and is not shipped in Git.
+
+## Sprint 7: runtime-selected preprocessing, line cleanup and provenance
+
+`app/ingestion/ocr/preprocess.py` now supports `orientation` (landscape to
+portrait rotation) and `crop_receipt` (heuristic receipt-region detection with
+a configurable margin) in addition to the earlier stages. Uniform or
+unreliable images fall back to no crop or no rotation; arbitrary upside-down
+text and perspective correction are not handled. Each preprocessing result
+records `input_size`, `output_size`, `crop_box`, `rotation_deg`,
+`deskew_angle_deg` and `coordinate_mapping`. `map_box_to_source` maps a box
+back through the recorded scale, crop and rotation. In `OcrPage`, boxes are
+in the coordinate space of the chosen candidate; the stored mapping lets a
+caller convert them to source-image coordinates.
+
+### Candidate selection (runtime only)
+
+With `TesseractConfig(candidate_selection=True)`, the engine runs four
+candidate inputs one at a time and keeps the highest-scoring page:
+
+| Candidate | Stages |
+|---|---|
+| `original` | none |
+| `autocontrast` | grayscale, autocontrast |
+| `threshold` | grayscale, threshold |
+| `upscale` | grayscale, upscale (factor 1.5) |
+
+Denoise and deskew are excluded from the default candidates because Sprint 6
+dev results showed they hurt. The engine records every candidate's signals,
+score, stages and preprocessing metadata in `page.preprocess`, and records
+the winner name and candidate duration. Ties keep the simpler, earlier
+variant. `ocr_preprocess` and `deterministic` evaluator backends enable
+candidate selection; the original `ocr` baseline leaves it off.
+
+Runtime quality signals (`ocr_quality_signals`, `quality_score`):
+
+- mean word confidence when Tesseract provides it;
+- meaningful line count;
+- alphanumeric ratio and noise-character ratio;
+- amount-like and date-like token counts;
+- duplicate-line ratio;
+- explicit empty-output flag.
+
+**Limitations.** The quality score is a heuristic ranking signal for choosing
+among candidate images. It is not a probability of extraction correctness,
+and it is not calibrated. Selection never uses ground-truth text. Lower OCR
+character error does not guarantee better financial extraction, as the
+Sprint 6 sweep and the Sprint 7 dev runs both show. Only a small candidate
+set is run, and the pipeline does not keep multiple full-size candidate
+images after scoring; peak RSS for candidate selection on the dev set was
+about 588 MB versus 164 MB for the original OCR run.
+
+### Line cleanup and boxes
+
+TSV rows are still grouped by `(block_num, par_num, line_num)` into lines
+with pixel boxes and words. After grouping, `sort_reading_order` orders lines
+by top coordinate then left coordinate, and `dedupe_lines` removes
+near-duplicate lines with overlapping boxes while keeping separate repeated
+lines. Both are in `app/ingestion/ocr/base.py`; `assemble_lines` in the
+Tesseract adapter preserves word text, box and `0..1` confidence (or `None`
+when Tesseract reports `-1`). Text and boxes are carried into OCR evidence and
+deterministic extraction provenance.
+
+Reproduce the Sprint 7 OCR-only dev runs: see `docs/sprint7.md` and
+`reports/sprint7/README.md`. Those runs used Tesseract 5.4.0 on CPU and the
+24-document dev subset only.

@@ -26,25 +26,34 @@ runs: routing falls back to the accept-if-validated baseline (no scores).
 
 ### Selecting the extractor (OCR fallback stays available)
 
-`rule_based` (OCR) is the default. Two VLM extractors are available:
-`vlm_json` (image-only) and `vlm_ocr_assisted` (OCR-assisted with field-level
-evidence grounding). To process uploads with a VLM backend:
+`rule_based` (OCR) is the default. Other options are `deterministic` (OCR +
+context-aware financial extractor), `vlm_json` (image-only VLM),
+`vlm_ocr_assisted` (OCR-assisted VLM with evidence grounding) and
+`ocr_vlm_fusion` (deterministic OCR + VLM with evidence-aware per-field
+fusion). To process uploads with a VLM-backed extractor:
 
 ```bash
-export DOCKET_EXTRACTOR=vlm_ocr_assisted   # or vlm_json
-export DOCKET_VLM_MODEL_ID=HuggingFaceTB/SmolVLM-500M-Instruct
-export DOCKET_VLM_DEVICE=auto          # cpu | xpu | cuda | auto
-export DOCKET_VLM_DTYPE=float32
-export DOCKET_VLM_ALLOW_DOWNLOAD=1      # first run only; then unset
+export DOCKET_EXTRACTOR=deterministic      # no model needed
+export DOCKET_EXTRACTOR=ocr_vlm_fusion     # or vlm_json / vlm_ocr_assisted
+export DOCKET_VLM_PRESET=qwen3_vl          # or smolvlm; sets model, revision, prompt
+# Optional overrides: DOCKET_VLM_MODEL_ID, DOCKET_VLM_REVISION,
+# DOCKET_VLM_DEVICE (cpu|xpu|cuda|auto), DOCKET_VLM_DTYPE,
+# DOCKET_VLM_PROMPT_STYLE, DOCKET_VLM_MAX_NEW_TOKENS,
+# DOCKET_VLM_MAX_IMAGE_EDGE (0 disables resize),
+# DOCKET_VLM_CPU_FALLBACK=1 for CPU fallback when xpu/cuda is unavailable
+# DOCKET_VLM_ALLOW_DOWNLOAD=1 only for an explicit first download
 pip install -e ".[vlm,api]"
 uvicorn app.api.app:app --port 8000
 ```
 
-One extractor instance is built per process, so weights load on the first
+An example environment file is in `configs/sprint7.env.example`. One
+extractor instance is built per process, so weights load lazily on the first
 job and are reused. Without `DOCKET_VLM_ALLOW_DOWNLOAD=1` the backend uses
-cached weights only and fails clearly when they are missing. Unset
-`DOCKET_EXTRACTOR` to return to OCR; extraction backends share ingestion,
-validation, reliability scoring and routing unchanged.
+cached weights only and fails clearly when they are missing; OCR-only
+backends never load or download a model. Unset `DOCKET_EXTRACTOR` to return
+to `rule_based`; extraction backends share ingestion, validation, reliability
+scoring and routing unchanged. Qwen3-VL-2B needs manual installation and is
+not verified on Intel XPU yet (see `docs/sprint7.md`).
 
 `vlm_ocr_assisted` runs OCR first, passes only field-relevant OCR lines plus
 the image to the VLM, verifies each value's evidence against the real OCR

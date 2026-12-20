@@ -335,7 +335,7 @@ class HuggingFaceVlm:
         return (
             f"VLM {phase} failed with an out-of-memory error for {model_id!r} on "
             f"device={device!r}. Free memory, close other apps, lower "
-            "--vlm-max-new-tokens or --vlm-image-max-edge, use --vlm-dtype "
+            "--vlm-max-new-tokens or --vlm-max-image-edge, use --vlm-dtype "
             "bfloat16 on XPU, or run with --vlm-device cpu (slower)."
         )
 

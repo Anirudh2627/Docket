@@ -1,0 +1,55 @@
+{
+  "dependencies": {
+    "docket": "0.1.0",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "pydantic": "2.14.0",
+    "pypdfium2": "5.15.2",
+    "pytesseract": "0.3.13",
+    "scikit-learn": "1.6.1"
+  },
+  "device": "cpu",
+  "git": {
+    "branch": "main",
+    "commit": "bc556041b22045baa5108ec49228cd18bd34d2a2",
+    "dirty": false,
+    "reason": null
+  },
+  "hardware": {
+    "cpu_count": 8,
+    "machine": "AMD64",
+    "ram_bytes": 16727465984,
+    "ram_gb": 15.58,
+    "ram_reason": null
+  },
+  "model": {
+    "id": null,
+    "reason": "backend does not use pretrained weights",
+    "revision": null
+  },
+  "ocr": {
+    "engine": "tesseract",
+    "engine_config": {
+      "candidate_selection": true,
+      "deduplicate_lines": true,
+      "lang": "eng+ind",
+      "preprocess_stages": [],
+      "psm": 3,
+      "tessdata_dir": "data/tessdata",
+      "upscale_factor": 1.5
+    },
+    "engine_version": "5.4.0.20240606"
+  },
+  "os": {
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "release": "10",
+    "system": "Windows"
+  },
+  "python": {
+    "executable": "C:\\Users\\D V Anirudh\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "implementation": "CPython",
+    "version": "3.11.15"
+  },
+  "schema_version": "docket-experiment/1.0"
+}

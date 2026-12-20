@@ -221,6 +221,29 @@ def test_parse_diagnostics_reports_schema_errors_and_extra_keys():
     assert "schema_validation" in codes
 
 
+def test_cord_style_menu_and_nested_total_price_do_not_become_fields():
+    raw = (
+        '{"menu": [{"nm": "ITEM", "price": "10.00"}],'
+        ' "sub_total": {"subtotal_price": "9.43"},'
+        ' "total": {"total_price": "10.00"}}'
+    )
+    out = parse_vlm_output(raw, model_id="m")
+    assert out.fields["total"].value is None
+    assert out.fields["subtotal"].value is None
+    assert "menu" in out.diagnostics["ignored_keys"]
+    assert out.diagnostics["schema_errors"]
+
+
+def test_null_and_absent_fields_stay_missing():
+    out = parse_vlm_output(
+        '{"supplier_name": null, "total": "39.96"}', model_id="m"
+    )
+    assert out.fields["supplier_name"].status is FieldStatus.MISSING
+    assert out.fields["tax"].status is FieldStatus.MISSING
+    assert out.fields["total"].value == Decimal("39.96")
+    assert out.diagnostics["schema_errors"] == []
+
+
 def test_qwen_backend_maps_generation_and_records_prompt(tmp_path: Path):
     cfg = preset_config(
         "qwen3_vl", model_id="fake-qwen", dtype="float32", device="cpu"

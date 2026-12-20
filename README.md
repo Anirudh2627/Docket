@@ -66,6 +66,52 @@ flowchart LR
 > answer to "how much can be automated at a given precision bar" for this
 > baseline — with every number traceable to a committed artifact.
 
+## Sprint 7 update: OCR-first pipeline + Qwen3-VL-2B pilot
+
+Sprint 7 adds a stronger OCR-first path and a second VLM pilot. Full setup,
+download, smoke, dev and held-out commands: [`docs/sprint7.md`](docs/sprint7.md).
+
+- **OCR:** runtime-selected preprocessing candidates (`original`,
+  `autocontrast`, `threshold`, `upscale`) chosen from OCR-only quality
+  signals, plus optional `orientation` and `crop_receipt` stages, reading-order
+  sorting, duplicate-line removal, source-coordinate mapping metadata, and
+  preserved boxes/confidences. Signals never use ground truth; the quality
+  score is a heuristic, not a correctness probability.
+- **Deterministic extractor (`deterministic`):** context-aware extraction of
+  subtotal, tax, total, explicit currency, merchant, receipt number, date and
+  address, with cash/change exclusion, separator handling, ambiguity flags,
+  alternative candidates and per-field OCR evidence/provenance. Existing
+  `rule_based` and `candidate` behavior is unchanged.
+- **Qwen3-VL-2B (`qwen3_vl` / `ocr_qwen3_vl`):** `Qwen/Qwen3-VL-2B-Instruct`,
+  revision `89644892e4d85e24eaac8bacfd4f463576704203`, Apache-2.0, ~4.26 GB
+  BF16. The backend is implemented with a versioned Docket-only JSON prompt,
+  schema/truncation diagnostics, device selection, CPU fallback, OOM errors
+  and explicit unload. **No weights were downloaded and no Qwen inference was
+  run; Intel XPU compatibility is unverified.** SmolVLM-500M remains the
+  working cached fallback.
+- **Fusion (`ocr_vlm_fusion`):** OCR+VLM agreement with evidence is eligible
+  for existing validation; disagreement, ambiguous OCR, and VLM-only values
+  go to `needs_review`. Numeric validation and conservative evidence-gated
+  routing are unchanged in spirit; a total-only receipt is not promoted.
+- **Unified evaluator (`scripts/evaluate_cord.py`):** guarded dev/eval/test
+  splits, opt-in model runs, explicit denominators, `n/a` for undefined
+  metrics, and machine-readable artifacts. Real dev runs (24 dev docs only,
+  clean commit) are in [`reports/sprint7/README.md`](reports/sprint7/README.md):
+  exact docs 3/24 → 5/24 → 6/24 and total correct 3/24 → 6/24 → 7/24 for
+  original OCR → runtime-selected preprocessing → deterministic extractor.
+  Deterministic precision was lower (0.5263) and routing accepted 3 fields at
+  precision 1.000; these are small-split development observations.
+
+Quick OCR-only check (no model, no network):
+
+```bash
+export PYTHONPATH="$PWD"
+python scripts/prepare_cord_split.py --split dev
+python scripts/evaluate_cord.py --root data/raw/cord-dev-only --split dev \
+    --backend all --lang eng+ind --ocr-tessdata-dir data/tessdata \
+    --out-dir reports/sprint7/runs/dev_all_fast
+```
+
 ## Implemented vs optional/experimental
 
 **Implemented and executed with real results:** data contracts + status

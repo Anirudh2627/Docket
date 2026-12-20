@@ -4,6 +4,60 @@ How Docket scores extraction results, the exact metric definitions with their
 denominators, the experiment record format, and the first real benchmark of
 the Milestone-2 baseline on SROIE.
 
+## Sprint 7 unified CORD evaluator
+
+`scripts/evaluate_cord.py` runs one explicitly selected backend on the CORD
+v2 split manifest. It never runs expensive models by default:
+
+```bash
+python scripts/evaluate_cord.py --split dev --backend ocr
+python scripts/evaluate_cord.py --split dev --backend ocr_preprocess
+python scripts/evaluate_cord.py --split dev --backend deterministic
+python scripts/evaluate_cord.py --split dev --backend smolvlm
+python scripts/evaluate_cord.py --split dev --backend qwen3_vl
+python scripts/evaluate_cord.py --split dev --backend ocr_smolvlm
+python scripts/evaluate_cord.py --split dev --backend ocr_qwen3_vl
+python scripts/evaluate_cord.py --split dev --backend fusion --fusion-vlm qwen3_vl
+python scripts/evaluate_cord.py --split dev --backend all
+```
+
+Safety and boundaries:
+
+- `--backend all` means the three fast CPU backends (`ocr`, `ocr_preprocess`,
+  `deterministic`). Model backends need `--include-models`; weights download
+  only with `--vlm-allow-download`.
+- `test` is always refused. `eval` is refused unless `--confirm-held-out` is
+  passed, and is meant to run only after the implementation is frozen.
+- Existing non-empty out-dirs are not overwritten unless `--overwrite`.
+- Ground truth never enters extraction code; it is used only for comparison.
+- Build a split-only root with `scripts/prepare_cord_split.py --split dev`
+  (or `--split eval --confirm-held-out`) so the adapter never loads the other
+  split's annotations. The dev-only root is `data/raw/cord-dev-only`.
+
+New metrics and denominators:
+
+- Extraction: exact-document accuracy, GT-present field precision/recall/
+  accuracy, all-slot accuracy (explicitly noted as inflated by
+  correct-absent slots), missing/incorrect/false-positive/hallucination counts,
+  and per-field rows for subtotal, tax and total.
+- Evidence: produced fields, evidence-supported candidates, unsupported
+  candidates, unresolved candidates, evidence match rate and OCR/VLM
+  disagreement count. Each rate reports its denominator. Undefined rates are
+  `null` in JSON and `n/a` in reports, never zero. See
+  `app/evaluation/evidence_metrics.py`.
+- Automation: accepted fields, accepted-field precision, GT-present field
+  coverage (all scoreable GT-present fields, including missed ones), human
+  review rate, auto-approved documents and auto-approved document error rate.
+- Performance: mean/median/P95 total latency with `n`, model load time, peak
+  process RSS, accelerator peak memory when a device reports it, and wall time.
+
+Each run writes `run_config.json`, `summary.json`, `metrics.json`,
+`environment.json`, `predictions.jsonl` and `report.md`. The run config pins
+git commit, dataset/manifest hashes, split, backend, model ID/revision,
+preprocessing/OCR settings, prompt version/hash, policy, arguments, packages
+and device. Real Sprint 7 development artifacts (24 dev docs, clean commit)
+are in `reports/sprint7/`, with the summary in `reports/sprint7/README.md`.
+
 ## Sprint 6 development-only methodology (CORD v2)
 
 Sprint 6 keeps the Sprint 5 evaluation boundary:
