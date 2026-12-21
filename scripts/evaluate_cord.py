@@ -8,8 +8,8 @@ Backends (selected explicitly, never all models by default):
     smolvlm        image-only SmolVLM-500M (strict_flat prompt)
     qwen3_vl       image-only Qwen3-VL-2B (docket_flat prompt)
     ocr_smolvlm    OCR + SmolVLM fusion (deterministic OCR candidates + VLM)
-    ocr_qwen3_vl   OCR + Qwen3-VL fusion
-    fusion         final evidence-aware fusion with --fusion-vlm
+    ocr_qwen3_vl   OCR + Qwen3-VL evidence-aware fusion
+    fusion         same fusion implementation, VLM selected by --fusion-vlm
     all            fast CPU-only backends; add --include-models for VLM runs
 
 Safety rules:
@@ -90,8 +90,12 @@ BACKENDS = (
 )
 FAST_BACKENDS = ("ocr", "ocr_preprocess", "deterministic")
 MODEL_BACKENDS = ("smolvlm", "qwen3_vl", "ocr_smolvlm", "ocr_qwen3_vl")
+OCR_CANDIDATE_BACKENDS = frozenset(
+    {"ocr_preprocess", "deterministic", "ocr_smolvlm", "ocr_qwen3_vl", "fusion"}
+)
 DEFAULT_BLOCKING_WARNINGS = (
     "ocr_vlm_conflict",
+    "ocr_preprocess_unconfirmed",
     "vlm_only_unverified",
     "evidence_not_found",
     "ambiguous_amount",
@@ -111,6 +115,10 @@ def _n_a(value: Any, digits: int = 4) -> str:
     if isinstance(value, float):
         return f"{value:.{digits}f}"
     return str(value)
+
+
+def _uses_ocr_candidates(backend: str, explicitly_enabled: bool) -> bool:
+    return explicitly_enabled or backend in OCR_CANDIDATE_BACKENDS
 
 
 def make_routing_policy(
@@ -446,8 +454,9 @@ def _report(summary: dict[str, Any]) -> str:
     lines = [
         "# CORD evaluation (Sprint 7)",
         "",
-        f"- Backend: `{backend['name']}` "
-        f"({extractor_info['name']} v{extractor_info['version']})",
+        f"- Backend selection: `{backend['name']}`",
+        f"- Extractor implementation: `{extractor_info['name']}` "
+        f"v{extractor_info['version']}",
         f"- Dataset: `{summary['dataset']['name']}` {summary['dataset']['version']}",
         f"- Split: `{summary['split']['name']}` — "
         f"denominator {summary['split']['n_documents']} documents",
@@ -563,9 +572,8 @@ def run_one(
     engine = None
     if extractor.requires_ocr:
         stages = tuple(s.strip() for s in args.ocr_preprocess_stages.split(",") if s.strip())
-        candidate_selection = bool(args.ocr_candidate_selection) or backend in (
-            "ocr_preprocess",
-            "deterministic",
+        candidate_selection = _uses_ocr_candidates(
+            backend, bool(args.ocr_candidate_selection)
         )
         from app.ingestion.ocr.tesseract import TesseractConfig
 
@@ -889,10 +897,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--ocr-candidate-selection",
         action="store_true",
-                                help=(
-                            "run runtime-selected preprocessing candidates "
-                            "(enabled by ocr_preprocess and deterministic)"
-                        ),
+        help=(
+            "force runtime-selected OCR preprocessing candidates; enabled "
+            "by default for ocr_preprocess, deterministic, ocr_smolvlm, "
+            "ocr_qwen3_vl and fusion (the ocr baseline leaves it off)"
+        ),
     )
     ap.add_argument(
         "--block-warning",

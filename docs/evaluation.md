@@ -21,6 +21,13 @@ python scripts/evaluate_cord.py --split dev --backend fusion --fusion-vlm qwen3_
 python scripts/evaluate_cord.py --split dev --backend all
 ```
 
+`ocr_qwen3_vl` and `fusion` both use `OcrVlmFusionExtractor`; the selected
+backend name and the concrete extractor implementation are recorded separately
+in each run. Both enable runtime OCR candidate selection. The selected OCR is
+used for fusion, while original-image OCR is retained for comparison. A
+preprocessed field candidate that cannot be confirmed by original OCR is kept
+for review, not accepted automatically.
+
 Safety and boundaries:
 
 - `--backend all` means the three fast CPU backends (`ocr`, `ocr_preprocess`,

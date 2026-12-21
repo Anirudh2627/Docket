@@ -18,6 +18,7 @@ from app.ingestion.ocr.base import (
     assemble_lines,
     run_ocr,
 )
+from app.ingestion.ocr.preprocess import DEFAULT_CANDIDATES
 from app.ingestion.ocr.tesseract import TesseractConfig, TesseractOcrEngine
 from tests.conftest import StubOcrEngine, make_receipt_pdf, requires_tesseract
 
@@ -221,6 +222,67 @@ class TestEngineMockedRun:
         assert captured == {"mode": "L", "size": (80, 40)}
         assert page.lines[0].text == "TOTAL 10"
         assert page.width == 80 and page.height == 40
+
+    def test_candidate_selection_retains_original_ocr_in_document(
+        self, monkeypatch, tmp_path: Path
+    ):
+        import pytesseract
+
+        import app.ingestion.ocr.tesseract as tesseract_module
+        from tests.conftest import make_text_image
+
+        calls = {"ocr": 0, "binary_lookups": 0}
+
+        def fake_find_binary():
+            calls["binary_lookups"] += 1
+            return "/nonexistent/mocked-tesseract"
+
+        def fake_image_to_data(image, lang=None, config=None, output_type=None):
+            calls["ocr"] += 1
+            if image.mode == "RGB":
+                # Original image output is noisy and low confidence.
+                return tsv(
+                    ["T0TAL", "1O.OO"],
+                    ["15", "10"],
+                    [(0, 0, 20, 10), (25, 0, 20, 10)],
+                    [(1, 1, 1), (1, 1, 1)],
+                )
+            return tsv(
+                ["TOTAL", "10.00"],
+                ["95", "95"],
+                [(0, 0, 20, 10), (25, 0, 20, 10)],
+                [(1, 1, 1), (1, 1, 1)],
+            )
+
+        monkeypatch.setattr(tesseract_module, "find_tesseract_binary", fake_find_binary)
+        monkeypatch.setattr(pytesseract, "image_to_data", fake_image_to_data)
+        monkeypatch.setattr(pytesseract, "get_tesseract_version", lambda: "5.3.0")
+        image_path = make_text_image(tmp_path / "receipt.png", ["TOTAL 10.00"])
+        engine = TesseractOcrEngine(
+            TesseractConfig(binary="mocked-tesseract", candidate_selection=True)
+        )
+
+        doc = run_ocr(
+            engine,
+            document_id="file:receipt:test",
+            source_path=image_path,
+            page_image_paths=[image_path],
+        )
+
+        # Only mocked OCR ran; no real tesseract binary was resolved.
+        assert calls["ocr"] == len(DEFAULT_CANDIDATES)
+        assert calls["binary_lookups"] >= 1
+        # A processed candidate won selection.
+        selected = doc.pages[0]
+        assert selected.preprocess["candidate"] == "autocontrast"
+        assert selected.preprocess["candidate_selection"] is True
+        assert selected.lines[0].text == "TOTAL 10.00"
+        # The original-image OCR page is retained alongside the winner.
+        assert doc.original_pages is not None
+        assert doc.original_pages[0].preprocess["candidate"] == "original"
+        assert doc.original_pages[0].lines[0].text == "T0TAL 1O.OO"
+        assert doc.engine_version == "5.3.0"
+        assert "original_pages" not in doc.model_dump()
 
 
 class TestRunOcrAndRegistry:

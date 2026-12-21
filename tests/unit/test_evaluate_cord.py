@@ -19,6 +19,7 @@ from app.extraction.vlm.prompts import DOCKET_FLAT_PROMPT_VERSION
 from scripts.evaluate_cord import (
     _extraction_summary,
     _n_a,
+    _uses_ocr_candidates,
     build_extractor,
     build_parser,
     ensure_output_dir_available,
@@ -122,6 +123,18 @@ def test_build_extractor_selects_backends_without_loading_models():
     assert isinstance(fusion, OcrVlmFusionExtractor)
     assert fusion.vlm_extractor.model.loaded is False
     assert fusion.ocr_extractor.name == "deterministic"
+    fusion_alias = build_extractor("fusion", args, policy)
+    assert isinstance(fusion_alias, OcrVlmFusionExtractor)
+    assert fusion_alias.name == fusion.name
+    assert fusion_alias.vlm_extractor.config.model_id == fusion.vlm_extractor.config.model_id
+
+
+def test_fusion_backends_enable_ocr_candidate_selection():
+    assert _uses_ocr_candidates("fusion", False)
+    assert _uses_ocr_candidates("ocr_qwen3_vl", False)
+    assert _uses_ocr_candidates("ocr_smolvlm", False)
+    assert not _uses_ocr_candidates("ocr", False)
+    assert _uses_ocr_candidates("ocr", True)
 
 
 def test_overrides_do_not_imply_download():

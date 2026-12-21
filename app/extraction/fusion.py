@@ -87,6 +87,14 @@ def _has_value(fv: FieldValue[Any] | None) -> bool:
     )
 
 
+def _values_equal(field_name: str, left: Any, right: Any) -> bool:
+    """Compare values with the conservative string fallback used in fusion."""
+    try:
+        return bool(values_match(field_name, left, right))
+    except Exception:
+        return str(left) == str(right)
+
+
 def _refs(ocr: OcrDocument) -> list[OcrLineRef]:
     out: list[OcrLineRef] = []
     for page_number, idx, line in ocr.iter_lines():
@@ -105,6 +113,15 @@ def _refs(ocr: OcrDocument) -> list[OcrLineRef]:
             )
         )
     return out
+
+
+def _support_diagnostics(ref: OcrLineRef) -> dict[str, Any]:
+    """Field-level evidence metadata; never includes full OCR line text."""
+    return {
+        "locator": ref.locator,
+        "confidence": ref.confidence,
+        "box": ref.box.model_dump() if ref.box is not None else None,
+    }
 
 
 def _vlm_support(
@@ -202,10 +219,7 @@ def fuse_values(
 
     # Both candidates exist: compare normalized values.
     if ocr_has and vlm_has:
-        try:
-            same = bool(values_match(field_name, ocr_fv.value, vlm_fv.value))
-        except Exception:
-            same = str(ocr_fv.value) == str(vlm_fv.value)
+        same = _values_equal(field_name, ocr_fv.value, vlm_fv.value)
         if same:
             # Agreement. OCR is the primary evidence source (it has a
             # bounding box and OCR confidence); VLM is preserved as an
@@ -495,7 +509,8 @@ def fuse_values(
                 field=field_name,
                 outcome="vlm_only_unverified" if supported else "vlm_only_unsupported",
                 vlm_value=str(vlm_fv.value),
-                vlm_ocr_support=supported,
+                # Textual evidence is not an accepted OCR field candidate.
+                vlm_ocr_support=False,
                 reason=reason,
             ),
             issues,
@@ -532,7 +547,7 @@ def fuse_values(
 
 
 class OcrVlmFusionExtractor(ExtractionBackend):
-    """Run deterministic OCR extraction and a VLM, then fuse per field."""
+    """Fuse OCR selected from preprocessing candidates with image-native VLM output."""
 
     name = "ocr_vlm_fusion"
     version = "0.1.0"
@@ -565,10 +580,21 @@ class OcrVlmFusionExtractor(ExtractionBackend):
             raise ValueError(f"{self.name} requires an OCR document")
         t0 = time.perf_counter()
         ocr_output = self.ocr_extractor.extract(ingested, ocr)
+        original_ocr = (
+            ocr.model_copy(update={"pages": ocr.original_pages, "original_pages": None})
+            if ocr.original_pages is not None
+            else None
+        )
+        original_ocr_output = (
+            self.ocr_extractor.extract(ingested, original_ocr)
+            if original_ocr is not None
+            else None
+        )
         vlm_output = self.vlm_extractor.extract(ingested, ocr)
         ocr_doc = ocr_output.document
         vlm_doc = vlm_output.document
         refs = _refs(ocr)
+        original_refs = _refs(original_ocr) if original_ocr is not None else []
 
         issues: list[ValidationIssue] = []
         if self.config.carry_ocr_issues:
@@ -589,6 +615,8 @@ class OcrVlmFusionExtractor(ExtractionBackend):
         conflicts = 0
         unsupported = 0
         unverified_only = 0
+        preprocess_comparison: dict[str, dict[str, Any]] = {}
+        original_ocr_evidence: dict[str, dict[str, Any]] = {}
         for name in FIELD_NAMES:
             if name == "line_items":
                 fields[name] = getattr(ocr_doc, name)
@@ -598,6 +626,128 @@ class OcrVlmFusionExtractor(ExtractionBackend):
             fused, decision, new_issues = fuse_values(
                 name, ocr_fv, vlm_fv, refs, config=self.config
             )
+            if original_ocr_output is not None:
+                original_fv: FieldValue[Any] = getattr(
+                    original_ocr_output.document, name
+                )
+                original_support = (
+                    _vlm_support(original_refs, name, ocr_fv)
+                    if _has_value(ocr_fv)
+                    else None
+                )
+                if original_support is not None:
+                    original_ocr_evidence[name] = _support_diagnostics(original_support)
+                same_value = (
+                    _has_value(original_fv)
+                    and _has_value(ocr_fv)
+                    and _values_equal(name, ocr_fv.value, original_fv.value)
+                )
+                original_flagged = (
+                    original_fv.status is FieldStatus.NEEDS_REVIEW
+                    or (
+                        original_fv.evidence is not None
+                        and bool(original_fv.evidence.review_reason)
+                    )
+                )
+                corroborated = (
+                    same_value and not original_flagged and original_support is not None
+                )
+                preprocess_comparison[name] = {
+                    "preprocessed_value": (
+                        str(ocr_fv.value) if _has_value(ocr_fv) else None
+                    ),
+                    "original_value": (
+                        str(original_fv.value) if _has_value(original_fv) else None
+                    ),
+                    "original_ocr_support": original_support is not None,
+                    "original_candidate_flagged": original_flagged,
+                    "corroborated": corroborated,
+                }
+                if _has_value(ocr_fv) and not corroborated:
+                    reason = "preprocessed_ocr_unconfirmed"
+                    original_value = (
+                        str(original_fv.value) if _has_value(original_fv) else None
+                    )
+                    if original_value is None:
+                        reason_detail = "has no confirming original OCR candidate"
+                    elif not same_value:
+                        reason_detail = (
+                            f"differs from original OCR candidate {original_value!r}"
+                        )
+                    elif original_flagged:
+                        reason_detail = (
+                            "matches the original OCR value, but that candidate is "
+                            "already flagged for review"
+                        )
+                    else:
+                        reason_detail = (
+                            "matches the original OCR value but lacks strict original "
+                            "OCR evidence"
+                        )
+                    new_issues.append(
+                        ValidationIssue(
+                            field=name,
+                            code=IssueCodes.OCR_PREPROCESS_UNCONFIRMED,
+                            message=(
+                                f"Preprocessed OCR candidate {ocr_fv.value!r} for {name} "
+                                + reason_detail
+                                + "; kept for human review"
+                            ),
+                            severity=IssueSeverity.WARNING,
+                        )
+                    )
+                    evidence = fused.evidence or FieldEvidence(
+                        method="ocr_vlm_fusion",
+                        source_type="deterministic",
+                        evidence_found=True,
+                    )
+                    candidate_alternatives = [
+                        _alt(
+                            ocr_fv.value,
+                            ocr_fv.raw_value,
+                            "ocr_preprocessed",
+                            ocr_fv.evidence.locator if ocr_fv.evidence else None,
+                        )
+                    ]
+                    if _has_value(original_fv):
+                        candidate_alternatives.append(
+                            _alt(
+                                original_fv.value,
+                                original_fv.raw_value,
+                                "ocr_original",
+                                (
+                                    original_fv.evidence.locator
+                                    if original_fv.evidence
+                                    else None
+                                ),
+                            )
+                        )
+                    existing_reason = evidence.review_reason or decision.reason
+                    ambiguous_outcome = decision.outcome in (
+                        "agree_but_ocr_ambiguous",
+                        "ocr_only_ambiguous",
+                    )
+                    fused = FieldValue.needs_review(
+                        value=fused.value,
+                        raw_value=fused.raw_value,
+                        evidence=evidence.model_copy(
+                            update={
+                                "alternatives": _merge_alternatives(
+                                    candidate_alternatives,
+                                    list(evidence.alternatives),
+                                    limit=self.config.max_alternatives,
+                                ),
+                                "review_reason": existing_reason or reason,
+                            }
+                        ),
+                    )
+                    if (
+                        decision.outcome != "conflict"
+                        and not ambiguous_outcome
+                        and existing_reason is None
+                    ):
+                        decision.outcome = reason
+                        decision.reason = reason
             for issue in new_issues:
                 add_issue(issue)
             fields[name] = fused
@@ -645,9 +795,16 @@ class OcrVlmFusionExtractor(ExtractionBackend):
                         "vlm_only_unverified": unverified_only,
                         "vlm_only_unsupported": unsupported,
                     },
+                    "ocr_preprocess_comparison": preprocess_comparison,
                     "ocr_engine": ocr.engine,
                     "ocr_engine_version": ocr.engine_version,
                     "ocr_line_count": ocr.line_count,
+                    "ocr_original_line_count": (
+                        original_ocr.line_count if original_ocr is not None else None
+                    ),
+                    "ocr_selected_candidates": [
+                        page.preprocess.get("candidate") for page in ocr.pages
+                    ],
                     "extraction_duration_ms": round(duration_ms, 1),
                     "document_type_note": (
                         "document_type is inherited from the OCR extractor, not a classification"
@@ -664,6 +821,13 @@ class OcrVlmFusionExtractor(ExtractionBackend):
                 "vlm_only_unsupported": unsupported,
             },
             "ocr_candidates": ocr_output.diagnostics.get("candidates"),
+            "original_ocr_candidates": (
+                original_ocr_output.diagnostics.get("candidates")
+                if original_ocr_output is not None
+                else None
+            ),
+            "original_ocr_evidence": original_ocr_evidence,
+            "ocr_preprocess_comparison": preprocess_comparison,
             "vlm_parse": vlm_output.diagnostics.get("parse"),
             "vlm_raw_output": vlm_output.diagnostics.get("raw_output"),
             "extraction_duration_ms": round(duration_ms, 1),

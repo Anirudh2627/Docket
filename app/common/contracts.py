@@ -97,6 +97,7 @@ class IssueCodes:
     EVIDENCE_NOT_FOUND = "evidence_not_found"
     FIELD_ASSIGNMENT_MISMATCH = "field_assignment_mismatch"
     OCR_VLM_CONFLICT = "ocr_vlm_conflict"
+    OCR_PREPROCESS_UNCONFIRMED = "ocr_preprocess_unconfirmed"
     VLM_ONLY_UNVERIFIED = "vlm_only_unverified"
 
 
