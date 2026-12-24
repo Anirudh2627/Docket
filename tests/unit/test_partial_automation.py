@@ -100,7 +100,11 @@ def test_partial_automation_does_not_require_whole_document():
 
 def test_threshold_boundary_approves_at_equality():
     view = DocumentView(
-        fields={"total": FieldView(status="extracted", score=0.62, has_value=True)}
+        fields={
+            "total": FieldView(
+                status="extracted", score=0.62, has_value=True, evidence_found=True
+            )
+        }
     )
     policy = RoutingPolicy(
         field_thresholds={"default": 0.62},

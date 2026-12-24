@@ -8,6 +8,7 @@ output and reviewer output are never conflated.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any, Literal
@@ -41,6 +42,12 @@ class ReviewEntry:
     reviewer: str
     comment: str | None
     created_at: str
+    #: Extraction run identifier (documents.job_id) at review time. None for
+    #: legacy or unbound reviews; those never authorize routing.
+    extraction_version: str | None = None
+    #: Canonical JSON of the field state after this decision. Routing trusts
+    #: the review only while the current field state is still identical.
+    reviewed_state: str | None = None
 
 
 class ReviewError(ValueError):
@@ -53,6 +60,11 @@ def _stringify(value: Any) -> str | None:
     if isinstance(value, date):
         return value.isoformat()
     return str(value)
+
+
+def _field_state(fv: FieldValue[Any]) -> str:
+    """Canonical snapshot of the resulting reviewed field state."""
+    return fv.model_dump_json()
 
 
 def parse_correction(field: str, text: str) -> Any:
@@ -102,6 +114,7 @@ def apply_reviews(
     decisions: list[dict[str, Any]],
     *,
     reviewer: str,
+    extraction_version: str | None = None,
 ) -> tuple[ExtractedDocument, list[ReviewEntry]]:
     """Apply field decisions to a document; returns (updated doc, audit trail).
 
@@ -179,6 +192,8 @@ def apply_reviews(
                 reviewer=reviewer,
                 comment=dec.get("comment"),
                 created_at=now,
+                extraction_version=extraction_version,
+                reviewed_state=_field_state(updates[field]),
             )
         )
 
@@ -193,3 +208,38 @@ def apply_reviews(
     )
     updates["validation_issues"] = new_issues
     return doc.model_copy(update=updates), entries
+
+
+def _review_attr(review: ReviewEntry | Mapping[str, Any], key: str) -> Any:
+    if isinstance(review, Mapping):
+        return review.get(key)
+    return getattr(review, key, None)
+
+
+def authoritative_reviewed_fields(
+    doc: ExtractedDocument,
+    reviews: Iterable[ReviewEntry | Mapping[str, Any]],
+    *,
+    extraction_version: str | None,
+) -> set[str]:
+    """Fields with a review bound to this extraction and exact field state.
+
+    Legacy rows without version/state metadata, rows from other extraction
+    runs, and rows whose reviewed field changed (value, status, evidence, or
+    raw value) are ignored.
+    """
+    if not extraction_version:
+        return set()
+    matched: set[str] = set()
+    for review in reviews:
+        if _review_attr(review, "extraction_version") != extraction_version:
+            continue
+        field = _review_attr(review, "field")
+        if field not in FIELD_NAMES:
+            continue
+        snapshot = _review_attr(review, "reviewed_state")
+        if not snapshot:
+            continue
+        if _field_state(getattr(doc, field)) == snapshot:
+            matched.add(field)
+    return matched

@@ -294,6 +294,12 @@ class DeterministicFinancialExtractor(ExtractionBackend):
                 extra={
                     "ocr_engine": ocr.engine,
                     "ocr_engine_version": ocr.engine_version,
+                    "ocr_line_count": ocr.line_count,
+                    # Runtime-selected OCR candidate per page (serving metadata;
+                    # no extraction decision depends on it).
+                    "ocr_selected_candidates": [
+                        page.preprocess.get("candidate") for page in ocr.pages
+                    ],
                     "extraction_duration_ms": round(duration_ms, 2),
                     "languages": list(cfg.languages),
                     "money_policy": {

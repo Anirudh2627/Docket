@@ -1,0 +1,12 @@
+%% Docket evidence-aware routing. Rendered preview: docs/assets/evidence-routing.png
+flowchart TD
+  A["Produced field value<br/>status extracted/validated<br/>serving features + evidence state"] --> B["Reliability estimator<br/>score s = P(value correct | features)<br/>threshold frozen on calibration"]
+  A --> C["Evidence check<br/>evidence_found: true / false / null"]
+
+  B --> D["Gate 1: validation and status<br/>extracted_invalid, needs_review, error issues and missing required total block approval"]
+  C --> D
+  D --> E["Gate 2: independent evidence grounding<br/>require_evidence = True<br/>evidence_found must be True; false/null -> human review"]
+  E --> F["Gate 3: estimator score<br/>score >= threshold is required but never sufficient<br/>Gate 2 must already have passed"]
+  F --> G["Routing decision per field and document<br/>auto-approve only if every produced gating field is approved<br/>and no blocking issue exists"]
+  G --> H["Approve field / auto-approve document"]
+  G --> I["Human review<br/>accept / correct + immutable audit trail"]

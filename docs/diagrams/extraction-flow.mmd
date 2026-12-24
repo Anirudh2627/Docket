@@ -1,0 +1,19 @@
+%% Docket extraction flow. Rendered preview: docs/assets/extraction-flow.png
+flowchart LR
+  subgraph SHARED["Shared front end"]
+    A["Document input"] --> B["Ingestion<br/>magic-byte validation, page rendering"]
+    B --> C["OCR (Tesseract)<br/>candidate preprocessing: original, autocontrast, threshold, upscale<br/>optional orientation / crop<br/>lines, boxes, confidences"]
+  end
+
+  C --> R["rule_based<br/>keyword/regex over OCR lines<br/>evidence: OCR text + bounding box<br/>evidence_found = true/false"]
+  C --> D["deterministic<br/>context-aware financial extraction<br/>candidate selection + confidence guards<br/>evidence_found = true/false"]
+  B --> Q["qwen3_vl (image-only VLM)<br/>Qwen3-VL-2B reads page image<br/>defensive JSON parse<br/>evidence_found = null (unchecked)"]
+  C --> OV["ocr_qwen3_vl (OCR-assisted VLM)<br/>relevant OCR lines + image to VLM<br/>each value checked against OCR text<br/>evidence_found = true/false"]
+  R --> F["OCR/VLM fusion (ocr_qwen3_vl)<br/>deterministic + VLM candidates<br/>preprocessed candidate needs original confirmation<br/>unconfirmed -> review"]
+  OV --> F
+
+  R --> OUT["ExtractedDocument<br/>typed fields + lifecycle status + issue codes + evidence -> validation"]
+  D --> OUT
+  Q --> OUT
+  OV --> OUT
+  F --> OUT

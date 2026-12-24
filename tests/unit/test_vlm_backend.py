@@ -416,18 +416,23 @@ def _run_vlm(tmp_path: Path, text: str):
 
 
 class TestVlmRoutingBoundary:
-    def test_high_score_auto_approves_validated_fields(self, tmp_path: Path):
+    def test_image_only_vlm_validated_value_needs_review_without_evidence(
+        self, tmp_path: Path
+    ):
         result = _run_vlm(tmp_path, GOOD_JSON)
         assert result.status is PipelineStatus.COMPLETED
         assert result.document is not None
         assert result.document.total.status is FieldStatus.VALIDATED
+        assert result.document.total.evidence is not None
+        assert result.document.total.evidence.evidence_found is None
         view = view_from_document(result.document, _FixedScoreModel(0.95))
         routed = route(
             view,
             RoutingPolicy(field_thresholds={"default": 0.9}, required_fields=("total",)),
         )
-        assert routed.decision.value == "auto_approve"
-        assert routed.fields["total"].decision == "approve"
+        assert routed.decision.value == "human_review"
+        assert routed.fields["total"].decision == "review"
+        assert "evidence" in routed.fields["total"].reasons[0]
 
     def test_low_score_routes_to_human_review(self, tmp_path: Path):
         result = _run_vlm(tmp_path, GOOD_JSON)
@@ -435,7 +440,11 @@ class TestVlmRoutingBoundary:
         view = view_from_document(result.document, _FixedScoreModel(0.2))
         routed = route(
             view,
-            RoutingPolicy(field_thresholds={"default": 0.9}, required_fields=("total",)),
+            RoutingPolicy(
+                field_thresholds={"default": 0.9},
+                required_fields=("total",),
+                require_evidence=False,
+            ),
         )
         assert routed.decision.value == "human_review"
         assert routed.fields["total"].decision == "review"
@@ -451,7 +460,11 @@ class TestVlmRoutingBoundary:
         view = view_from_document(result.document, _FixedScoreModel(0.99))
         routed = route(
             view,
-            RoutingPolicy(field_thresholds={"default": 0.9}, required_fields=("total",)),
+            RoutingPolicy(
+                field_thresholds={"default": 0.9},
+                required_fields=("total",),
+                require_evidence=False,
+            ),
         )
         assert routed.decision.value == "human_review"
 
@@ -461,7 +474,11 @@ class TestVlmRoutingBoundary:
         view = view_from_document(result.document, _FixedScoreModel(0.99))
         loose = route(
             view,
-            RoutingPolicy(field_thresholds={"default": 0.9}, required_fields=("total",)),
+            RoutingPolicy(
+                field_thresholds={"default": 0.9},
+                required_fields=("total",),
+                require_evidence=False,
+            ),
         )
         assert loose.decision.value == "auto_approve"
         strict = route(
@@ -470,6 +487,7 @@ class TestVlmRoutingBoundary:
                 field_thresholds={"default": 0.9},
                 required_fields=("total",),
                 blocking_warning_codes=("zero_total",),
+                require_evidence=False,
             ),
         )
         assert strict.decision.value == "human_review"
@@ -486,6 +504,7 @@ class TestVlmRoutingBoundary:
                 field_thresholds={"default": 0.9},
                 required_fields=("total",),
                 blocking_warning_codes=("arithmetic_unverified",),
+                require_evidence=False,
             ),
         )
         assert strict.decision.value == "human_review"

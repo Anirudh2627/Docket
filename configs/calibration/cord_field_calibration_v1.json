@@ -1,0 +1,218 @@
+{
+  "schema_version": "docket-field-calibration/1.0",
+  "status": "contract-only",
+  "dataset": "cord",
+  "description": "Versioned, machine-readable contract for a future CORD field-level calibration dataset. This file defines column roles, feature allowlist, forbidden feature columns and label rules. It defines no dataset, no model and no policy.",
+  "row_grain": ["document_id", "extraction_run_id", "field"],
+  "one_row_means": "One field slot on one document for one extraction run, whether or not the run produced a value.",
+  "targets": {
+    "label_value_correct": {
+      "type": "binary",
+      "nullable": true,
+      "definition": "1 iff the produced value matches documented ground truth under the recorded comparison policy; 0 iff a value was produced and it does not match. Null when no value was produced or the ground truth cannot be used.",
+      "note": "This is P(value correct | a row exists for this field slot). It is not a claim that the field exists on the document."
+    },
+    "label_automation_safe": {
+      "type": "binary",
+      "nullable": true,
+      "definition": "1 iff label_value_correct is 1, the field status is extracted or validated, the document has no error-severity issue, and the field has no field_assignment_mismatch issue code. 0 when a candidate exists but is not automatable: incorrect value, extracted_invalid, needs_review, document error issue, or field assignment mismatch. Null when no candidate value exists or correctness is unknown.",
+      "note": "This target covers prediction correctness and extraction/validation eligibility only. It does not include evidence grounding: evidence state and evidence quality are separate features. Routing still requires grounded evidence as an independent, mandatory gate, and a model score can never override it. Score thresholds and policy warning selections are evaluation-only choices and are not part of this label."
+    }
+  },
+  "columns": {
+    "provenance": [
+      {"name": "document_id", "type": "string", "required": true, "feature_role": "forbidden", "note": "Grouping and split key only."},
+      {"name": "extraction_run_id", "type": "string", "required": true, "feature_role": "forbidden", "note": "Deterministic run fingerprint. Grouping only."},
+      {"name": "extraction_version", "type": "string", "required": false, "feature_role": "forbidden", "note": "Backend or extractor version label."},
+      {"name": "backend", "type": "string", "required": true, "feature_role": "grouping", "note": "Subgroup key for reporting. Not a model feature in this version."},
+      {"name": "split", "type": "string", "required": true, "feature_role": "forbidden", "note": "train_remaining / calibration / dev / validation_remaining / eval. Never a feature."},
+      {"name": "field", "type": "string", "required": true, "feature_role": "feature_input", "note": "Categorical field identity, encoded as f_<field> one-hot features only."}
+    ],
+    "serving_features": [
+      {"name": "ocr_conf", "type": "number|null", "required": true, "feature_role": "feature_input", "note": "Mean OCR recognition confidence of the supporting line, 0..1. Never a correctness probability. Null when absent."},
+      {"name": "status", "type": "string", "required": true, "feature_role": "feature_input", "note": "Field lifecycle status: missing, unreadable, extracted, extracted_invalid, validated, needs_review."},
+      {"name": "field_issue_codes", "type": "list[string]", "required": true, "feature_role": "feature_input", "note": "Validation issue codes attached to this field."},
+      {"name": "doc_issue_codes", "type": "list[string]", "required": true, "feature_role": "feature_input", "note": "Distinct document-level validation issue codes."},
+      {"name": "doc_error_issue_count", "type": "integer", "required": true, "feature_role": "feature_input", "note": "Number of distinct error-severity document issue codes."},
+      {"name": "raw_len", "type": "integer", "required": true, "feature_role": "feature_input", "note": "Character length of the produced raw value. The text itself is never a feature."},
+      {"name": "evidence_found", "type": "boolean|null", "required": true, "feature_role": "feature_input", "note": "true = grounded in source, false = claimed but not found, null = not checked. Null is never grounded."},
+      {"name": "source_type", "type": "string|null", "required": true, "feature_role": "feature_input", "note": "ocr, deterministic, vlm or ocr_assisted_vlm."},
+      {"name": "preprocess_applied", "type": "boolean", "required": false, "feature_role": "feature_input", "note": "True when the selected OCR input came from a preprocessing candidate."}
+    ],
+    "label": [
+      {"name": "label_value_correct", "type": "boolean|null", "required": true, "feature_role": "forbidden"},
+      {"name": "label_automation_safe", "type": "boolean|null", "required": true, "feature_role": "forbidden"}
+    ],
+    "evaluation_only": [
+      {"name": "outcome", "type": "string|null", "required": true, "feature_role": "forbidden", "note": "correct, incorrect, missed, false_positive, correct_absent, gt_unparseable, skipped."},
+      {"name": "miss_reason", "type": "string|null", "required": false, "feature_role": "forbidden"},
+      {"name": "skip_reason", "type": "string|null", "required": false, "feature_role": "forbidden"},
+      {"name": "gt_status", "type": "string|null", "required": false, "feature_role": "forbidden"},
+      {"name": "gt_value", "type": "string|null", "required": false, "feature_role": "forbidden", "note": "Ground-truth value, retained for audit only."},
+      {"name": "gt_raw", "type": "string|null", "required": false, "feature_role": "forbidden"},
+      {"name": "gt_normalized", "type": "string|null", "required": false, "feature_role": "forbidden"},
+      {"name": "pred_value", "type": "string|null", "required": false, "feature_role": "forbidden", "note": "Raw prediction value, retained for audit only."},
+      {"name": "pred_raw", "type": "string|null", "required": false, "feature_role": "forbidden"},
+      {"name": "pred_normalized", "type": "string|null", "required": false, "feature_role": "forbidden"},
+      {"name": "evidence_source_text", "type": "string|null", "required": false, "feature_role": "forbidden", "note": "Evidence span text. Never a feature and never model input."},
+      {"name": "comparison_policy", "type": "object", "required": false, "feature_role": "forbidden", "note": "Recorded normalization and tolerance policy used for the label."},
+      {"name": "routing_decision", "type": "string|null", "required": false, "feature_role": "forbidden", "note": "Observed routing outcome for analysis, not a label input."}
+    ],
+    "exclusion": [
+      {"name": "estimator_eligible", "type": "boolean", "required": true, "feature_role": "forbidden", "note": "True only when a produced value has an established binary label_value_correct."},
+      {"name": "exclusion_reason", "type": "string|null", "required": true, "feature_role": "forbidden", "note": "Set when estimator_eligible is false. The row is retained."},
+      {"name": "has_value_correct_label", "type": "boolean", "required": true, "feature_role": "forbidden"},
+      {"name": "has_automation_safe_label", "type": "boolean", "required": true, "feature_role": "forbidden"}
+    ]
+  },
+  "feature_allowlist": [
+    "ocr_conf",
+    "has_conf",
+    "status_validated",
+    "status_extracted",
+    "status_needs_review",
+    "field_ambiguous",
+    "doc_arith_error",
+    "doc_issue_count",
+    "doc_error_issue_count",
+    "raw_len",
+    "is_money",
+    "evidence_grounded",
+    "evidence_unsupported",
+    "evidence_unchecked",
+    "source_ocr",
+    "source_deterministic",
+    "source_vlm",
+    "source_ocr_assisted_vlm",
+    "preprocess_applied",
+    "ocr_vlm_conflict",
+    "field_assignment_mismatch",
+    "vlm_only_unverified",
+    "ocr_preprocess_unconfirmed",
+    "f_supplier_name",
+    "f_supplier_address",
+    "f_invoice_or_receipt_number",
+    "f_document_date",
+    "f_currency",
+    "f_subtotal",
+    "f_tax",
+    "f_service_charge",
+    "f_discount_total",
+    "f_other_adjustments",
+    "f_total",
+    "f_line_items"
+  ],
+  "feature_definitions": {
+    "ocr_conf": "mean OCR recognition confidence of the supporting line, 0..1; -1 when absent",
+    "has_conf": "1 when an OCR confidence exists for the supporting line, else 0",
+    "status_validated": "1 when field status is validated, else 0",
+    "status_extracted": "1 when field status is extracted, else 0",
+    "status_needs_review": "1 when field status is needs_review, else 0",
+    "field_ambiguous": "1 when the field carries an ambiguity warning, else 0",
+    "doc_arith_error": "1 when the document has an arithmetic_mismatch issue, else 0",
+    "doc_issue_count": "number of distinct document-level validation issue codes",
+    "doc_error_issue_count": "number of distinct error-severity document-level issue codes",
+    "raw_len": "character length of the produced raw value",
+    "is_money": "1 for amount fields (subtotal/tax/service/discount/adjustments/total), else 0",
+    "evidence_grounded": "1 when evidence_found is true, else 0",
+    "evidence_unsupported": "1 when evidence_found is false, else 0",
+    "evidence_unchecked": "1 when evidence_found is null (not checked), else 0",
+    "source_ocr": "1 when source_type is ocr, else 0",
+    "source_deterministic": "1 when source_type is deterministic, else 0",
+    "source_vlm": "1 when source_type is vlm, else 0",
+    "source_ocr_assisted_vlm": "1 when source_type is ocr_assisted_vlm, else 0",
+    "preprocess_applied": "1 when the selected OCR input came from a preprocessing candidate, else 0",
+    "ocr_vlm_conflict": "1 when the field has an ocr_vlm_conflict issue code, else 0",
+    "field_assignment_mismatch": "1 when the field has a field_assignment_mismatch issue code, else 0",
+    "vlm_only_unverified": "1 when the field has a vlm_only_unverified issue code, else 0",
+    "ocr_preprocess_unconfirmed": "1 when the field has an ocr_preprocess_unconfirmed issue code, else 0",
+    "f_<field>": "one-hot indicator for the field being scored"
+  },
+  "forbidden_feature_columns": [
+    "document_id",
+    "extraction_run_id",
+    "extraction_version",
+    "backend",
+    "split",
+    "label_value_correct",
+    "label_automation_safe",
+    "outcome",
+    "miss_reason",
+    "skip_reason",
+    "gt_status",
+    "gt_value",
+    "gt_raw",
+    "gt_normalized",
+    "pred_value",
+    "pred_raw",
+    "pred_normalized",
+    "evidence_source_text",
+    "comparison_policy",
+    "routing_decision",
+    "estimator_eligible",
+    "exclusion_reason",
+    "has_value_correct_label",
+    "has_automation_safe_label"
+  ],
+  "tri_state_evidence": {
+    "column": "evidence_found",
+    "values": {
+      "true": "grounded in source text or read directly from an OCR span",
+      "false": "a value was produced but its evidence was not found in the source",
+      "null": "not checked (for example image-only VLM output)"
+    },
+    "encoding": "Exactly one of evidence_grounded, evidence_unsupported, evidence_unchecked is 1.",
+    "rule": "Null is encoded as evidence_unchecked. Null is never treated as grounded."
+  },
+  "label_rules": {
+    "correct": {"label_value_correct": 1, "estimator_eligible": true, "note": "Produced value matches documented ground truth."},
+    "incorrect": {"label_value_correct": 0, "estimator_eligible": true, "note": "Produced value differs from ground truth."},
+    "false_positive": {"label_value_correct": 0, "estimator_eligible": true, "note": "Ground truth is annotated absent and a value was produced. Not used for line_items."},
+    "missed": {"label_value_correct": null, "exclusion_reason": "no_produced_value", "note": "Ground truth has a value and none was produced."},
+    "missing": {"label_value_correct": null, "label_automation_safe": null, "exclusion_reason": "no_produced_value", "note": "Field status missing; nothing to accept."},
+    "unreadable": {"label_value_correct": null, "label_automation_safe": null, "exclusion_reason": "no_produced_value", "note": "Field status unreadable; nothing to accept."},
+    "needs_review": {"label_value_correct": null, "label_automation_safe": 0, "note": "A candidate exists but the status requires human review; it is never automation safe."},
+    "extracted_invalid": {"label_value_correct": null, "label_automation_safe": 0, "exclusion_reason": "no_typed_value", "note": "Field status extracted_invalid; raw text is retained but no typed value exists. It can never be automation safe, even when its raw text matches ground truth. Textual match is recorded in the evaluation-only pred_raw/gt_raw columns."},
+    "unsupported_vlm": {"label_value_correct": null, "note": "Label follows ground truth exactly like any other produced value. The row is reported in the evidence-unchecked or evidence-unsupported subgroup. Evidence state is not part of label_automation_safe; routing refuses ungrounded values independently."},
+    "gt_unparseable": {"label_value_correct": null, "exclusion_reason": "gt_unparseable", "note": "Dataset annotation cannot be parsed. Retained for dataset-quality reporting."},
+    "gt_absent": {"label_value_correct": null, "exclusion_reason": "no_produced_value", "note": "Ground truth annotated absent and no value was produced."},
+    "correct_absent": {"label_value_correct": null, "exclusion_reason": "no_produced_value", "note": "Ground truth annotated absent and no value was produced."},
+    "skipped": {"label_value_correct": null, "exclusion_reason": "field_not_scored", "note": "Field is not annotated by the dataset, or line_items has no fair matcher yet."}
+  },
+  "minimum_reporting": {
+    "note": "These floors permit reporting only. They do not establish statistical power or calibration.",
+    "overall": {
+      "min_eligible_rows": 100,
+      "min_documents": 30,
+      "min_positive_labels": 20,
+      "min_negative_labels": 20
+    },
+    "subgroup": {
+      "min_eligible_rows": 30,
+      "min_documents": 20,
+      "min_positive_labels": 10,
+      "min_negative_labels": 10
+    },
+    "required_counts": [
+      "field_row_counts",
+      "distinct_document_counts",
+      "positive_label_counts",
+      "negative_label_counts",
+      "positive_document_counts",
+      "negative_document_counts"
+    ]
+  },
+  "leakage_contract": {
+    "rule": "Feature construction reads only allowlisted serving-time columns and rejects every forbidden column.",
+    "fail_closed": "An unknown or forbidden column raises an error; nothing is silently dropped.",
+    "never_features": [
+      "ground-truth values, statuses or normalized strings",
+      "outcome or label columns",
+      "document, run and version identifiers",
+      "split membership",
+      "raw prediction values",
+      "evidence source text"
+    ],
+    "evidence_gate": "Evidence grounding cannot enter the estimator target. Routing requires evidence_found true (or an authoritative human review) before automatic acceptance, and this contract does not relax that gate."
+  }
+}

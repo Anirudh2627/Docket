@@ -35,7 +35,7 @@ def service(tmp_path: Path) -> DocketService:
             ocr_engine=StubOcrEngine(pages=[[(ln, 0.95) for ln in RECEIPT_LINES]]),
             today=date(2026, 10, 16),
         ),
-        # no policy/model -> accept_validated baseline routing
+        # no policy/model -> strict default runtime routing
     )
     return DocketService(cfg)
 
@@ -48,6 +48,52 @@ def client(service: DocketService) -> TestClient:
 def png_bytes(tmp_path: Path, lines=None) -> bytes:
     p = make_text_image(tmp_path / "r.png", lines or RECEIPT_LINES)
     return p.read_bytes()
+
+
+def image_only_vlm_doc(
+    document_id: str = "file:vlm:1",
+    *,
+    total_value: str = "39.96",
+    supplier_name: str | None = None,
+):
+    from app.common.contracts import (
+        ExtractedDocument,
+        ExtractionMetadata,
+        FieldEvidence,
+        FieldValue,
+    )
+
+    supplier = (
+        FieldValue[str].validated(
+            supplier_name,
+            raw_value=supplier_name,
+            evidence=FieldEvidence(
+                method="vlm_json:fake",
+                locator="json:supplier_name",
+                source_type="vlm",
+                evidence_found=None,
+                ocr_confidence=None,
+            ),
+        )
+        if supplier_name is not None
+        else FieldValue[str].missing()
+    )
+    return ExtractedDocument(
+        document_id=document_id,
+        metadata=ExtractionMetadata(backend="vlm_json"),
+        total=FieldValue[Decimal].validated(
+            Decimal(total_value),
+            raw_value=total_value,
+            evidence=FieldEvidence(
+                method="vlm_json:fake",
+                locator="json:total",
+                source_type="vlm",
+                evidence_found=None,
+                ocr_confidence=None,
+            ),
+        ),
+        supplier_name=supplier,
+    )
 
 
 class TestStore:
@@ -84,6 +130,43 @@ class TestStore:
     def test_update_missing_document_raises(self, service):
         with pytest.raises(KeyError):
             service.store.update_extraction("nope", "{}")
+
+    def test_legacy_review_table_migrates_and_keeps_history(self, tmp_path: Path):
+        import sqlite3
+
+        db = tmp_path / "legacy.sqlite3"
+        with sqlite3.connect(db) as conn:
+            conn.executescript(
+                """
+                CREATE TABLE reviews (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    document_id TEXT NOT NULL,
+                    field TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    original_status TEXT,
+                    original_value TEXT,
+                    original_raw TEXT,
+                    corrected_value TEXT,
+                    reviewer TEXT NOT NULL,
+                    comment TEXT,
+                    created_at TEXT NOT NULL
+                );
+                INSERT INTO reviews (
+                    document_id, field, action, original_status, original_value,
+                    original_raw, corrected_value, reviewer, comment, created_at
+                ) VALUES (
+                    'd1', 'total', 'accept', 'validated', '39.96', '39.96',
+                    NULL, 'alice', NULL, '2026-01-01T00:00:00+00:00'
+                );
+                """
+            )
+        store = JobStore(db)
+        reviews = store.get_reviews("d1")
+        assert len(reviews) == 1
+        assert reviews[0]["reviewer"] == "alice"
+        assert reviews[0]["extraction_version"] is None
+        assert reviews[0]["reviewed_state"] is None
+        assert store.reviews_for_extraction("d1", "job-1") == []
 
 
 class TestServiceSubmit:
@@ -182,6 +265,40 @@ class TestProcessingAndRouting:
         assert routing["fields"]["total"]["decision"] == "approve"
         assert routing["fields"]["total"]["score"] == pytest.approx(0.8808, abs=1e-3)
 
+    def test_default_runtime_policy_requires_grounded_evidence(
+        self, service: DocketService
+    ):
+        assert service.config.policy is None
+        routing = service.route_document(image_only_vlm_doc())
+        assert routing["decision"] == "human_review"
+        assert routing["fields"]["total"]["decision"] == "review"
+        assert "evidence" in routing["fields"]["total"]["reasons"][0]
+
+    def test_explicit_baseline_policy_accepts_unchecked_evidence(
+        self, service: DocketService
+    ):
+        service.config.policy = RoutingPolicy(
+            field_thresholds={"default": 0.5},
+            required_fields=("total",),
+            require_evidence=False,
+        )
+        routing = service.route_document(image_only_vlm_doc())
+        assert routing["decision"] == "auto_approve"
+        assert routing["fields"]["total"]["decision"] == "approve"
+
+    def test_unpersisted_human_review_state_does_not_bypass_strict_gate(
+        self, service: DocketService
+    ):
+        from app.review.core import apply_reviews
+
+        doc = image_only_vlm_doc()
+        accepted, _ = apply_reviews(
+            doc, [{"field": "total", "action": "accept"}], reviewer="alice"
+        )
+        # Method text alone is not an authoritative server-side review record.
+        assert accepted.total.evidence.method == "human_review:accepted"
+        assert service.route_document(accepted)["decision"] == "human_review"
+
     def test_unknown_job(self, service: DocketService):
         with pytest.raises(ServiceError) as e:
             service.process_job("nope")
@@ -222,6 +339,38 @@ class TestReviewFlow:
         assert data["extraction"]["supplier_name"]["status"] == "validated"
         assert "human_review" in data["extraction"]["supplier_name"]["evidence"]["method"]
         assert data["reviews"][0]["reviewer"] == "bob"
+
+    def test_accept_action_establishes_review_state(self, service):
+        doc = image_only_vlm_doc("file:vlm:accept")
+        service.store.save_document(
+            doc.document_id, "job-vlm", doc.model_dump_json(),
+            {"decision": "human_review"}, None,
+        )
+        entries = service.submit_review(
+            doc.document_id, [{"field": "total", "action": "accept"}],
+            reviewer="alice",
+        )
+        assert entries[0]["action"] == "accept"
+        data = service.get_extraction(doc.document_id)
+        assert data["extraction"]["total"]["evidence"]["method"] == "human_review:accepted"
+        assert data["routing"]["decision"] == "auto_approve"
+
+    def test_correction_action_establishes_review_state(self, service):
+        doc = image_only_vlm_doc("file:vlm:correct")
+        service.store.save_document(
+            doc.document_id, "job-vlm", doc.model_dump_json(),
+            {"decision": "human_review"}, None,
+        )
+        entries = service.submit_review(
+            doc.document_id,
+            [{"field": "total", "action": "correct", "corrected_value": "40.00"}],
+            reviewer="alice",
+        )
+        assert entries[0]["action"] == "correct"
+        data = service.get_extraction(doc.document_id)
+        assert data["extraction"]["total"]["value"] == "40.00"
+        assert data["extraction"]["total"]["evidence"]["method"] == "human_review"
+        assert data["routing"]["decision"] == "auto_approve"
 
     def test_bad_correction_refused(self, service, tmp_path: Path):
         doc_id = self._completed_doc(service, tmp_path)
@@ -268,6 +417,202 @@ class TestReviewFlow:
         assert queue[0]["has_reviews"] is False
         service.submit_review(doc_id, [{"field": "total", "action": "accept"}], "alice")
         assert service.review_queue()[0]["has_reviews"] is True
+
+
+class TestReviewExtractionBinding:
+    def _save_extraction(self, service: DocketService, doc, version: str):
+        routing = service.route_document(doc, extraction_version=version)
+        service.store.save_document(
+            doc.document_id, version, doc.model_dump_json(), routing, None
+        )
+        return routing
+
+    def _route_current(self, service: DocketService, doc):
+        row = service.store.get_document(doc.document_id)
+        assert row is not None
+        reviews = service.store.reviews_for_extraction(
+            doc.document_id, row["job_id"]
+        )
+        return service.route_document(
+            doc, extraction_version=row["job_id"], reviews=reviews
+        )
+
+    def test_accepted_review_does_not_authorize_reprocess_same_value(
+        self, service: DocketService
+    ):
+        doc = image_only_vlm_doc("file:vlm:same")
+        self._save_extraction(service, doc, "job-1")
+        service.submit_review(
+            doc.document_id, [{"field": "total", "action": "accept"}], "alice"
+        )
+        assert (
+            service.get_extraction(doc.document_id)["routing"]["decision"]
+            == "auto_approve"
+        )
+
+        new_doc = image_only_vlm_doc(doc.document_id, total_value="39.96")
+        routing = self._save_extraction(service, new_doc, "job-2")
+        assert routing["decision"] == "human_review"
+        assert routing["fields"]["total"]["decision"] == "review"
+        assert self._route_current(service, new_doc)["decision"] == "human_review"
+
+    def test_accepted_review_does_not_authorize_reprocess_changed_value(
+        self, service: DocketService
+    ):
+        doc = image_only_vlm_doc("file:vlm:changed-accept")
+        self._save_extraction(service, doc, "job-1")
+        service.submit_review(
+            doc.document_id, [{"field": "total", "action": "accept"}], "alice"
+        )
+        new_doc = image_only_vlm_doc(doc.document_id, total_value="49.99")
+        routing = self._save_extraction(service, new_doc, "job-2")
+        assert routing["decision"] == "human_review"
+        assert routing["fields"]["total"]["decision"] == "review"
+        assert self._route_current(service, new_doc)["decision"] == "human_review"
+
+    def test_corrected_review_does_not_authorize_reprocess_changed_value(
+        self, service: DocketService
+    ):
+        doc = image_only_vlm_doc("file:vlm:changed-correct")
+        self._save_extraction(service, doc, "job-1")
+        service.submit_review(
+            doc.document_id,
+            [{"field": "total", "action": "correct", "corrected_value": "40.00"}],
+            "alice",
+        )
+        assert (
+            service.get_extraction(doc.document_id)["routing"]["decision"]
+            == "auto_approve"
+        )
+        new_doc = image_only_vlm_doc(doc.document_id, total_value="49.99")
+        routing = self._save_extraction(service, new_doc, "job-2")
+        assert routing["decision"] == "human_review"
+        assert self._route_current(service, new_doc)["decision"] == "human_review"
+
+    def test_review_stays_bound_to_field_while_other_field_changes(
+        self, service: DocketService
+    ):
+        from app.common.contracts import (
+            ExtractedDocument,
+            FieldEvidence,
+            FieldValue,
+        )
+
+        doc = image_only_vlm_doc("file:vlm:other", supplier_name="OLD SHOP")
+        self._save_extraction(service, doc, "job-1")
+        service.submit_review(
+            doc.document_id, [{"field": "total", "action": "accept"}], "alice"
+        )
+        row = service.store.get_document(doc.document_id)
+        assert row is not None
+        current = ExtractedDocument.model_validate_json(row["extraction_json"])
+        before = self._route_current(service, current)
+        assert before["fields"]["total"]["decision"] == "approve"
+        assert before["fields"]["supplier_name"]["decision"] == "review"
+        assert before["decision"] == "human_review"
+
+        changed = current.model_copy(
+            update={
+                "supplier_name": FieldValue[str].validated(
+                    "NEW SHOP",
+                    raw_value="NEW SHOP",
+                    evidence=FieldEvidence(
+                        method="vlm_json:fake",
+                        locator="json:supplier_name",
+                        source_type="vlm",
+                        evidence_found=None,
+                    ),
+                )
+            }
+        )
+        service.store.update_extraction(doc.document_id, changed.model_dump_json())
+        after = self._route_current(service, changed)
+        assert after["fields"]["total"]["decision"] == "approve"
+        assert after["fields"]["supplier_name"]["decision"] == "review"
+        assert after["decision"] == "human_review"
+
+        new_doc = image_only_vlm_doc(
+            doc.document_id, total_value="39.96", supplier_name="NEW SHOP"
+        )
+        new_routing = self._save_extraction(service, new_doc, "job-2")
+        assert new_routing["fields"]["total"]["decision"] == "review"
+        assert new_routing["decision"] == "human_review"
+
+    def test_legacy_review_without_version_cannot_bypass_strict_gate(
+        self, service: DocketService
+    ):
+        doc = image_only_vlm_doc("file:vlm:legacy")
+        accepted, entries = apply_reviews(
+            doc, [{"field": "total", "action": "accept"}], reviewer="legacy"
+        )
+        assert entries[0].extraction_version is None
+        service.store.save_document(
+            doc.document_id,
+            "job-1",
+            accepted.model_dump_json(),
+            {"decision": "human_review"},
+            None,
+        )
+        service.store.add_reviews(entries)
+        history = service.get_extraction(doc.document_id)["reviews"]
+        assert len(history) == 1
+        assert history[0]["extraction_version"] is None
+        assert history[0]["reviewed_state"] is not None
+        routing = service.route_document(
+            accepted,
+            extraction_version="job-1",
+            reviews=service.store.get_reviews(doc.document_id),
+        )
+        assert routing["decision"] == "human_review"
+        assert routing["fields"]["total"]["decision"] == "review"
+
+    def test_review_from_other_extraction_version_cannot_bypass_strict_gate(
+        self, service: DocketService
+    ):
+        from app.common.contracts import ExtractedDocument
+
+        doc = image_only_vlm_doc("file:vlm:unmatched")
+        self._save_extraction(service, doc, "job-1")
+        service.submit_review(
+            doc.document_id, [{"field": "total", "action": "accept"}], "alice"
+        )
+        row = service.store.get_document(doc.document_id)
+        assert row is not None
+        current = ExtractedDocument.model_validate_json(row["extraction_json"])
+        routing = service.route_document(
+            current,
+            extraction_version="job-2",
+            reviews=service.store.get_reviews(doc.document_id),
+        )
+        assert routing["decision"] == "human_review"
+        assert routing["fields"]["total"]["decision"] == "review"
+
+    def test_history_kept_and_fresh_review_restores_workflow(
+        self, service: DocketService
+    ):
+        doc = image_only_vlm_doc("file:vlm:fresh")
+        self._save_extraction(service, doc, "job-1")
+        service.submit_review(
+            doc.document_id, [{"field": "total", "action": "accept"}], "alice"
+        )
+        old = service.get_extraction(doc.document_id)["reviews"][0]
+        new_doc = image_only_vlm_doc(doc.document_id, total_value="49.99")
+        self._save_extraction(service, new_doc, "job-2")
+        entries = service.submit_review(
+            doc.document_id, [{"field": "total", "action": "accept"}], "bob"
+        )
+        assert entries[-1]["extraction_version"] == "job-2"
+        data = service.get_extraction(doc.document_id)
+        assert data["routing"]["decision"] == "auto_approve"
+        assert data["extraction"]["total"]["value"] == "49.99"
+        history = data["reviews"]
+        assert len(history) == 2
+        assert history[0]["id"] == old["id"]
+        assert history[0]["extraction_version"] == "job-1"
+        assert history[0]["original_value"] == "39.96"
+        assert history[0]["reviewer"] == "alice"
+        assert history[1]["extraction_version"] == "job-2"
+        assert history[1]["reviewer"] == "bob"
 
 
 class TestHttpApi:

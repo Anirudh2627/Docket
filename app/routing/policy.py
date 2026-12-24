@@ -55,10 +55,13 @@ class RoutingPolicy:
     # baselines can turn the gates off; real policies never should
     honor_validation_gates: bool = True
     # When True, a produced value is auto-accepted only when its evidence was
-    # grounded in the source document (evidence_found is True). Values with
-    # no evidence check (None) or failed evidence (False) go to review. This
-    # is a policy switch so existing baselines keep their recorded behaviour.
-    require_evidence: bool = False
+    # grounded in the source document (evidence_found is True), unless a human
+    # explicitly reviewed it. Values with no evidence check (None) or failed
+    # evidence (False) go to review. Explicit baselines can set this to False.
+    require_evidence: bool = True
+
+    def __post_init__(self) -> None:
+        self.validate()
 
     def threshold_for(self, field_name: str) -> float:
         return self.field_thresholds.get(
@@ -66,6 +69,11 @@ class RoutingPolicy:
         )
 
     def validate(self) -> None:
+        if not isinstance(self.require_evidence, bool):
+            raise ValueError(
+                "require_evidence must be a bool, "
+                f"got {type(self.require_evidence).__name__}"
+            )
         if not self.field_thresholds:
             raise ValueError("field_thresholds must contain at least 'default'")
         for key, t in self.field_thresholds.items():
@@ -117,6 +125,9 @@ class FieldView:
     #: Grounding status from FieldEvidence: True = evidence found in source,
     #: False = evidence claimed but not found, None = not checked.
     evidence_found: bool | None = None
+    #: True when an authoritative server-side review record accepted or
+    #: corrected this field. Never derived from document evidence text.
+    human_reviewed: bool = False
 
 
 @dataclass
@@ -243,7 +254,8 @@ def route(
                 )
             continue
 
-        if policy.require_evidence and fv.evidence_found is not True:
+        evidence_ok = fv.evidence_found is True or fv.human_reviewed
+        if policy.require_evidence and not evidence_ok:
             field_decisions[name] = FieldDecision(
                 name, "review", fv.score, threshold,
                 [f"evidence not grounded in source (evidence_found={fv.evidence_found})"],

@@ -1,0 +1,793 @@
+{
+  "config_version": "docket-cord-calibration-experiment/1.0",
+  "created_at_utc": "2026-12-23T15:34:24+00:00",
+  "calibration_schema_version": "docket-field-calibration/1.0",
+  "serving_metadata_version": "docket-serving-metadata/1.0",
+  "model_format": "docket-reliability/1.0",
+  "estimator": {
+    "type": "pooled logistic regression (single model across backends)",
+    "feature_names": [
+      "ocr_conf",
+      "has_conf",
+      "status_validated",
+      "status_extracted",
+      "status_needs_review",
+      "field_ambiguous",
+      "doc_arith_error",
+      "doc_issue_count",
+      "doc_error_issue_count",
+      "raw_len",
+      "is_money",
+      "evidence_grounded",
+      "evidence_unsupported",
+      "evidence_unchecked",
+      "source_ocr",
+      "source_deterministic",
+      "source_vlm",
+      "source_ocr_assisted_vlm",
+      "preprocess_applied",
+      "ocr_vlm_conflict",
+      "field_assignment_mismatch",
+      "vlm_only_unverified",
+      "ocr_preprocess_unconfirmed",
+      "f_supplier_name",
+      "f_supplier_address",
+      "f_invoice_or_receipt_number",
+      "f_document_date",
+      "f_currency",
+      "f_subtotal",
+      "f_tax",
+      "f_service_charge",
+      "f_discount_total",
+      "f_other_adjustments",
+      "f_total",
+      "f_line_items"
+    ],
+    "n_features": 35,
+    "l2": 3.0,
+    "fit_seed": 20261223,
+    "calibration_method": "temperature scaling (document-level cross-fitted for honest calibration)",
+    "temperature": 1.3,
+    "temperature_fit_split": "calibration",
+    "crossfit": {
+      "n_folds": 5,
+      "seed": 20261223,
+      "fold_temperatures": {
+        "0": 1.4,
+        "1": 1.4,
+        "2": 1.35,
+        "3": 1.3,
+        "4": 1.15
+      },
+      "fold_assignment_sha256": "642b940a13dbfd87c72b74f94abd18302136d85e69c5c73e117ec4869415e011"
+    },
+    "grouped_cv": {
+      "method": "document-grouped K-fold CV within the train split",
+      "n_folds": 5,
+      "seed": 20261223,
+      "fold_assignment": {
+        "n_folds": 5,
+        "fold_sizes": {
+          "0": 25,
+          "1": 25,
+          "2": 25,
+          "3": 24,
+          "4": 24
+        },
+        "document_folds_sha256": "49b0b8c58e9af975193bbd8537a051dec79778912708222b42ca48b4268563e7"
+      },
+      "candidates": [
+        {
+          "l2": 0.1,
+          "oof_log_loss": 0.536398,
+          "oof_brier": 0.17755,
+          "oof_ece10": 0.063575,
+          "oof_auroc": 0.764687,
+          "oof_average_precision": 0.829954,
+          "folds": {
+            "0": {
+              "n_fit_rows": 698,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 202,
+              "log_loss": 0.578115,
+              "brier": 0.191266
+            },
+            "1": {
+              "n_fit_rows": 732,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 168,
+              "log_loss": 0.536801,
+              "brier": 0.186029
+            },
+            "2": {
+              "n_fit_rows": 715,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 185,
+              "log_loss": 0.56864,
+              "brier": 0.186657
+            },
+            "3": {
+              "n_fit_rows": 726,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 174,
+              "log_loss": 0.45336,
+              "brier": 0.144182
+            },
+            "4": {
+              "n_fit_rows": 729,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 171,
+              "log_loss": 0.536337,
+              "brier": 0.17712
+            }
+          }
+        },
+        {
+          "l2": 0.3,
+          "oof_log_loss": 0.528602,
+          "oof_brier": 0.175958,
+          "oof_ece10": 0.054176,
+          "oof_auroc": 0.76917,
+          "oof_average_precision": 0.836291,
+          "folds": {
+            "0": {
+              "n_fit_rows": 698,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 202,
+              "log_loss": 0.556918,
+              "brier": 0.187529
+            },
+            "1": {
+              "n_fit_rows": 732,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 168,
+              "log_loss": 0.538438,
+              "brier": 0.186316
+            },
+            "2": {
+              "n_fit_rows": 715,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 185,
+              "log_loss": 0.558339,
+              "brier": 0.185444
+            },
+            "3": {
+              "n_fit_rows": 726,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 174,
+              "log_loss": 0.455211,
+              "brier": 0.144926
+            },
+            "4": {
+              "n_fit_rows": 729,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 171,
+              "log_loss": 0.527998,
+              "brier": 0.173426
+            }
+          }
+        },
+        {
+          "l2": 1.0,
+          "oof_log_loss": 0.523759,
+          "oof_brier": 0.174636,
+          "oof_ece10": 0.039571,
+          "oof_auroc": 0.770506,
+          "oof_average_precision": 0.839808,
+          "folds": {
+            "0": {
+              "n_fit_rows": 698,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 202,
+              "log_loss": 0.542808,
+              "brier": 0.184103
+            },
+            "1": {
+              "n_fit_rows": 732,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 168,
+              "log_loss": 0.54153,
+              "brier": 0.187063
+            },
+            "2": {
+              "n_fit_rows": 715,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 185,
+              "log_loss": 0.551749,
+              "brier": 0.185069
+            },
+            "3": {
+              "n_fit_rows": 726,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 174,
+              "log_loss": 0.457448,
+              "brier": 0.14582
+            },
+            "4": {
+              "n_fit_rows": 729,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 171,
+              "log_loss": 0.520988,
+              "brier": 0.16928
+            }
+          }
+        },
+        {
+          "l2": 3.0,
+          "oof_log_loss": 0.523316,
+          "oof_brier": 0.174187,
+          "oof_ece10": 0.061084,
+          "oof_auroc": 0.769887,
+          "oof_average_precision": 0.839186,
+          "folds": {
+            "0": {
+              "n_fit_rows": 698,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 202,
+              "log_loss": 0.536061,
+              "brier": 0.181303
+            },
+            "1": {
+              "n_fit_rows": 732,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 168,
+              "log_loss": 0.54781,
+              "brier": 0.188732
+            },
+            "2": {
+              "n_fit_rows": 715,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 185,
+              "log_loss": 0.552208,
+              "brier": 0.186009
+            },
+            "3": {
+              "n_fit_rows": 726,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 174,
+              "log_loss": 0.459557,
+              "brier": 0.1466
+            },
+            "4": {
+              "n_fit_rows": 729,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 171,
+              "log_loss": 0.517819,
+              "brier": 0.166771
+            }
+          }
+        },
+        {
+          "l2": 10.0,
+          "oof_log_loss": 0.526828,
+          "oof_brier": 0.174881,
+          "oof_ece10": 0.051935,
+          "oof_auroc": 0.763847,
+          "oof_average_precision": 0.833299,
+          "folds": {
+            "0": {
+              "n_fit_rows": 698,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 202,
+              "log_loss": 0.536357,
+              "brier": 0.180616
+            },
+            "1": {
+              "n_fit_rows": 732,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 168,
+              "log_loss": 0.557848,
+              "brier": 0.191446
+            },
+            "2": {
+              "n_fit_rows": 715,
+              "n_fit_documents": 98,
+              "n_held_out_rows": 185,
+              "log_loss": 0.55652,
+              "brier": 0.187378
+            },
+            "3": {
+              "n_fit_rows": 726,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 174,
+              "log_loss": 0.462501,
+              "brier": 0.147324
+            },
+            "4": {
+              "n_fit_rows": 729,
+              "n_fit_documents": 99,
+              "n_held_out_rows": 171,
+              "log_loss": 0.518427,
+              "brier": 0.166353
+            }
+          }
+        }
+      ],
+      "selected_l2": 3.0,
+      "selection_metric": "out-of-fold log loss"
+    }
+  },
+  "threshold_selection": {
+    "rule": "On calibration cross-fitted scores only: keep thresholds with at least min_accepted accepted fields and accepted-field error rate <= target_error_rate; pick the one with the most accepted fields. If none meets the target, pick the lowest error rate among candidates with enough accepted fields.",
+    "target_error_rate": 0.05,
+    "min_accepted": 20,
+    "threshold_grid": [
+      0.0,
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1,
+      0.11,
+      0.12,
+      0.13,
+      0.14,
+      0.15,
+      0.16,
+      0.17,
+      0.18,
+      0.19,
+      0.2,
+      0.21,
+      0.22,
+      0.23,
+      0.24,
+      0.25,
+      0.26,
+      0.27,
+      0.28,
+      0.29,
+      0.3,
+      0.31,
+      0.32,
+      0.33,
+      0.34,
+      0.35,
+      0.36,
+      0.37,
+      0.38,
+      0.39,
+      0.4,
+      0.41,
+      0.42,
+      0.43,
+      0.44,
+      0.45,
+      0.46,
+      0.47,
+      0.48,
+      0.49,
+      0.5,
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.56,
+      0.57,
+      0.58,
+      0.59,
+      0.6,
+      0.61,
+      0.62,
+      0.63,
+      0.64,
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71,
+      0.72,
+      0.73,
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.78,
+      0.79,
+      0.8,
+      0.81,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.86,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95,
+      0.96,
+      0.97,
+      0.98,
+      0.99,
+      1.0
+    ],
+    "operating_blocking_warnings": [
+      "ocr_vlm_conflict",
+      "ocr_preprocess_unconfirmed",
+      "vlm_only_unverified",
+      "evidence_not_found",
+      "ambiguous_amount",
+      "ambiguous_date",
+      "arithmetic_unverified"
+    ],
+    "required_fields": [
+      "total"
+    ],
+    "require_evidence": true,
+    "sources": {
+      "estimator": {
+        "selected_threshold": 0.64,
+        "target_error_rate": 0.05,
+        "min_accepted": 20,
+        "target_met": false,
+        "reason": "no threshold met the target; lowest error rate with enough accepted",
+        "calibration_automation": {
+          "threshold": 0.64,
+          "accepted_fields": 21,
+          "accepted_unscoreable_fields": 63,
+          "accepted_correct_fields": 15,
+          "accepted_incorrect_fields": 6,
+          "accepted_error_fields": 6,
+          "accepted_error_outcomes": {
+            "incorrect": 6
+          },
+          "accepted_field_precision": 0.714286,
+          "accepted_field_error_rate": 0.285714,
+          "field_coverage_of_eligible": 0.058496,
+          "eligible_fields": 359,
+          "field_recall_of_correct": 0.07109,
+          "correct_eligible_fields": 211,
+          "accepted_evidence_states": {
+            "evidence_grounded": 21
+          },
+          "documents": 265,
+          "document_decisions": {
+            "auto_approve": 4,
+            "human_review": 261,
+            "retry_with_stronger_model": 0,
+            "failed": 0
+          },
+          "document_auto_approval_rate": 0.015094,
+          "auto_approved_documents": 4,
+          "auto_approved_documents_with_error": 1,
+          "auto_approved_document_error_rate": 0.25
+        }
+      },
+      "ocr_confidence": {
+        "selected_threshold": 0.9,
+        "target_error_rate": 0.05,
+        "min_accepted": 20,
+        "target_met": false,
+        "reason": "no threshold met the target; lowest error rate with enough accepted",
+        "calibration_automation": {
+          "threshold": 0.9,
+          "accepted_fields": 24,
+          "accepted_unscoreable_fields": 50,
+          "accepted_correct_fields": 15,
+          "accepted_incorrect_fields": 9,
+          "accepted_error_fields": 9,
+          "accepted_error_outcomes": {
+            "incorrect": 9
+          },
+          "accepted_field_precision": 0.625,
+          "accepted_field_error_rate": 0.375,
+          "field_coverage_of_eligible": 0.066852,
+          "eligible_fields": 359,
+          "field_recall_of_correct": 0.07109,
+          "correct_eligible_fields": 211,
+          "accepted_evidence_states": {
+            "evidence_grounded": 24
+          },
+          "documents": 265,
+          "document_decisions": {
+            "auto_approve": 0,
+            "human_review": 265,
+            "retry_with_stronger_model": 0,
+            "failed": 0
+          },
+          "document_auto_approval_rate": 0.0,
+          "auto_approved_documents": 0,
+          "auto_approved_documents_with_error": 0,
+          "auto_approved_document_error_rate": null
+        }
+      },
+      "status_validated": {
+        "selected_threshold": 0.0,
+        "target_error_rate": 0.05,
+        "min_accepted": 20,
+        "target_met": false,
+        "reason": "no threshold met the target; lowest error rate with enough accepted",
+        "calibration_automation": {
+          "threshold": 0.0,
+          "accepted_fields": 68,
+          "accepted_unscoreable_fields": 157,
+          "accepted_correct_fields": 31,
+          "accepted_incorrect_fields": 37,
+          "accepted_error_fields": 37,
+          "accepted_error_outcomes": {
+            "incorrect": 37
+          },
+          "accepted_field_precision": 0.455882,
+          "accepted_field_error_rate": 0.544118,
+          "field_coverage_of_eligible": 0.189415,
+          "eligible_fields": 359,
+          "field_recall_of_correct": 0.146919,
+          "correct_eligible_fields": 211,
+          "accepted_evidence_states": {
+            "evidence_grounded": 68
+          },
+          "documents": 265,
+          "document_decisions": {
+            "auto_approve": 26,
+            "human_review": 239,
+            "retry_with_stronger_model": 0,
+            "failed": 0
+          },
+          "document_auto_approval_rate": 0.098113,
+          "auto_approved_documents": 26,
+          "auto_approved_documents_with_error": 21,
+          "auto_approved_document_error_rate": 0.807692
+        }
+      },
+      "sroie_model": {
+        "selected_threshold": 0.61,
+        "target_error_rate": 0.05,
+        "min_accepted": 20,
+        "target_met": false,
+        "reason": "no threshold met the target; lowest error rate with enough accepted",
+        "calibration_automation": {
+          "threshold": 0.61,
+          "accepted_fields": 20,
+          "accepted_unscoreable_fields": 3,
+          "accepted_correct_fields": 12,
+          "accepted_incorrect_fields": 8,
+          "accepted_error_fields": 8,
+          "accepted_error_outcomes": {
+            "incorrect": 8
+          },
+          "accepted_field_precision": 0.6,
+          "accepted_field_error_rate": 0.4,
+          "field_coverage_of_eligible": 0.05571,
+          "eligible_fields": 359,
+          "field_recall_of_correct": 0.056872,
+          "correct_eligible_fields": 211,
+          "accepted_evidence_states": {
+            "evidence_grounded": 20
+          },
+          "documents": 265,
+          "document_decisions": {
+            "auto_approve": 0,
+            "human_review": 265,
+            "retry_with_stronger_model": 0,
+            "failed": 0
+          },
+          "document_auto_approval_rate": 0.0,
+          "auto_approved_documents": 0,
+          "auto_approved_documents_with_error": 0,
+          "auto_approved_document_error_rate": null
+        }
+      }
+    }
+  },
+  "baselines": {
+    "ocr_confidence": "raw OCR confidence; 0.5 when the engine gave none",
+    "status_validated": "1 when status is validated, else 0 (fixed rule)",
+    "sroie_model": {
+      "path": "reports/reliability_crossfit_v1/model.json",
+      "sha256": "633fd20f8b3e0054bfda5c092a303b9dcffab5e6ea72cf92e307584f6784471d",
+      "format": "docket-reliability/1.0",
+      "application": "applied without retraining; shared SROIE features"
+    }
+  },
+  "protocol": {
+    "fit_split": "train (123 documents from train_remaining)",
+    "calibration_split": "calibration (53 documents from train_remaining)",
+    "validation_split": "validation_remaining (70 documents)",
+    "eval_split": "eval (30 documents, run exactly once after freeze)",
+    "dev_split": "not used for fitting, calibration or threshold selection",
+    "official_test": "permanently sealed; never downloaded or accessed",
+    "row_grain": [
+      "document_id",
+      "extraction_run_id",
+      "field"
+    ],
+    "label_target": "label_value_correct",
+    "document_level_splits": true,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 20261212
+  },
+  "data": {
+    "source_manifest": "reports/sprint5_cord/cord_split_manifest.json",
+    "source_manifest_sha256": "6aab2d5f20e9e992eb67a49330a507b1326aaae89c36df23424549f14aabd2a3",
+    "split_manifest": "reports/sprint8/cord_train_calibration_split_manifest.json",
+    "split_manifest_sha256": "f9752fd68613eb716f79d008d63ae488bfb76ac8649b3083556a997313bf1bac",
+    "dataset": "data/sprint8/datasets/cord_train_remaining_rows.jsonl",
+    "dataset_sha256": "a31e281e547b7539d90215e0de89854dd8a793c33640953f1e8852a20edeb324",
+    "train_rows": 900,
+    "train_documents": 123,
+    "calibration_rows": 359,
+    "calibration_documents": 53,
+    "train_summary": {
+      "rows": 7380,
+      "eligible_rows": 900,
+      "documents": 123,
+      "eligible_documents": 123,
+      "document_runs": 615,
+      "eligible_document_runs": 394,
+      "label_value_correct_counts": {
+        "positive": 580,
+        "negative": 320,
+        "null": 6480
+      },
+      "label_automation_safe_counts": {
+        "positive": 314,
+        "negative": 932,
+        "null": 6134
+      },
+      "outcomes": {
+        "correct": 580,
+        "correct_absent": 2053,
+        "false_positive": 157,
+        "gt_unparseable": 35,
+        "incorrect": 163,
+        "missed": 702,
+        "skipped": 3690
+      },
+      "eligible_outcomes": {
+        "correct": 580,
+        "false_positive": 157,
+        "incorrect": 163
+      },
+      "statuses": {
+        "extracted": 332,
+        "extracted_invalid": 12,
+        "missing": 5477,
+        "needs_review": 648,
+        "validated": 911
+      },
+      "eligible_statuses": {
+        "extracted": 330,
+        "needs_review": 314,
+        "validated": 256
+      },
+      "extracted_invalid_count": 12,
+      "exclusion_reasons": {
+        "field_not_scored": 3682,
+        "gt_unparseable": 35,
+        "no_produced_value": 2751,
+        "no_typed_value": 12
+      },
+      "evidence_states": {
+        "evidence_grounded": 750,
+        "evidence_unchecked": 6134,
+        "evidence_unsupported": 496
+      },
+      "eligible_evidence_states": {
+        "evidence_grounded": 323,
+        "evidence_unchecked": 332,
+        "evidence_unsupported": 245
+      },
+      "eligible_rows_by_backend": {
+        "deterministic": 99,
+        "ocr": 56,
+        "ocr_preprocess": 69,
+        "ocr_qwen3_vl": 344,
+        "qwen3_vl": 332
+      },
+      "pipeline_failures": 0
+    },
+    "calibration_summary": {
+      "rows": 3180,
+      "eligible_rows": 359,
+      "documents": 53,
+      "eligible_documents": 53,
+      "document_runs": 265,
+      "eligible_document_runs": 157,
+      "label_value_correct_counts": {
+        "positive": 211,
+        "negative": 148,
+        "null": 2821
+      },
+      "label_automation_safe_counts": {
+        "positive": 93,
+        "negative": 407,
+        "null": 2680
+      },
+      "outcomes": {
+        "correct": 211,
+        "correct_absent": 905,
+        "false_positive": 70,
+        "incorrect": 78,
+        "missed": 326,
+        "skipped": 1590
+      },
+      "eligible_outcomes": {
+        "correct": 211,
+        "false_positive": 70,
+        "incorrect": 78
+      },
+      "statuses": {
+        "extracted": 122,
+        "extracted_invalid": 2,
+        "missing": 2387,
+        "needs_review": 286,
+        "validated": 383
+      },
+      "eligible_statuses": {
+        "extracted": 122,
+        "needs_review": 147,
+        "validated": 90
+      },
+      "extracted_invalid_count": 2,
+      "exclusion_reasons": {
+        "field_not_scored": 1590,
+        "no_produced_value": 1229,
+        "no_typed_value": 2
+      },
+      "evidence_states": {
+        "evidence_grounded": 299,
+        "evidence_unchecked": 2669,
+        "evidence_unsupported": 212
+      },
+      "eligible_evidence_states": {
+        "evidence_grounded": 106,
+        "evidence_unchecked": 144,
+        "evidence_unsupported": 109
+      },
+      "eligible_rows_by_backend": {
+        "deterministic": 38,
+        "ocr": 13,
+        "ocr_preprocess": 17,
+        "ocr_qwen3_vl": 147,
+        "qwen3_vl": 144
+      },
+      "pipeline_failures": 0
+    },
+    "backends": [
+      "deterministic",
+      "ocr",
+      "ocr_preprocess",
+      "ocr_qwen3_vl",
+      "qwen3_vl"
+    ]
+  },
+  "code": {
+    "files": {
+      "app/calibration/schema.py": "848238b46611e8bb14c9f4726d0e5159bcbe56809c9ffe8da028d29b6735d7cd",
+      "app/calibration/experiment.py": "c58727836ed4cbb42848d51c8c36a7361819315a2eda841ea94a94ee8f3e3553",
+      "app/calibration/estimator.py": "5efe74295f53ca52405a1c6c947292c038ab89d6739869d3795673b9a40775c1",
+      "app/calibration/crossfit.py": "ee91ba185d05c0127e3334019a0050369b41812f24b5d50b888a0598e0c64a19",
+      "app/calibration/features.py": "4a0f35ee2571914f74408539a55bff5b0cafbd18011111d5a8d89092eddaf147",
+      "app/calibration/metrics.py": "93e8422b7698950cc3861b479ed989f02d8c7ae124c9de51fa98a339eca4e5f6",
+      "app/calibration/evaluation.py": "7e3bb14bef4948739f832562e43768e6da476bf181fbc9869bafdf7b386b3988",
+      "app/evaluation/serving_metadata.py": "b48ce29136dbc614bbfcf222234430f3861406ac69efc3e2b172d87bd91a5a92",
+      "app/routing/policy.py": "c7fee1ea55393a5a18e801a3366d603d26e9c4b75a6b5950a76fdbd68297a59e",
+      "configs/calibration/cord_field_calibration_v1.json": "42f51c84cd5eb4dc776702602d1d90d8c99bdc96099e5cc92014bc13f4c87b5f",
+      "scripts/make_cord_train_calibration_split.py": "d207b25e42b5bd1c76b57458fbc53cf2a17ee87737c187326a4fb1e7559b241a",
+      "scripts/build_cord_calibration_dataset.py": "e28e8ca8830ba5763e9c8b1a6ae7d59af30c8a59ba3a5e5e34f7514d02d33a97",
+      "scripts/fit_cord_calibration_model.py": "2a7e9f8ef0d329b4911ced422f7f0607e19861ea8f3799fe22bdcfb3cdb065ab",
+      "scripts/evaluate_cord_calibration.py": "fa336cfa36cbf69ebf3269194be335eeb3e5745e1f9fc2f382eac81a4c06b101"
+    },
+    "fingerprint": "7d5fd70bceed1bb5a812b2a2b3daacbc3b77e079702a8983a33377dc4477caf0",
+    "git": {
+      "commit": "7ff78fce803baf6cef26a7e69c7a713e58d2d66c",
+      "branch": "sprint7-model-test",
+      "dirty": true,
+      "reason": null
+    }
+  },
+  "config_fingerprint": "240e23d86c618e93bd24d62ffc08ee8a1bb702306da204dbf9a686ccd8519674"
+}

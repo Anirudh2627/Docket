@@ -129,8 +129,14 @@ Denoise and deskew are excluded from the default candidates because Sprint 6
 dev results showed they hurt. The engine records every candidate's signals,
 score, stages and preprocessing metadata in `page.preprocess`, and records
 the winner name and candidate duration. Ties keep the simpler, earlier
-variant. `ocr_preprocess` and `deterministic` evaluator backends enable
-candidate selection; the original `ocr` baseline leaves it off.
+variant. `ocr_preprocess`, `deterministic`, `ocr_smolvlm`, `ocr_qwen3_vl`
+and `fusion` evaluator backends enable candidate selection by default; the
+original `ocr` baseline leaves it off unless `--ocr-candidate-selection` is
+passed. When candidate selection chooses a processed page, the original-image
+OCR page is kept in `OcrDocument.original_pages` for comparison during
+fusion. `original_pages` is runtime-only and excluded from serialization
+(`exclude=True`), so saved OCR documents do not contain duplicate original
+OCR text.
 
 Runtime quality signals (`ocr_quality_signals`, `quality_score`):
 

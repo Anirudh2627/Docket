@@ -92,8 +92,8 @@ validate and serialize.
 
 - `needs_review` fields always get a `review` field decision, even with a high
   score.
-- `RoutingPolicy.require_evidence` (default `false`) gates acceptance on
-  `evidence_found=True`.
+- `RoutingPolicy.require_evidence` (default `true`) gates acceptance on
+  `evidence_found=True`; explicit baseline policies can opt out with `false`.
 - `mean_token_logprob` stays a raw generation signal, not a correctness
   probability. The existing reliability model is trained on `rule_based` SROIE
   calibration features and is **not calibrated for VLM outputs**, so the

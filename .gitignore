@@ -57,6 +57,18 @@ tmp/
 *.key
 credentials.json
 
+# Curated documentation visuals and frozen experiment plots are tracked deliberately
+!docs/assets/
+!docs/assets/*.png
+!reports/sprint8/validation/plots/*.png
+!reports/sprint8/eval/plots/*.png
+
+# Generated raw prediction rows and temporary dev reconstruction runs are not tracked
+/reports/sprint8/fit/predictions.jsonl
+/reports/sprint8/validation/predictions.jsonl
+/reports/sprint8/eval/predictions.jsonl
+/reports/sprint7/runs/reconstructed_dev_*/
+
 # OS / editor
 .DS_Store
 Thumbs.db

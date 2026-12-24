@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -30,6 +31,7 @@ from app.pipeline import PipelineConfig
 from app.routing.policy import RoutingPolicy, route
 from app.routing.scoring import view_from_document
 from app.validation.rules import validate_extraction
+from scripts.evaluate_cord import make_routing_policy
 
 BOX = BoundingBox(left=10.0, top=20.0, right=120.0, bottom=40.0)
 
@@ -100,6 +102,22 @@ def test_agree_with_evidence_is_eligible_for_validation():
     assert issues == []
 
 
+def test_value_comparison_exception_uses_string_fallback(monkeypatch):
+    def fail_comparison(*args, **kwargs):
+        raise ValueError("unexpected comparison value")
+
+    monkeypatch.setattr("app.extraction.fusion.values_match", fail_comparison)
+    fused, decision, _ = fuse_values(
+        "total",
+        money("10.00", oe(Decimal("10.00"))),
+        vlm_money("10.00"),
+        refs_for(["TOTAL 10.00"]),
+    )
+
+    assert fused.status is FieldStatus.EXTRACTED
+    assert decision.outcome == "agree"
+
+
 def test_disagreement_goes_to_review_and_preserves_both_values():
     refs = refs_for(["TOTAL 10.00", "TOTAL 20.00"])
     fused, decision, issues = fuse_values(
@@ -136,8 +154,10 @@ def test_vlm_only_value_found_in_ocr_is_still_unverified():
     )
     assert fused.status is FieldStatus.NEEDS_REVIEW
     assert fused.evidence is not None
+    assert fused.evidence.source_type == "vlm"
     assert fused.evidence.evidence_found is True
     assert fused.evidence.review_reason == "vlm_only_unverified"
+    assert decision.vlm_ocr_support is False
     assert any(i.code == IssueCodes.VLM_ONLY_UNVERIFIED for i in issues)
     assert decision.outcome == "vlm_only_unverified"
 
@@ -177,7 +197,7 @@ def test_both_missing_stays_missing_and_invalid_raw_is_preserved():
     assert decision2.outcome == "invalid"
 
 
-def _ocr_doc(lines: list[str]) -> OcrDocument:
+def _ocr_page(lines: list[str], candidate: str | None = None) -> OcrPage:
     ocr_lines: list[OcrLine] = []
     y = 20.0
     for text in lines:
@@ -194,13 +214,30 @@ def _ocr_doc(lines: list[str]) -> OcrDocument:
         ]
         ocr_lines.append(OcrLine(text=text, confidence=0.9, box=box, words=words))
         y += 34.0
-    page = OcrPage(page_number=0, width=800.0, height=1600.0, lines=ocr_lines)
+    preprocess = {"candidate": candidate} if candidate else {}
+    return OcrPage(
+        page_number=0,
+        width=800.0,
+        height=1600.0,
+        lines=ocr_lines,
+        preprocess=preprocess,
+    )
+
+
+def _ocr_doc(
+    lines: list[str], *, original_lines: list[str] | None = None
+) -> OcrDocument:
     return OcrDocument(
         document_id="file:page:test",
         source_uri="page.png",
         engine="stub",
         engine_version="0.0.0",
-        pages=[page],
+        pages=[_ocr_page(lines, "threshold" if original_lines is not None else None)],
+        original_pages=(
+            [_ocr_page(original_lines, "original")]
+            if original_lines is not None
+            else None
+        ),
     )
 
 
@@ -287,7 +324,9 @@ def test_fusion_extractor_conflict_goes_to_review(tmp_path: Path):
     lines = ["SHOP SDN BHD", "SUBTOTAL 37.70", "TAX 2.26", "TOTAL 39.96"]
     fake = FakeVlmExtractor(total=_vlm_field("45.00"))
     fusion = OcrVlmFusionExtractor(fake, config=FusionConfig())
-    out = fusion.extract(_ingested(tmp_path), _ocr_doc(lines))
+    out = fusion.extract(
+        _ingested(tmp_path), _ocr_doc(lines, original_lines=lines)
+    )
     doc = out.document
     assert doc.total.status is FieldStatus.NEEDS_REVIEW
     assert doc.total.value == Decimal("39.96")
@@ -304,6 +343,146 @@ def test_fusion_extractor_conflict_goes_to_review(tmp_path: Path):
     )
     assert routed.decision.value == "human_review"
     assert routed.fields["total"].decision == "review"
+
+
+def test_fusion_uses_supported_preprocessed_ocr_and_keeps_original_diagnostics(
+    tmp_path: Path,
+):
+    lines = ["TOTAL 39.96"]
+    original_lines = [
+        "TOTAL 39.96",
+        *[f"FILLER LINE {i}" for i in range(12)],
+        "ZZZ_ORIGINAL_ONLY_MARKER",
+    ]
+    fusion = OcrVlmFusionExtractor(
+        FakeVlmExtractor(total=_vlm_field("39.96"))
+    )
+
+    out = fusion.extract(
+        _ingested(tmp_path), _ocr_doc(lines, original_lines=original_lines)
+    )
+
+    assert out.document.total.status is FieldStatus.EXTRACTED
+    assert out.diagnostics["fusion"]["total"]["outcome"] == "agree"
+    assert out.diagnostics["ocr_candidates"]["total"][0]["raw"] == "39.96"
+    assert out.diagnostics["original_ocr_candidates"]["total"][0]["raw"] == "39.96"
+    comparison = out.diagnostics["ocr_preprocess_comparison"]["total"]
+    assert comparison["corroborated"] is True
+    assert out.document.metadata.extra["ocr_original_line_count"] == len(original_lines)
+    assert "original_ocr_lines" not in out.diagnostics
+    evidence = out.diagnostics["original_ocr_evidence"]["total"]
+    assert set(evidence) == {"locator", "confidence", "box"}
+    assert evidence["locator"] == "p0:l0"
+    assert evidence["confidence"] == 0.9
+    assert evidence["box"] is not None
+    assert "ZZZ_ORIGINAL_ONLY_MARKER" not in json.dumps(out.diagnostics)
+
+
+def test_fusion_empty_original_ocr_does_not_support_vlm_only_value(tmp_path: Path):
+    fusion = OcrVlmFusionExtractor(
+        FakeVlmExtractor(total=_vlm_field("39.96"))
+    )
+
+    out = fusion.extract(
+        _ingested(tmp_path), _ocr_doc([], original_lines=[])
+    )
+
+    assert out.document.total.status is FieldStatus.NEEDS_REVIEW
+    assert out.document.total.evidence is not None
+    assert out.document.total.evidence.evidence_found is False
+    assert out.diagnostics["fusion"]["total"]["outcome"] == "vlm_only_unsupported"
+    assert out.diagnostics["fusion"]["total"]["vlm_ocr_support"] is False
+
+
+def test_fusion_does_not_trust_incorrect_preprocessed_ocr_candidate(tmp_path: Path):
+    original_lines = ["TOTAL 39.96"]
+    candidate_lines = ["TOTAL 99.00"]
+    fusion = OcrVlmFusionExtractor(
+        FakeVlmExtractor(total=_vlm_field("99.00"))
+    )
+
+    out = fusion.extract(
+        _ingested(tmp_path),
+        _ocr_doc(candidate_lines, original_lines=original_lines),
+    )
+
+    assert out.document.total.status is FieldStatus.NEEDS_REVIEW
+    assert out.document.total.value == Decimal("99.00")
+    assert out.document.total.evidence is not None
+    assert out.document.total.evidence.review_reason == "preprocessed_ocr_unconfirmed"
+    assert IssueCodes.OCR_PREPROCESS_UNCONFIRMED in {
+        issue.code for issue in out.document.validation_issues
+    }
+    alternatives = {
+        (item["source"], item["value"])
+        for item in out.document.total.evidence.alternatives
+    }
+    assert ("ocr_preprocessed", "99.00") in alternatives
+    assert ("ocr_original", "39.96") in alternatives
+    assert out.diagnostics["fusion"]["total"]["outcome"] == "preprocessed_ocr_unconfirmed"
+    routed = route(
+        view_from_document(validate_extraction(out.document), None),
+        make_routing_policy(),
+    )
+    assert routed.decision.value == "human_review"
+
+
+def test_fusion_preserves_ambiguous_ocr_reason_when_preprocess_unconfirmed(
+    tmp_path: Path,
+):
+    candidate_lines = ["TOTAL 12,34"]
+    original_lines = ["TOTAL 39.96"]
+    fusion = OcrVlmFusionExtractor(
+        FakeVlmExtractor(total=missing_vlm())
+    )
+
+    out = fusion.extract(
+        _ingested(tmp_path),
+        _ocr_doc(candidate_lines, original_lines=original_lines),
+    )
+
+    assert out.document.total.status is FieldStatus.NEEDS_REVIEW
+    assert out.document.total.value == Decimal("12.34")
+    assert out.document.total.evidence is not None
+    assert out.document.total.evidence.review_reason == "ambiguous_amount"
+    issue_codes = {issue.code for issue in out.document.validation_issues}
+    assert IssueCodes.AMBIGUOUS_AMOUNT in issue_codes
+    assert IssueCodes.OCR_PREPROCESS_UNCONFIRMED in issue_codes
+    decision = out.diagnostics["fusion"]["total"]
+    assert decision["outcome"] == "ocr_only_ambiguous"
+    assert decision["reason"] == "ambiguous_amount"
+    routed = route(
+        view_from_document(validate_extraction(out.document), None),
+        make_routing_policy(),
+    )
+    assert routed.decision.value == "human_review"
+
+
+def test_fusion_original_ocr_comparison_exception_uses_string_fallback(
+    tmp_path: Path, monkeypatch
+):
+    original_lines = ["TOTAL 39.96"]
+    candidate_lines = ["TOTAL 99.00"]
+    fusion = OcrVlmFusionExtractor(
+        FakeVlmExtractor(total=_vlm_field("99.00"))
+    )
+
+    def fail_comparison(*args, **kwargs):
+        raise ValueError("unexpected comparison value")
+
+    monkeypatch.setattr("app.extraction.fusion.values_match", fail_comparison)
+    out = fusion.extract(
+        _ingested(tmp_path),
+        _ocr_doc(candidate_lines, original_lines=original_lines),
+    )
+
+    assert out.document.total.status is FieldStatus.NEEDS_REVIEW
+    assert out.document.total.evidence is not None
+    assert out.document.total.evidence.review_reason == "preprocessed_ocr_unconfirmed"
+    assert IssueCodes.OCR_PREPROCESS_UNCONFIRMED in {
+        issue.code for issue in out.document.validation_issues
+    }
+    assert out.diagnostics["fusion"]["total"]["outcome"] == "preprocessed_ocr_unconfirmed"
 
 
 def test_fusion_extractor_vlm_only_value_routes_to_review(tmp_path: Path):

@@ -86,6 +86,10 @@ class OcrDocument(BaseModel):
     engine: str
     engine_version: str | None = None
     pages: list[OcrPage] = Field(default_factory=list)
+    #: Original-image OCR retained when runtime candidate selection chooses a
+    #: processed variant for comparison. Runtime-only: excluded from
+    #: serialization, so saved OCR documents do not contain duplicate text.
+    original_pages: list[OcrPage] | None = Field(default=None, exclude=True)
     duration_ms: float | None = Field(default=None, ge=0)
     #: Engine config actually used (lang, psm, ...) — part of the experiment
     #: record. Never contains document text.
@@ -234,6 +238,12 @@ class OcrEngine(ABC):
     def describe(self) -> dict[str, Any]:
         return {"engine": self.name}
 
+    def ocr_page_with_original(
+        self, image: Any, page_number: int
+    ) -> tuple[OcrPage, OcrPage | None]:
+        """Return selected OCR and, when available, OCR from the original image."""
+        return self.ocr_page(image, page_number), None
+
 
 def run_ocr(
     engine: OcrEngine,
@@ -251,9 +261,18 @@ def run_ocr(
 
     t0 = time.perf_counter()
     pages: list[OcrPage] = []
+    original_pages: list[OcrPage | None] = []
     for page_number, img_path in enumerate(page_image_paths):
         with Image.open(img_path) as im:
-            pages.append(engine.ocr_page(im.convert("RGB"), page_number))
+            page, original_page = engine.ocr_page_with_original(
+                im.convert("RGB"), page_number
+            )
+            pages.append(page)
+            original_pages.append(original_page)
+    if any(page is not None for page in original_pages) and any(
+        page is None for page in original_pages
+    ):
+        raise RuntimeError("OCR engine returned original OCR for only some pages")
     duration_ms = (time.perf_counter() - t0) * 1000
     description = engine.describe()
     return OcrDocument(
@@ -262,6 +281,11 @@ def run_ocr(
         engine=description.get("engine", engine.name),
         engine_version=description.get("engine_version"),
         pages=pages,
+        original_pages=(
+            [page for page in original_pages if page is not None]
+            if any(page is not None for page in original_pages)
+            else None
+        ),
         duration_ms=duration_ms,
         engine_config=description.get("engine_config", {}),
     )

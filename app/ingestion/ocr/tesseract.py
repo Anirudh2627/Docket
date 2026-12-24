@@ -190,16 +190,25 @@ class TesseractOcrEngine(OcrEngine):
         return page, signals
 
     def ocr_page(self, image: Any, page_number: int) -> OcrPage:
+        page, _original = self.ocr_page_with_original(image, page_number)
+        return page
+
+    def ocr_page_with_original(
+        self, image: Any, page_number: int
+    ) -> tuple[OcrPage, OcrPage | None]:
         cfg = self.config
         t0 = time.perf_counter()
         if cfg.candidate_selection:
             candidates: list[dict[str, Any]] = []
             best: tuple[float, int, OcrPage] | None = None
+            original_page: OcrPage | None = None
             for index, variant in enumerate(DEFAULT_CANDIDATES):
                 variant_image, meta = preprocess_image(image, variant.config)
                 page, signals = self._run_variant(variant_image, page_number, meta)
                 meta["candidate"] = variant.name
                 page.preprocess["candidate"] = variant.name
+                if variant.name == "original":
+                    original_page = page
                 score = float(signals["quality_score"])
                 candidates.append(
                     {
@@ -227,7 +236,9 @@ class TesseractOcrEngine(OcrEngine):
             selected.preprocess["candidate_duration_ms"] = round(
                 (time.perf_counter() - t0) * 1000, 2
             )
-            return selected
+            if original_page is None:
+                raise RuntimeError("OCR candidate set did not include original input")
+            return selected, original_page
 
         if cfg.preprocess_stages:
             variant_image, meta = preprocess_image(
@@ -248,7 +259,7 @@ class TesseractOcrEngine(OcrEngine):
         page.preprocess["candidate_duration_ms"] = round(
             (time.perf_counter() - t0) * 1000, 2
         )
-        return page
+        return page, None
 
     @staticmethod
     def _page_from_tsv(

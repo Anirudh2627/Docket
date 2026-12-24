@@ -89,11 +89,11 @@ checks and tests around how candidates reach it:
   fields are not promoted and baseline evidence-gated routing sends them to
   review. This lowers coverage honestly.
 - **Routing:** the evaluator's policy keeps `require_evidence=True` and lists
-  `ocr_vlm_conflict`, `vlm_only_unverified`, `evidence_not_found`,
-  `ambiguous_amount`, `ambiguous_date` and `arithmetic_unverified` as blocking
-  warnings. Heuristic scores are risk-ordering signals, not calibrated
-  probabilities, and syntactically valid VLM JSON is not enough for
-  auto-approval.
+  `ocr_vlm_conflict`, `ocr_preprocess_unconfirmed`, `vlm_only_unverified`,
+  `evidence_not_found`, `ambiguous_amount`, `ambiguous_date` and
+  `arithmetic_unverified` as blocking warnings. Heuristic scores are
+  risk-ordering signals, not calibrated probabilities, and syntactically
+  valid VLM JSON is not enough for auto-approval.
 
 Dev evidence (24 docs, CPU): see `reports/sprint7/README.md`. The three OCR
 runs accepted 3-4 fields at precision 1.000 and auto-approved 1-2 documents

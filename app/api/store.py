@@ -45,10 +45,17 @@ CREATE TABLE IF NOT EXISTS reviews (
     corrected_value TEXT,
     reviewer TEXT NOT NULL,
     comment TEXT,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    extraction_version TEXT,          -- documents.job_id reviewed (legacy: NULL)
+    reviewed_state TEXT               -- exact reviewed field state JSON
 );
 CREATE INDEX IF NOT EXISTS idx_reviews_doc ON reviews(document_id);
 """
+
+_REVIEW_ADDED_COLUMNS = {
+    "extraction_version": "TEXT",
+    "reviewed_state": "TEXT",
+}
 
 
 def _now() -> str:
@@ -61,6 +68,14 @@ class JobStore:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as conn:
             conn.executescript(SCHEMA)
+            existing = {
+                row["name"] for row in conn.execute("PRAGMA table_info(reviews)")
+            }
+            for column, sql_type in _REVIEW_ADDED_COLUMNS.items():
+                if column not in existing:
+                    conn.execute(
+                        f"ALTER TABLE reviews ADD COLUMN {column} {sql_type}"
+                    )
 
     def _conn(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=30)
@@ -174,12 +189,15 @@ class JobStore:
             conn.executemany(
                 "INSERT INTO reviews (document_id, field, action, original_status,"
                 " original_value, original_raw, corrected_value, reviewer, comment,"
-                " created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                " created_at, extraction_version, reviewed_state)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 [
                     (
                         e.document_id, e.field, e.action, e.original_status,
                         e.original_value, e.original_raw, e.corrected_value,
                         e.reviewer, e.comment, e.created_at,
+                        getattr(e, "extraction_version", None),
+                        getattr(e, "reviewed_state", None),
                     )
                     for e in entries
                 ],
@@ -196,3 +214,24 @@ class JobStore:
         with self._conn() as conn:
             rows = conn.execute("SELECT DISTINCT document_id FROM reviews").fetchall()
         return {r["document_id"] for r in rows}
+
+    def reviews_for_extraction(
+        self, document_id: str, extraction_version: str
+    ) -> list[dict[str, Any]]:
+        """Reviews bound to one extraction run (authoritative candidates)."""
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT * FROM reviews WHERE document_id=? AND extraction_version=?"
+                " ORDER BY id",
+                (document_id, extraction_version),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def reviewed_fields(self, document_id: str) -> set[str]:
+        """Fields with any persisted review row (audit view, not routing)."""
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT field FROM reviews WHERE document_id=?",
+                (document_id,),
+            ).fetchall()
+        return {r["field"] for r in rows}

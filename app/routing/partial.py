@@ -236,6 +236,7 @@ def risk_coverage(
             required_fields=policy.required_fields,
             approval_fields=policy.approval_fields,
             max_retries=policy.max_retries,
+            require_evidence=policy.require_evidence,
         )
         metrics = automation_metrics(
             route_scored(records, sweep, model),

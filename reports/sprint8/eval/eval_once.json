@@ -1,0 +1,12 @@
+{
+  "code_fingerprint": "7d5fd70bceed1bb5a812b2a2b3daacbc3b77e079702a8983a33377dc4477caf0",
+  "config_fingerprint": "240e23d86c618e93bd24d62ffc08ee8a1bb702306da204dbf9a686ccd8519674",
+  "created_at_utc": "2026-12-24T14:53:25+00:00",
+  "dataset_sha256": "37cecdf9aa352ce5676ada488b14e3671499765e75464f88571c662a9ebbd76d",
+  "eval_metrics_sha256": "d13db2a777bbf2eb2732f9e1a18424b18685e72688fbafdf8b58fd2acc55a31b",
+  "eval_predictions_sha256": "c24613a544ecc7813667b0486d29c41c7071e713f54494e099c86cce378a5656",
+  "partition": "eval",
+  "record_version": "docket-cord-calibration-eval-once/1.0",
+  "validation_freeze": "reports/sprint8/validation/validation_freeze.json",
+  "validation_freeze_sha256": "9829cc343e484cd974cdd0a89a169edb14fb95311077a3fde3f8e7929af8510c"
+}
