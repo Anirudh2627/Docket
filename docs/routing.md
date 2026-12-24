@@ -124,9 +124,11 @@ Evidence quality is now a routing input. Rules added to `app/routing/policy.py`:
   audit) always gets field decision `review`, whatever its score is. A value
   is not accepted because JSON parsed, because the model sounded confident,
   or because the type check passed.
-- `RoutingPolicy.require_evidence` (default `false`, so recorded baselines
-  keep their behaviour) makes `evidence_found=True` a gate for acceptance.
-  Values with `evidence_found=false` or `null` (not checked) go to review.
+- `RoutingPolicy.require_evidence` (default `true`) makes grounded evidence
+  (`evidence_found=True`) a gate for acceptance. Values with
+  `evidence_found=false` or `null` (not checked) go to review. Explicit
+  baseline policies can set `require_evidence=False` to keep the legacy
+  status-only behaviour.
 - Error-severity validation issues still block the whole document as before.
 
 What is NOT claimed:

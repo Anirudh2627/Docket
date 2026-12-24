@@ -117,12 +117,14 @@ def main(argv: list[str] | None = None) -> int:
         required_fields=mandatory,
         approval_fields=gates,
         honor_validation_gates=False,
+        require_evidence=False,
     )
     accept_validated = RoutingPolicy(
         field_thresholds={"default": 0.5},
         required_fields=mandatory,
         approval_fields=gates,
         honor_validation_gates=True,
+        require_evidence=False,
     )
 
     def evaluate(name: str, pol: RoutingPolicy, m: ReliabilityModel | None):

@@ -106,11 +106,13 @@ def main(argv: list[str] | None = None) -> int:
         field_thresholds={"default": 0.5},  # ignored without scores; status rule applies
         required_fields=scored_policy.required_fields,
         honor_validation_gates=True,
+        require_evidence=False,
     )
     baseline_all = RoutingPolicy(
         field_thresholds={"default": 0.0},  # threshold 0 == accept everything produced
         required_fields=(),
         honor_validation_gates=False,
+        require_evidence=False,
     )
 
     comparisons = {
@@ -139,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
             field_thresholds={"default": t},
             required_fields=scored_policy.required_fields,
             honor_validation_gates=True,
+            require_evidence=scored_policy.require_evidence,
         )
         summary = summarize(run_policy(records, p, model))
         sweep_rows.append(

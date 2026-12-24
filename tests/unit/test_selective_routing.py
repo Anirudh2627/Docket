@@ -46,7 +46,13 @@ def make_entry(doc_id, fields):
 
 
 def test_threshold_boundary_approves_exactly_at_threshold():
-    view = DocumentView(fields={"total": FieldView(status="extracted", score=0.6, has_value=True)})
+    view = DocumentView(
+        fields={
+            "total": FieldView(
+                status="extracted", score=0.6, has_value=True, evidence_found=True
+            )
+        }
+    )
     policy = RoutingPolicy(field_thresholds={"default": 0.6}, required_fields=("total",),
                            approval_fields=("total",))
     result = route(view, policy)
@@ -56,7 +62,11 @@ def test_threshold_boundary_approves_exactly_at_threshold():
 
 def test_threshold_just_below_goes_to_review():
     view = DocumentView(
-        fields={"total": FieldView(status="extracted", score=0.5999, has_value=True)}
+        fields={
+            "total": FieldView(
+                status="extracted", score=0.5999, has_value=True, evidence_found=True
+            )
+        }
     )
     policy = RoutingPolicy(field_thresholds={"default": 0.6}, required_fields=("total",),
                            approval_fields=("total",))

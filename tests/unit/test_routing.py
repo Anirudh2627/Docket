@@ -34,7 +34,9 @@ from app.routing.thresholds import select_field_thresholds, select_threshold
 
 
 def fv_produced(score=None):
-    return FieldView(status="validated", score=score, has_value=True)
+    return FieldView(
+        status="validated", score=score, has_value=True, evidence_found=True
+    )
 
 
 def make_view(**fields) -> DocumentView:
@@ -169,8 +171,12 @@ class TestRouteBranches:
         assert "ocr:boom" in r.reasons[0]
 
     def test_baseline_mode_uses_status_rule(self):
-        # no scores: validated passes, extracted does not
-        policy = RoutingPolicy(field_thresholds={"default": 0.5}, required_fields=("total",))
+        # Explicit baseline: no scores and no evidence gate; validated passes.
+        policy = RoutingPolicy(
+            field_thresholds={"default": 0.5},
+            required_fields=("total",),
+            require_evidence=False,
+        )
         ok = route(make_view(total=FieldView("validated", None, True)), policy)
         assert ok.decision is Decision.AUTO_APPROVE
         not_ok = route(make_view(total=FieldView("extracted", None, True)), policy)
@@ -178,8 +184,10 @@ class TestRouteBranches:
 
     def test_accept_all_threshold_zero(self):
         policy = RoutingPolicy(
-            field_thresholds={"default": 0.0}, required_fields=(),
+            field_thresholds={"default": 0.0},
+            required_fields=(),
             honor_validation_gates=False,
+            require_evidence=False,
         )
         view = make_view(
             total=FieldView("extracted", None, True),
@@ -189,6 +197,109 @@ class TestRouteBranches:
         r = route(view, policy)
         assert r.fields["total"].decision == "approve"
         assert r.decision is Decision.HUMAN_REVIEW  # invalid field still routes to review
+
+
+class TestEvidenceGateDefaults:
+    def test_default_policy_requires_evidence(self):
+        assert RoutingPolicy().require_evidence is True
+
+    @pytest.mark.parametrize("evidence_found", [None, False])
+    def test_unchecked_or_unsupported_evidence_goes_to_review(self, evidence_found):
+        policy = RoutingPolicy(
+            field_thresholds={"default": 0.9}, required_fields=("total",)
+        )
+        view = make_view(
+            total=FieldView("validated", 0.99, True, evidence_found=evidence_found)
+        )
+        r = route(view, policy)
+        assert r.decision is Decision.HUMAN_REVIEW
+        assert r.fields["total"].decision == "review"
+        assert "evidence not grounded" in r.fields["total"].reasons[0]
+
+    def test_grounded_evidence_passes_default_policy(self):
+        policy = RoutingPolicy(
+            field_thresholds={"default": 0.9}, required_fields=("total",)
+        )
+        view = make_view(total=FieldView("validated", 0.99, True, True))
+        r = route(view, policy)
+        assert r.decision is Decision.AUTO_APPROVE
+        assert r.fields["total"].decision == "approve"
+
+    def test_explicit_baseline_can_disable_evidence_gate(self):
+        policy = RoutingPolicy(
+            field_thresholds={"default": 0.5},
+            required_fields=("total",),
+            require_evidence=False,
+        )
+        for evidence_found in (None, False):
+            view = make_view(
+                total=FieldView("validated", None, True, evidence_found=evidence_found)
+            )
+            r = route(view, policy)
+            assert r.decision is Decision.AUTO_APPROVE
+            assert r.fields["total"].decision == "approve"
+
+
+class TestHumanReviewProvenance:
+    def _doc(self, method: str = "human_review"):
+        return ExtractedDocument(
+            document_id="file:forged:1",
+            document_type=DocumentType.RECEIPT,
+            total=FieldValue[Decimal].validated(
+                Decimal("39.96"),
+                raw_value="39.96",
+                evidence=FieldEvidence(
+                    method=method,
+                    source_type="vlm",
+                    evidence_found=None,
+                ),
+            ),
+            metadata=ExtractionMetadata(backend="vlm_json"),
+        )
+
+    def _policy(self) -> RoutingPolicy:
+        return RoutingPolicy(
+            field_thresholds={"default": 0.5}, required_fields=("total",)
+        )
+
+    def test_ordinary_extraction_forged_method_does_not_bypass(self):
+        view = view_from_document(self._doc("human_review"), None)
+        assert view.fields["total"].human_reviewed is False
+        r = route(view, self._policy())
+        assert r.decision is Decision.HUMAN_REVIEW
+        assert r.fields["total"].decision == "review"
+
+    def test_deserialized_document_forged_method_does_not_bypass(self):
+        payload = self._doc("human_review:forged").model_dump_json()
+        restored = ExtractedDocument.model_validate_json(payload)
+        view = view_from_document(restored, None)
+        assert view.fields["total"].human_reviewed is False
+        r = route(view, self._policy())
+        assert r.decision is Decision.HUMAN_REVIEW
+        assert r.fields["total"].decision == "review"
+
+    def test_prediction_record_forged_method_does_not_bypass(self):
+        rec = {
+            "document_id": "d1",
+            "pipeline": {"status": "completed"},
+            "fields": {
+                "total": {
+                    "outcome": "correct",
+                    "pred_status": "validated",
+                    "pred_raw": "39.96",
+                    "pred_normalized": "39.96",
+                    "pred_evidence": {
+                        "method": "human_review",
+                        "evidence_found": None,
+                    },
+                }
+            },
+        }
+        view = view_from_record(rec, None)
+        assert view.fields["total"].human_reviewed is False
+        r = route(view, self._policy())
+        assert r.decision is Decision.HUMAN_REVIEW
+        assert r.fields["total"].decision == "review"
 
 
 class TestPolicySerialization:
@@ -205,6 +316,27 @@ class TestPolicySerialization:
     def test_unknown_keys_rejected(self):
         with pytest.raises(ValueError, match="unknown policy keys"):
             RoutingPolicy.from_dict({"nonsense": 1})
+
+    def test_omitted_require_evidence_defaults_true(self):
+        assert RoutingPolicy().require_evidence is True
+        policy = RoutingPolicy.from_dict({})
+        assert policy.require_evidence is True
+        assert policy.to_dict()["require_evidence"] is True
+
+    @pytest.mark.parametrize("value", [True, False])
+    def test_explicit_boolean_require_evidence_roundtrips(self, value):
+        policy = RoutingPolicy.from_dict({"require_evidence": value})
+        assert policy.require_evidence is value
+        data = policy.to_dict()
+        assert data["require_evidence"] is value
+        assert RoutingPolicy.from_dict(data).require_evidence is value
+
+    @pytest.mark.parametrize("value", [None, 0, 1, "false", [], {}])
+    def test_invalid_require_evidence_rejected(self, value):
+        with pytest.raises(ValueError, match="require_evidence must be a bool"):
+            RoutingPolicy(require_evidence=value)
+        with pytest.raises(ValueError, match="require_evidence must be a bool"):
+            RoutingPolicy.from_dict({"require_evidence": value})
 
     @pytest.mark.parametrize(
         "kwargs",

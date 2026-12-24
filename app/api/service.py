@@ -13,6 +13,7 @@ import re
 import threading
 import time
 import uuid
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -21,7 +22,12 @@ from app.api.store import JobStore
 from app.calibration.estimator import ReliabilityModel
 from app.common.contracts import ExtractedDocument
 from app.pipeline import PipelineConfig, PipelineStatus, process_document
-from app.review.core import ReviewError, apply_reviews
+from app.review.core import (
+    ReviewEntry,
+    ReviewError,
+    apply_reviews,
+    authoritative_reviewed_fields,
+)
 from app.routing.policy import RoutingPolicy, route
 from app.routing.scoring import view_from_document
 
@@ -47,7 +53,7 @@ class ServiceConfig:
     work_dir: Path
     max_upload_bytes: int = MAX_UPLOAD_BYTES_DEFAULT
     pipeline: PipelineConfig | None = None       # default: tesseract + rule_based
-    policy: RoutingPolicy | None = None           # None -> accept_validated baseline
+    policy: RoutingPolicy | None = None           # None -> strict runtime policy
     model_path: Path | None = None                # reliability model for scored routing
     save_ocr: bool = True
 
@@ -169,12 +175,24 @@ class DocketService:
         log.info("job %s completed -> %s (%s)", job_id, doc.document_id, routing["decision"])
         return self.store.get_job(job_id)
 
-    def route_document(self, doc: ExtractedDocument) -> dict[str, Any]:
+    def route_document(
+        self,
+        doc: ExtractedDocument,
+        *,
+        extraction_version: str | None = None,
+        reviews: Iterable[ReviewEntry | Mapping[str, Any]] = (),
+    ) -> dict[str, Any]:
         policy = self.config.policy or RoutingPolicy(
-            field_thresholds={"default": 0.5},  # baseline: status rule (scores absent)
+            field_thresholds={"default": 0.5},  # status rule when no model is set
             required_fields=("total",),
+            require_evidence=True,
         )
-        view = view_from_document(doc, self._model)
+        reviewed_fields = authoritative_reviewed_fields(
+            doc, reviews, extraction_version=extraction_version
+        )
+        view = view_from_document(
+            doc, self._model, human_reviewed_fields=reviewed_fields
+        )
         return route(view, policy).to_dict()
 
     # -- reads -----------------------------------------------------------------
@@ -227,14 +245,25 @@ class DocketService:
         if not decisions:
             raise ServiceError("no decisions submitted")
         doc = ExtractedDocument.model_validate_json(row["extraction_json"])
+        extraction_version = row["job_id"]
         try:
-            updated, entries = apply_reviews(doc, decisions, reviewer=reviewer)
+            updated, entries = apply_reviews(
+                doc,
+                decisions,
+                reviewer=reviewer,
+                extraction_version=extraction_version,
+            )
         except ReviewError as e:
             raise ServiceError(str(e), status_hint=422) from e
         self.store.update_extraction(document_id, updated.model_dump_json())
         self.store.add_reviews(entries)
-        # re-route the reviewed document so the queue reflects reality
-        routing = self.route_document(updated)
+        # only reviews bound to this extraction and exact field state count
+        reviews = self.store.reviews_for_extraction(document_id, extraction_version)
+        routing = self.route_document(
+            updated,
+            extraction_version=extraction_version,
+            reviews=reviews,
+        )
         self.store.save_document(
             document_id, row["job_id"], updated.model_dump_json(), routing, row["ocr_json"]
         )

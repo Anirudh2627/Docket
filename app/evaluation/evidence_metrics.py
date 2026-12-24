@@ -225,6 +225,47 @@ def _risk_tier(f: FieldEval) -> int:
     return 5
 
 
+def _evidence_order_token(evidence_found: bool | None) -> str:
+    if evidence_found is True:
+        return "true"
+    if evidence_found is False:
+        return "false"
+    return "none"
+
+
+def _serving_order_key(item: tuple[str, FieldEval]) -> tuple[Any, ...]:
+    """Canonical serving-time key; never reads ground-truth fields."""
+    document_id, f = item
+    return (
+        _risk_tier(f),
+        f.field,
+        document_id,
+        f.pred_status or "",
+        _evidence_order_token(f.evidence_found),
+        f.source_type or "",
+        tuple(sorted(f.issue_codes)),
+        f.accepted,
+        f.routing_decision or "",
+    )
+
+
+def _ordered_produced(docs: list[DocEval]) -> list[tuple[str, FieldEval]]:
+    """Produced fields in deterministic serving-time order.
+
+    Selection and ordering use only serving-time information and stable
+    identifiers, never ground-truth fields such as outcome or gt_present.
+    Two records with the same serving-time key are indistinguishable for
+    ordering, so their relative order is semantically irrelevant.
+    """
+    produced = [
+        (d.document_id, f)
+        for d in docs
+        for f in d.fields.values()
+        if f.pred_has_value
+    ]
+    return sorted(produced, key=_serving_order_key)
+
+
 def risk_coverage_curve(docs: list[DocEval]) -> dict[str, Any]:
     """Cumulative risk as fields are accepted from safest to riskiest tier.
 
@@ -232,11 +273,11 @@ def risk_coverage_curve(docs: list[DocEval]) -> dict[str, Any]:
     fields (incorrect or false-positive outcomes). The ordering is a
     documented heuristic over serving-time signals, not a calibrated score.
     """
-    produced = _produced(docs)
-    ordered = sorted(produced, key=lambda f: (_risk_tier(f), f.field, f.outcome))
+    ordered = _ordered_produced(docs)
+    produced_fields = len(ordered)
     points: list[dict[str, Any]] = []
     accepted = errors = 0
-    for f in ordered:
+    for _document_id, f in ordered:
         accepted += 1
         if f.outcome in ("incorrect", "false_positive"):
             errors += 1
@@ -244,7 +285,7 @@ def risk_coverage_curve(docs: list[DocEval]) -> dict[str, Any]:
             {
                 "tier": _risk_tier(f),
                 "accepted_fields": accepted,
-                "coverage": _rate(accepted, len(produced)),
+                "coverage": _rate(accepted, produced_fields),
                 "risk": _rate(errors, accepted),
             }
         )
@@ -257,7 +298,7 @@ def risk_coverage_curve(docs: list[DocEval]) -> dict[str, Any]:
             collapsed[-1] = p
     return {
         "points": collapsed,
-        "produced_fields": len(produced),
+        "produced_fields": produced_fields,
         "ordering": (
             "validated+grounded+no issues < extracted+grounded+no issues < "
             "grounded+field issues < unchecked/unsupported evidence < needs_review"

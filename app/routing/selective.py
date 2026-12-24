@@ -236,6 +236,7 @@ def risk_coverage_curve(
             field_thresholds={"default": t},
             required_fields=base_policy.required_fields,
             approval_fields=base_policy.approval_fields,
+            require_evidence=base_policy.require_evidence,
         )
         metrics = routing_metrics(route_scored(records, policy, model))
         rows.append(

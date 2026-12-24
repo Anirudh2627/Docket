@@ -52,16 +52,19 @@ job and are reused. Without `DOCKET_VLM_ALLOW_DOWNLOAD=1` the backend uses
 cached weights only and fails clearly when they are missing; OCR-only
 backends never load or download a model. Unset `DOCKET_EXTRACTOR` to return
 to `rule_based`; extraction backends share ingestion, validation, reliability
-scoring and routing unchanged. Qwen3-VL-2B needs manual installation and is
-not verified on Intel XPU yet (see `docs/sprint7.md`).
+scoring and routing unchanged. Qwen3-VL-2B needs manual installation; see
+`docs/sprint7.md` for setup. The Sprint 8 calibration experiment ran it on an
+Intel Arc XPU (see `reports/sprint8/calibration_experiment.md`).
 
 `vlm_ocr_assisted` runs OCR first, passes only field-relevant OCR lines plus
 the image to the VLM, verifies each value's evidence against the real OCR
 text, and marks unsupported or conflicting values `needs_review`. Each field
 carries `evidence.source_type` (`ocr`, `vlm` or `ocr_assisted_vlm`) and
-`evidence.evidence_found` (`true`, `false` or `null` when not checked). To
-make the router reject ungrounded values, set `"require_evidence": true` in
-the routing policy file; `needs_review` values always route to human review.
+`evidence.evidence_found` (`true`, `false` or `null` when not checked). The
+runtime router requires grounded evidence by default (`require_evidence=true`).
+An explicitly configured baseline policy can set `"require_evidence": false`
+to replay the old status-only rule; `needs_review` values always route to
+human review.
 
 ## Endpoints
 
@@ -88,6 +91,10 @@ A real transcript of the full cycle (including rejections) is committed in
 - Every decision appends an immutable audit row: original status/value/raw,
   correction, reviewer, comment, timestamp. Model prediction and reviewer
   correction are stored and displayed as separate things, forever.
+- Each review is bound to the extraction run (`documents.job_id`) and the exact
+  reviewed field state. Reprocessing creates a new run, so old reviews stay in
+  the audit history but do not authorize the new extraction. Legacy review
+  rows without version metadata never authorize routing.
 - After a review the document is re-routed; the queue reflects reality.
 
 ## Security & privacy (as implemented, not aspirational)

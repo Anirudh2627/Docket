@@ -260,6 +260,11 @@ class RuleBasedExtractor(ExtractionBackend):
                     "ocr_engine": ocr.engine,
                     "ocr_engine_version": ocr.engine_version,
                     "ocr_line_count": ocr.line_count,
+                    # Runtime-selected OCR candidate per page (serving metadata;
+                    # no extraction decision depends on it).
+                    "ocr_selected_candidates": [
+                        page.preprocess.get("candidate") for page in ocr.pages
+                    ],
                     "page_count": ingested.page_count,
                     "money_policy": {
                         "decimal_separator": cfg.money_policy.decimal_separator,

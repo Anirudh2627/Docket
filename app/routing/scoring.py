@@ -7,6 +7,7 @@ they do).
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from typing import Any
 
 from app.calibration.estimator import ReliabilityModel
@@ -25,10 +26,17 @@ def view_from_document(
     doc: ExtractedDocument,
     model: ReliabilityModel | None = None,
     *,
+    human_reviewed_fields: Collection[str] = (),
     pipeline_failed: bool = False,
     failure_reason: str | None = None,
 ) -> DocumentView:
-    """Serving path: features straight off a validated ExtractedDocument."""
+    """Serving path: features straight off a validated ExtractedDocument.
+
+    ``human_reviewed_fields`` must come from an authoritative review record
+    (for example the service review table), never from free-text evidence
+    metadata inside the document.
+    """
+    reviewed_fields = frozenset(human_reviewed_fields)
     doc_codes = [i.code for i in doc.validation_issues]
     error_codes = [
         i.code for i in doc.validation_issues if i.severity is IssueSeverity.ERROR
@@ -56,12 +64,14 @@ def view_from_document(
                 raw_len=len(fv.raw_value or ""),
             )
             score = _score(model, feats)
-        evidence_found = fv.evidence.evidence_found if fv.evidence else None
+        evidence = fv.evidence
+        evidence_found = evidence.evidence_found if evidence else None
         fields[name] = FieldView(
             status=status,
             score=score,
             has_value=has_value,
             evidence_found=evidence_found,
+            human_reviewed=name in reviewed_fields,
         )
     return DocumentView(
         fields=fields,
@@ -89,22 +99,26 @@ def view_from_record(
             status == "needs_review" and f.get("pred_normalized") is not None
         )
         score = None
+        pred_evidence = f.get("pred_evidence") or {}
         if has_value:
             feats = build_features(
                 name,
                 pred_status=status,
-                ocr_confidence=(f.get("pred_evidence") or {}).get("ocr_confidence"),
+                ocr_confidence=pred_evidence.get("ocr_confidence"),
                 field_issue_codes=f.get("field_issue_codes") or [],
                 doc_issue_codes=doc_codes,
                 raw_len=len(f.get("pred_raw") or ""),
             )
             score = _score(model, feats)
-        evidence_found = (f.get("pred_evidence") or {}).get("evidence_found")
+        evidence_found = pred_evidence.get("evidence_found")
         fields[name] = FieldView(
             status=status,
             score=score,
             has_value=has_value,
             evidence_found=evidence_found,
+            # Prediction records are untrusted for review state; only the
+            # server-side review workflow can establish human review.
+            human_reviewed=False,
         )
 
     failed = (rec.get("pipeline") or {}).get("status") != "completed"

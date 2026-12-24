@@ -70,12 +70,14 @@ def baseline_policies(gating: tuple[str, ...], required: tuple[str, ...]) -> dic
             required_fields=required,
             approval_fields=gating,
             honor_validation_gates=True,
+            require_evidence=False,
         ),
         "accept_all": RoutingPolicy(
             field_thresholds={"default": 0.0},
             required_fields=(),
             approval_fields=None,
             honor_validation_gates=False,
+            require_evidence=False,
         ),
     }
 

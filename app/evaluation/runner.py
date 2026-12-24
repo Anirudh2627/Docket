@@ -24,6 +24,7 @@ from app.evaluation.metrics import (
     compare_document,
 )
 from app.evaluation.normalizers import ComparisonPolicy
+from app.evaluation.serving_metadata import build_serving_metadata
 
 __all__ = [
     "EvaluationResult",
@@ -209,6 +210,14 @@ def evaluate_pairs(
                     ),
                     "duration_ms": (
                         pred_meta.duration_ms if pred_meta is not None else None
+                    ),
+                    # Serving-time metadata for the calibration schema: backend
+                    # identity, evidence tri-state, preprocessing selection and
+                    # validation counts. Prediction-derived only; never labels.
+                    "serving": (
+                        build_serving_metadata(pair.prediction)
+                        if pair.prediction is not None
+                        else None
                     ),
                     "fields": inference_fields,
                     "confidence_available": False,
