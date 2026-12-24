@@ -8,7 +8,7 @@ flowchart LR
   C --> R["rule_based<br/>keyword/regex over OCR lines<br/>evidence: OCR text + bounding box<br/>evidence_found = true/false"]
   C --> D["deterministic<br/>context-aware financial extraction<br/>candidate selection + confidence guards<br/>evidence_found = true/false"]
   B --> Q["qwen3_vl (image-only VLM)<br/>Qwen3-VL-2B reads page image<br/>defensive JSON parse<br/>evidence_found = null (unchecked)"]
-  C --> OV["ocr_qwen3_vl (OCR-assisted VLM)<br/>relevant OCR lines + image to VLM<br/>each value checked against OCR text<br/>evidence_found = true/false"]
+  C --> OV["vlm_ocr_assisted (OCR-assisted VLM)<br/>relevant OCR lines + image to VLM<br/>each value checked against OCR text<br/>evidence_found = true/false"]
   R --> F["OCR/VLM fusion (ocr_qwen3_vl)<br/>deterministic + VLM candidates<br/>preprocessed candidate needs original confirmation<br/>unconfirmed -> review"]
   OV --> F
 

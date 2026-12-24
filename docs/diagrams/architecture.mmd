@@ -3,7 +3,7 @@ flowchart TB
   subgraph EXT["Extraction"]
     A["Document input<br/>PDF / PNG / JPG / TIFF / BMP / WEBP"] --> B["Ingestion and preprocessing<br/>magic-byte checks, PDF render, limits, content hash"]
     B --> C["OCR stage<br/>Tesseract + preprocessing candidates<br/>boxes, confidences, reading order"]
-    C --> D["Extraction backends<br/>rule_based, deterministic, qwen3_vl, ocr_qwen3_vl (fusion)"]
+    C --> D["Extraction backends<br/>rule_based, deterministic, qwen3_vl, vlm_ocr_assisted, ocr_qwen3_vl (fusion)"]
   end
 
   subgraph CONTRACT["Contracts and validation"]
