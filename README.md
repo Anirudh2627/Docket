@@ -40,9 +40,9 @@ Docket's differentiator is that it treats **trust as a separate, evidence-backed
 |---|---|
 | **Document ingestion** | PDF and image inputs (PNG, JPG, TIFF, BMP, WEBP); magic-byte checks, size/page limits, PDF page rendering with pypdfium2, content hashing; safe local handling. |
 | **OCR** | Tesseract integration with bounding boxes, OCR confidences and reading-order normalisation. Runtime OCR preprocessing candidates (`original`, `autocontrast`, `threshold`, `upscale`) plus optional orientation/crop stages. |
-| **VLM extraction** | Image-native JSON backend with defensive parsing and lazy weight loading. Qwen3-VL-2B is the study backend; SmolVLM-500M-Instruct is also supported. |
-| **OCR-assisted VLM** | Sends only relevant OCR lines plus the page image to the VLM, then verifies each returned value against the actual OCR text. |
-| **OCR/VLM fusion** | Combines deterministic OCR candidates with VLM candidates field by field. A preprocessed candidate that original OCR cannot confirm goes to review. |
+| **VLM extraction** | `vlm_json` image-native backend: reads the page image directly with defensive parsing and lazy weight loading. Qwen3-VL-2B (`qwen3_vl`) is the study backend; SmolVLM-500M-Instruct is also supported. Values are not verified against OCR text (`evidence_found = null`). |
+| **OCR-assisted VLM** | `vlm_ocr_assisted`: sends only relevant OCR lines plus the page image to the VLM, then verifies each returned value against the actual OCR text (`evidence_found = true / false`). |
+| **OCR/VLM fusion** | `ocr_qwen3_vl` (fusion backend `ocr_vlm_fusion`): combines deterministic OCR candidates with Qwen3-VL candidates field by field and applies evidence-aware selection. A preprocessed candidate that original OCR cannot confirm goes to review. |
 | **Structured contracts** | Typed field contracts with lifecycle statuses: `missing`, `unreadable`, `extracted`, `extracted_invalid`, `validated`, `needs_review`. Invalid fields keep rejected raw text and never get a typed value. |
 | **Numeric and business validation** | Exact Decimal normalisation, arithmetic checks (subtotal, tax, service charge, discount, total), money/currency/date guards, warning and error issue codes. |
 | **Evidence and provenance** | Per-field source text, locator, bounding box, OCR confidence, source type and tri-state evidence (`evidence_found = true / false / null`). `null` is never treated as grounded. |
@@ -69,7 +69,7 @@ Docket separates **extraction**, **validation/evidence**, **reliability scoring*
 | Stage | Main code | Responsibility |
 |---|---|---|
 | Ingestion and OCR | `app/ingestion/`, `app/ingestion/ocr/` | Validate files, render pages, run Tesseract, build OCR documents with boxes and confidences. |
-| Extraction backends | `app/extraction/` | `rule_based`, `deterministic`, `vlm_json`, `vlm_ocr_assisted`, `ocr_vlm_fusion`; all return the same field contract. |
+| Extraction backends | `app/extraction/` | `rule_based`, `deterministic`, `vlm_json` (image-only VLM; `qwen3_vl` / `smolvlm` presets), `vlm_ocr_assisted` (OCR-assisted VLM) and `ocr_vlm_fusion` (run as `ocr_qwen3_vl` in the CORD evaluation); all return the same field contract. |
 | Contracts and validation | `app/common/contracts.py`, `app/validation/rules.py` | Field statuses, typed values, issue codes, arithmetic and business rules. |
 | Evidence and serving metadata | `app/common/contracts.py`, `app/evaluation/serving_metadata.py` | Per-field evidence and the 35-feature serving contract used by the estimator. |
 | Reliability estimator | `app/calibration/` | Frozen coefficients, feature allowlist, calibration metrics and cross-fitting utilities. |
@@ -82,8 +82,10 @@ Docket separates **extraction**, **validation/evidence**, **reliability scoring*
 ![Docket extraction flow](docs/assets/extraction-flow.png)
 
 - OCR is the shared front end for OCR-first backends; the image-only VLM reads the page image directly.
-- `rule_based` and `deterministic` ground values in OCR text. `qwen3_vl` leaves evidence **unchecked** (`evidence_found = null`). `ocr_qwen3_vl` checks VLM values against OCR text and produces `true` / `false` evidence.
-- Fusion picks between OCR/deterministic and VLM candidates per field. A preprocessed candidate that cannot be confirmed by the original OCR stays for review.
+- `rule_based` and `deterministic` ground values in OCR text.
+- `qwen3_vl` (image-only VLM via `vlm_json`) processes the page image directly. Its values are not independently verified against OCR text, so evidence stays **unchecked** (`evidence_found = null`).
+- `vlm_ocr_assisted` supplies the relevant OCR lines alongside the page image and checks each returned value against the OCR text (`evidence_found = true` / `false`).
+- `ocr_qwen3_vl` uses OCR/VLM fusion: deterministic OCR candidates are combined with Qwen3-VL candidates and selected per field with evidence-aware rules. A preprocessed candidate that cannot be confirmed by the original OCR stays for review.
 
 ### Evidence-aware routing
 
@@ -101,7 +103,7 @@ Read more: [`docs/routing.md`](docs/routing.md), [`docs/evidence_grounding.md`](
 
 ## Technical design
 
-**OCR-first, VLM-assisted.** OCR is cheap, local and gives explicit boxes and confidences. Docket runs OCR first for OCR-based backends and uses the VLM where visual or layout understanding helps. Image-only VLM is supported, but its values are marked `evidence_found = null` (unchecked), so they are not automatically accepted under the evidence-gated policy.
+**OCR-first, VLM-assisted.** OCR is cheap, local and gives explicit boxes and confidences. Docket runs OCR first for OCR-based backends and uses the VLM where visual or layout understanding helps. `vlm_ocr_assisted` sends relevant OCR lines with the page image and checks returned values against the OCR text; `ocr_qwen3_vl` fuses deterministic OCR candidates with Qwen3-VL candidates. Image-only `qwen3_vl` is supported, but its values are marked `evidence_found = null` (unchecked), so they are not automatically accepted under the evidence-gated policy.
 
 **Evidence is tri-state, not a probability.** `evidence_found = true` means the value was found in the source text under the backend's check. `false` means a value was produced but not supported. `null` means the check was not done. Missing evidence is never silently converted into confidence.
 
