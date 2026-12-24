@@ -1,0 +1,13 @@
+%% Docket field reliability evaluation. Rendered preview: docs/assets/reliability-evaluation.png
+flowchart TB
+  ROW["Eligible field row<br/>(document_id, extraction_run_id, field)<br/>produced value, outcome correct/incorrect/false_positive<br/>label y = 1 if correct else 0"]
+
+  ROW --> DISC["Discrimination<br/>AUROC: correct values rank above incorrect ones<br/>Average precision<br/>Risk-coverage curve: accuracy among accepted rows vs coverage"]
+  ROW --> CAL["Calibration<br/>Brier score: mean squared probability error<br/>ECE10: weighted score-label gap in 10 bins<br/>populated-bin counts + reliability diagram<br/>bar: ECE10 < 0.05"]
+  ROW --> AUTO["Selective automation<br/>same routing policy for every score source<br/>require_evidence = True, required total, validation gates<br/>accepted labelled fields, coverage, error rate<br/>unlabelled approved fields counted separately<br/>document auto-approval and error per document-run"]
+  ROW --> CI["Uncertainty and comparison<br/>document-level bootstrap: 2,000 resamples, seed 20261212<br/>resample whole documents and include all their rows<br/>paired bootstrap: estimator minus baseline<br/>report sample sizes and limitations"]
+
+  DISC --> RESULT["Frozen result<br/>Validation: AUROC 0.825, AP 0.881, Brier 0.154, ECE10 0.088, coverage 16.9%, accepted error 11.6%<br/>Eval: AUROC 0.733, AP 0.767, Brier 0.220, ECE10 0.105, coverage 12.9%, accepted error 33.3%<br/>5% accepted-error target not met"]
+  CAL --> RESULT
+  AUTO --> RESULT
+  CI --> RESULT

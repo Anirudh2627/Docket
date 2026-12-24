@@ -1,0 +1,31 @@
+%% Docket system architecture. Rendered preview: docs/assets/architecture.png
+flowchart TB
+  subgraph EXT["Extraction"]
+    A["Document input<br/>PDF / PNG / JPG / TIFF / BMP / WEBP"] --> B["Ingestion and preprocessing<br/>magic-byte checks, PDF render, limits, content hash"]
+    B --> C["OCR stage<br/>Tesseract + preprocessing candidates<br/>boxes, confidences, reading order"]
+    C --> D["Extraction backends<br/>rule_based, deterministic, qwen3_vl, ocr_qwen3_vl (fusion)"]
+  end
+
+  subgraph CONTRACT["Contracts and validation"]
+    E["Structured field contracts<br/>12 typed fields, lifecycle statuses"] --> F["Validation and evidence tracking<br/>arithmetic/business rules, numeric checks<br/>per-field evidence, evidence_found true/false/null"]
+    F --> G["Serving feature contract<br/>35 allowlisted features only<br/>no labels, raw values, evidence text, IDs"]
+  end
+
+  subgraph DECISION["Scoring and gates"]
+    H["Reliability estimator<br/>pooled logistic regression + temperature<br/>learned risk score, not a calibrated probability"]
+    I["Independent evidence gate<br/>require_evidence = True<br/>approve only when evidence_found is True"]
+    J["Selective routing<br/>score + evidence gate + validation gates + required total"]
+  end
+
+  K["Auto-approve<br/>all gates pass"]
+  L["Human review<br/>accept / correct with audit trail"]
+
+  D --> E
+  G --> H
+  F --> I
+  H --> J
+  I --> J
+  J --> K
+  J --> L
+
+  GATE_NOTE["A high estimator score can never override a failed evidence gate"] -.-> I

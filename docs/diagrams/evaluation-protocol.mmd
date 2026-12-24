@@ -1,0 +1,19 @@
+%% Docket CORD v2 evaluation protocol. Rendered preview: docs/assets/evaluation-protocol.png
+flowchart LR
+  DATA["CORD v2 local data<br/>200 official-train + 100 official-validation"] --> TR["train_remaining (176 docs)"]
+  DEV["dev (24 docs)<br/>schema checks only, never fit/threshold"]:::protected
+  TEST["official CORD test<br/>permanently sealed"]:::sealed
+
+  TR --> SPLIT["Deterministic 70/30 document split<br/>seed 20261223, versioned manifest<br/>rows never split across partitions"]
+  SPLIT --> TRAIN["train (123 docs)<br/>fit base logistic model<br/>L2 by document-grouped 5-fold CV"]
+  SPLIT --> CAL["calibration (53 docs)<br/>temperature scaling (cross-fitted)<br/>threshold selection: error <= 5%, min 20 accepted"]
+  TRAIN --> FREEZE["FREEZE<br/>model.json + config.json + feature list<br/>code, split and source hashes<br/>operating thresholds"]
+  CAL --> FREEZE
+  FREEZE --> VAL["validation_remaining (70 docs)<br/>run once after freeze<br/>metrics, predictions, plots<br/>validation_freeze.json"]
+  VAL --> EVAL["eval (30 docs)<br/>run exactly once<br/>requires validation freeze + --confirm-eval-once<br/>write-once output, eval_once.json"]
+
+  BASE["Same eligible rows and documents<br/>baselines: ocr_confidence, status_validated, sroie_model<br/>new: CORD-trained reliability estimator"]:::note
+
+  classDef protected fill:#f1f5f9,stroke:#64748b;
+  classDef sealed fill:#fef2f2,stroke:#b91c1c;
+  classDef note fill:#f8fafc,stroke:#334155;
