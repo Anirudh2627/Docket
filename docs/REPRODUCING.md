@@ -46,12 +46,13 @@ downloaded, accessed or evaluated.
 The versioned train/calibration split manifest is committed at
 `reports/sprint8/cord_train_calibration_split_manifest.json` (seed 20261223,
 70/30 document split of `train_remaining`: 123 train / 53 calibration
-documents). To regenerate it to a separate path and compare hashes:
+documents). The script refuses to overwrite an existing file, so regenerate to
+a fresh path under gitignored `data/sprint8/repro/` and compare hashes:
 
 ```bash
 python scripts/make_cord_train_calibration_split.py \
   --source-manifest reports/sprint5_cord/cord_split_manifest.json \
-  --out /tmp/cord_train_calibration_split_manifest.json \
+  --out data/sprint8/repro/cord_train_calibration_split_manifest.json \
   --seed 20261223
 ```
 
@@ -146,33 +147,51 @@ Expected frozen counts: train_remaining dataset 10,560 rows / 1,259 eligible
 rows / 176 documents (900 train-eligible, 359 calibration-eligible);
 validation 4,200 rows / 509 eligible / 70 documents; eval 1,800 rows / 209
 eligible / 30 documents. The frozen dataset hashes are recorded in
-`reports/sprint8/frozen/config.json` and `reports/sprint8/eval/eval_once.json`.
+`reports/sprint8/frozen/config.json`,
+`reports/sprint8/validation/validation_freeze.json` and
+`reports/sprint8/eval/eval_once.json`.
 
 ## 5. Fit, freeze and evaluate
 
+The committed `reports/sprint8/frozen/`, `reports/sprint8/validation/` and
+`reports/sprint8/eval/` directories already contain the frozen results, and
+the scripts refuse to overwrite non-empty frozen/evaluation outputs. For a
+clean end-to-end rerun, write everything to a fresh gitignored root such as
+`data/sprint8/repro/`:
+
 ```bash
+REPRO=data/sprint8/repro
+
 # Fit logistic regression, select L2 by document-grouped 5-fold CV on train,
 # fit temperature and thresholds on calibration, write frozen artifacts.
 python scripts/fit_cord_calibration_model.py \
   --dataset data/sprint8/datasets/cord_train_remaining_rows.jsonl \
-  --out-dir reports/sprint8/frozen
+  --out-dir "$REPRO/frozen"
 
 # Optional audit export of train/calibration fit predictions.
-python scripts/export_cord_fit_predictions.py
+python scripts/export_cord_fit_predictions.py \
+  --frozen-dir "$REPRO/frozen" --out-dir "$REPRO/fit"
 
 # Single validation after freeze (writes validation_freeze.json).
 python scripts/evaluate_cord_calibration.py --partition validation \
+  --frozen-dir "$REPRO/frozen" \
   --dataset data/sprint8/datasets/cord_validation_remaining_rows.jsonl \
-  --out-dir reports/sprint8/validation
+  --out-dir "$REPRO/validation"
 
 # Single eval after validation is frozen. Output directory must not exist.
 python scripts/evaluate_cord_calibration.py --partition eval \
+  --frozen-dir "$REPRO/frozen" \
   --dataset data/sprint8/datasets/cord_eval_rows.jsonl \
-  --validation-freeze reports/sprint8/validation/validation_freeze.json \
+  --validation-freeze "$REPRO/validation/validation_freeze.json" \
   --confirm-eval-once \
-  --out-dir reports/sprint8/eval
+  --out-dir "$REPRO/eval"
+```
 
-# Render the Markdown report from the frozen artifacts.
+To regenerate the committed Markdown report from the committed artifacts (the
+renderer reads fixed `reports/sprint8/` paths; it does not render from
+`$REPRO`):
+
+```bash
 python scripts/render_cord_calibration_report.py
 ```
 
